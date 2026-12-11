@@ -13,6 +13,10 @@ mkdir -p "$overlay"/{usr/local/bin,usr/local/sbin,etc/calamares/modules}
 src=$root/config/includes.chroot
 install -m 0755 "$src/usr/local/bin/"{absolute,avalanche-desktop} "$overlay/usr/local/bin/"
 install -m 0700 "$src/usr/local/sbin/shnow" "$overlay/usr/local/sbin/"
+install -D -m 0755 "$src/usr/local/libexec/avalanche-live-user" "$overlay/usr/local/libexec/avalanche-live-user"
+install -D -m 0644 "$src/etc/systemd/system/avalanche-live-user.service" "$overlay/etc/systemd/system/avalanche-live-user.service"
+mkdir -p "$overlay/etc/systemd/system/lightdm.service.requires"
+cp -a "$src/etc/systemd/system/lightdm.service.requires/avalanche-live-user.service" "$overlay/etc/systemd/system/lightdm.service.requires/"
 cat > "$overlay/etc/calamares/modules/unpackfs.conf" <<'CALAMARES'
 unpack:
   - source: /run/live/medium/live/filesystem.squashfs
