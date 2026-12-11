@@ -17,6 +17,21 @@ Get the bootable ISO from [Releases](https://github.com/Bobdahacker-official/Ava
 
 The ISO includes the Avalanche applications and graphical installer. The separate packages are also available for developers and existing installations.
 
+## Desktop refresh
+
+The desktop refresh keeps Avalanche's Xfce session and adds dark GTK defaults,
+a larger panel, and two shell utilities.
+
+- `absolute /path` lists a directory or prints the first ten lines of a file with the caller's permissions.
+- `sudo shnow /usr/bin/program [arguments...]` runs a program with arguments passed directly. The command is executable only by root.
+
+The ISO includes Firefox ESR, Thunar, Mousepad, Synaptic, PipeWire,
+NetworkManager, the Avalanche applications, and the graphical installer.
+NetworkManager handles Ethernet and supported Wi-Fi devices. The hybrid image
+supports x86-64 BIOS and UEFI booting.
+
+For a graphical QEMU session, run `scripts/run-qemu.sh avalanche-linux-amd64.iso`.
+
 ## Install the desktop applications
 
 On Debian 13, download `avalanche-core_1.0-1_all.deb`, open a terminal in the download folder, and run:
@@ -88,6 +103,21 @@ sudo AVALANCHE_BUILD_JOBS=8 make build
 For a network that inspects HTTPS, set `AVALANCHE_BUILD_CA` to the path of its trusted CA bundle. The build excludes that bundle and its configuration from the image.
 
 Image builds run when you start them. Source changes don’t trigger image builds or VM tests.
+
+## Rebuild the desktop refresh
+
+On a Linux host with `xorriso`, `squashfs-tools`, and Bash installed, start
+with the verified [Summit v1.0.0 ISO](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/v1.0.0)
+and its published SHA256SUMS.
+
+```sh
+sha256sum -c SHA256SUMS
+scripts/remaster.sh avalanchelinux-1.0-amd64.hybrid.iso avalanche-linux-amd64.iso
+```
+
+The remaster preserves the original hybrid boot layout and packages the desktop
+files in a live filesystem layer. The installer applies that layer to the target
+filesystem after unpacking the base image.
 
 ## Install from a live image
 

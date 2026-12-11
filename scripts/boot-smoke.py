@@ -3,8 +3,10 @@
 import argparse
 import base64
 import json
+import os
 import pathlib
 import socket
+import shutil
 import subprocess
 import tempfile
 import time
@@ -13,6 +15,9 @@ parser = argparse.ArgumentParser()
 parser.add_argument('iso', type=pathlib.Path)
 parser.add_argument('--timeout', type=int, default=360)
 parser.add_argument('--uefi', action='store_true')
+parser.add_argument('--usb', action='store_true')
+parser.add_argument('--refresh', action='store_true')
+parser.add_argument('--network-probe')
 parser.add_argument('--screenshot', type=pathlib.Path)
 args = parser.parse_args()
 
@@ -33,13 +38,25 @@ with tempfile.TemporaryDirectory(prefix='avalanche-boot-') as tmp:
     serial = pathlib.Path(tmp) / 'serial.log'
     agent = pathlib.Path(tmp) / 'agent.sock'
     command = ['qemu-system-x86_64', '-accel', 'tcg', '-m', '2048', '-smp', '2',
-               '-cdrom', str(args.iso.resolve()), '-boot', 'd', '-display', 'none',
+               '-display', 'none',
                '-serial', f'file:{serial}', '-no-reboot', '-nic', 'user,model=virtio-net-pci',
                '-device', 'virtio-serial-pci',
                '-chardev', f'socket,path={agent},server=on,wait=off,id=qga',
                '-device', 'virtserialport,chardev=qga,name=org.qemu.guest_agent.0']
+    if args.usb:
+        image = str(args.iso.resolve()).replace(',', ',,')
+        command += ['-device', 'qemu-xhci',
+                    '-drive', f'if=none,id=liveusb,format=raw,readonly=on,file={image}',
+                    '-device', 'usb-storage,drive=liveusb,bootindex=1']
+    else:
+        command += ['-cdrom', str(args.iso.resolve()), '-boot', 'd']
     if args.uefi:
-        command += ['-bios', '/usr/share/OVMF/OVMF_CODE_4M.fd']
+        code = pathlib.Path(os.environ.get('OVMF_CODE', '/usr/share/OVMF/OVMF_CODE_4M.fd'))
+        seed_vars = pathlib.Path(os.environ.get('OVMF_VARS', str(code.with_name('OVMF_VARS_4M.fd'))))
+        vars_file = pathlib.Path(tmp) / 'OVMF_VARS.fd'
+        shutil.copyfile(seed_vars, vars_file)
+        command += ['-drive', f'if=pflash,format=raw,unit=0,readonly=on,file={code}',
+                    '-drive', f'if=pflash,format=raw,unit=1,file={vars_file}']
     process = subprocess.Popen(command)
     try:
         deadline = time.monotonic() + args.timeout
@@ -86,6 +103,28 @@ apt-get --simulate install nano
 free -m
 printf 'AVALANCHE_DESKTOP_OK\\n'
 '''
+                if args.refresh:
+                    check += """
+test "$(stat -c '%u:%g:%a' /usr/local/sbin/shnow)" = 0:0:700
+runuser -u avalanche -- /usr/local/bin/absolute /etc/passwd | grep '^root:'
+if runuser -u avalanche -- /usr/local/sbin/shnow /usr/bin/true; then
+    echo 'Non-root shnow unexpectedly succeeded' >&2
+    exit 1
+fi
+test "$(/usr/local/sbin/shnow /usr/bin/printf '%s' 'argument with spaces')" = 'argument with spaces'
+if absolute /etc/../etc/passwd; then exit 1; fi
+for i in $(seq 1 30); do
+    if [ -f /home/avalanche/.config/avalanche/desktop-refresh ]; then break; fi
+    sleep 1
+done
+test -f /home/avalanche/.config/avalanche/desktop-refresh
+grep -Fq Adwaita-dark /home/avalanche/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+test -s /usr/lib/firmware/regulatory.db
+printf 'AVALANCHE_REFRESH_OK\\n'
+"""
+                if args.network_probe:
+                    import shlex
+                    check += "\ntest \"$(curl -fsS --max-time 15 " + shlex.quote(args.network_probe) + ")\" = avalanche-network-ok\n"
                 pid = rpc(stream, 'guest-exec', {'path': '/bin/sh', 'arg': ['-c', check], 'capture-output': True})['pid']
                 while time.monotonic() < deadline:
                     result = rpc(stream, 'guest-exec-status', {'pid': pid})
@@ -93,7 +132,8 @@ printf 'AVALANCHE_DESKTOP_OK\\n'
                         output = base64.b64decode(result.get('out-data', '')).decode(errors='replace')
                         errors = base64.b64decode(result.get('err-data', '')).decode(errors='replace')
                         print(output)
-                        if result.get('exitcode') != 0 or 'AVALANCHE_DESKTOP_OK' not in output:
+                        if (result.get('exitcode') != 0 or 'AVALANCHE_DESKTOP_OK' not in output
+                                or (args.refresh and 'AVALANCHE_REFRESH_OK' not in output)):
                             raise SystemExit(f'Guest desktop checks failed: {result}\n{errors}')
                         manager = rpc(stream, 'guest-exec', {
                             'path': '/usr/bin/env',

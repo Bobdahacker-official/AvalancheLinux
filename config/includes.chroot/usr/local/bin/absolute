@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+invalid() { printf 'Usage: absolute /path\n' >&2; exit 2; }
+[ "$#" -eq 1 ] || invalid
+case "$1" in
+    /*) ;;
+    *) invalid ;;
+esac
+case "$1/" in
+    */../*|*'*'*|*'?'*|*'['*|*']'*) invalid ;;
+esac
+if [ -d "$1" ]; then
+    exec ls -A1 -- "$1"
+elif [ -f "$1" ]; then
+    exec head -n 10 -- "$1"
+fi
+printf 'absolute: expected a readable file or directory\n' >&2
+exit 1

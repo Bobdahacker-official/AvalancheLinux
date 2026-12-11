@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+[ "$(id -u)" -eq 0 ] || { printf 'shnow: root access required\n' >&2; exit 126; }
+[ "$#" -ge 1 ] || { printf 'Usage: shnow /executable [arguments...]\n' >&2; exit 2; }
+case "$1" in
+    /*) ;;
+    *) printf 'shnow: expected an absolute executable path\n' >&2; exit 2 ;;
+esac
+[ -f "$1" ] && [ -x "$1" ] || { printf 'shnow: executable unavailable\n' >&2; exit 126; }
+exec "$@"

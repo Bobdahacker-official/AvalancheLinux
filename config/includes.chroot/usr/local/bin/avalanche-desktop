@@ -1,13 +1,27 @@
 #!/bin/sh
-# Apply the Summit background once per account, including named display outputs.
+# Apply desktop defaults once, then leave the account's preferences in place.
 set -eu
-marker="$HOME/.config/avalanche/desktop-initialized"
+settings="${XDG_CONFIG_HOME:-$HOME/.config}/avalanche"
+marker="$settings/desktop-refresh"
 [ ! -f "$marker" ] || exit 0
+
 sleep 2
+set_pref() {
+    xfconf-query -c "$1" -p "$2" -n -t "$3" -s "$4"
+}
+set_pref xsettings /Net/ThemeName string Adwaita-dark
+set_pref xsettings /Net/IconThemeName string Adwaita
+set_pref xsettings /Gtk/FontName string 'DejaVu Sans 10'
+set_pref xfwm4 /general/theme string Default
+set_pref xfce4-panel /panels/panel-1/size uint 42
+set_pref xfce4-panel /panels/panel-1/length uint 100
+set_pref xfce4-panel /panels/panel-1/background-style uint 0
+
 for monitor in $(xrandr --query | awk '$2 == "connected" {print $1}'); do
-  property="/backdrop/screen0/monitor${monitor}/workspace0/last-image"
-  xfconf-query -c xfce4-desktop -p "$property" -n -t string -s /usr/share/backgrounds/avalanche/summit.svg
-  xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor${monitor}/workspace0/image-style" -n -t int -s 5
+    backdrop="/backdrop/screen0/monitor${monitor}/workspace0"
+    set_pref xfce4-desktop "$backdrop/last-image" string /usr/share/backgrounds/avalanche/summit.svg
+    set_pref xfce4-desktop "$backdrop/image-style" int 5
 done
-mkdir -p "$(dirname "$marker")"
+
+mkdir -p "$settings"
 touch "$marker"

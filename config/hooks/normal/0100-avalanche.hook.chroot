@@ -24,6 +24,7 @@ LIGHTDM
 systemctl enable NetworkManager.service lightdm.service
 systemctl set-default graphical.target
 # No build-host credentials, proxy configuration, or machine identity in the ISO.
+chmod 0700 /usr/local/sbin/shnow
 rm -f /etc/machine-id /var/lib/dbus/machine-id
 : > /etc/machine-id
 apt-get clean
