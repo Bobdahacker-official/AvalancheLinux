@@ -116,6 +116,7 @@ def boot(folder, *, installed=False, workspace=False, uefi=None):
         else:
             raise RuntimeError("Guest agent did not start")
         with peer, stream:
+            peer.settimeout(90)
             yield stream
             if not workspace:
                 stream.write(b'{"execute":"guest-shutdown","arguments":{"mode":"powerdown"}}\n')
