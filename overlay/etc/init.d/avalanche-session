@@ -1,0 +1,31 @@
+#!/sbin/openrc-run
+description="Initialize the Avalanche live workspace"
+
+depend() {
+    need localmount
+    before lightdm
+}
+start() {
+    test -r /run/avalanche/mode || return 0
+    if ! id avalanche >/dev/null 2>&1; then
+        home=/home/avalanche
+        [ ! -L "$home" ] || return 1
+        if [ -d "$home" ]; then
+            adduser -D -H -u 1000 -s /bin/ash avalanche || return 1
+            chown avalanche:avalanche "$home" || return 1
+            chmod 0700 "$home" || return 1
+        else
+            adduser -D -u 1000 -s /bin/ash avalanche || return 1
+        fi
+        for group in video audio input wheel netdev render; do
+            addgroup avalanche "$group" || return 1
+        done
+        secret=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
+        printf 'avalanche:%s\n' "$secret" | chpasswd || return 1
+    fi
+    install -d -m 0755 -o lightdm -g lightdm /var/lib/lightdm /var/cache/lightdm
+    install -d -m 0755 /dev/pts
+    mountpoint -q /dev/pts || mount -t devpts -o gid=5,mode=0620 devpts /dev/pts
+    chgrp shadow /usr/sbin/unix_chkpwd && chmod 2755 /usr/sbin/unix_chkpwd
+    chgrp utmp /usr/lib/utempter/utempter && chmod 2755 /usr/lib/utempter/utempter
+}

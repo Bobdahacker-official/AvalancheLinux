@@ -1,0 +1,64 @@
+#!/bin/sh
+set -eu
+PATH=/bin:/sbin
+export PATH
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t tmpfs -o mode=0755 tmpfs /run
+mkdir -p /run/avalanche/medium /run/avalanche/base /run/avalanche/changes /run/avalanche/workspace /system
+fail() {
+    printf 'Avalanche boot: %s\n' "$1" >&2
+    reboot -f
+    while :; do sleep 60; done
+}
+for driver in loop isofs squashfs overlay sr_mod sd_mod ahci ata_piix virtio_pci virtio_blk virtio_scsi usb_storage uas xhci_pci ehci_pci nvme mmc_block sdhci_pci; do
+    modprobe "$driver" 2>/dev/null || :
+done
+get_devices() {
+    for entry in /sys/class/block/*; do
+        device="/dev/${entry##*/}"
+        case "$device" in /dev/loop*|/dev/ram*|/dev/zram*|/dev/dm-*) continue;; esac
+        [ ! -b "$device" ] || printf '%s\n' "$device"
+    done
+}
+media=/run/avalanche/medium
+boot_drive=
+for attempt in $(seq 1 24); do
+    for device in $(get_devices); do
+        if mount -t iso9660 -o ro "$device" "$media" 2>/dev/null; then
+            if [ -f "$media/avalanche.id" ] && [ -f "$media/system.squashfs" ]; then
+                boot_drive=$device
+                break 2
+            fi
+            umount "$media"
+        fi
+    done
+    sleep 1
+done
+[ -n "$boot_drive" ] || fail 'live image not found'
+mount -t squashfs -o ro,loop "$media/system.squashfs" /run/avalanche/base || fail 'cannot mount system'
+mkdir -p /run/avalanche/changes/upper /run/avalanche/changes/work
+mount -t overlay -o lowerdir=/run/avalanche/base,upperdir=/run/avalanche/changes/upper,workdir=/run/avalanche/changes/work overlay /system || fail 'cannot mount writable system'
+printf '%s\n' "$boot_drive" > /run/avalanche/boot-device
+printf '%s\n' temporary > /run/avalanche/mode
+if grep -qw avalanche.workspace /proc/cmdline; then
+    modprobe ext4 2>/dev/null || :
+    workspace=
+    for device in $(get_devices); do
+        if blkid "$device" | grep -q ' LABEL="AVALANCHE_DATA" '; then
+            if [ -n "$workspace" ]; then workspace=; break; fi
+            workspace=$device
+        fi
+    done
+    if [ -n "$workspace" ] && mount -t ext4 -o nosuid,nodev "$workspace" /run/avalanche/workspace; then
+        home=/run/avalanche/workspace/home
+        if [ ! -L "$home" ] && mkdir -p "$home" && mount -o bind "$home" /system/home; then
+            printf '%s\n' workspace > /run/avalanche/mode
+        fi
+    fi
+fi
+for mountpoint in proc sys dev run; do
+    mount -o move "/$mountpoint" "/system/$mountpoint"
+done
+exec switch_root /system /sbin/init

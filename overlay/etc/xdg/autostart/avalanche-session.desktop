@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Avalanche desktop defaults
+Exec=/usr/local/libexec/avalanche-desktop
+OnlyShowIn=XFCE;
+NoDisplay=true

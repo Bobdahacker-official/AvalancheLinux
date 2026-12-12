@@ -1,7 +1,3 @@
 /build/
-/artifacts/
-*.iso
-*.img
-*.log
+/*.iso
 __pycache__/
-/config/packages.chroot/*.deb

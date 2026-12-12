@@ -1,0 +1,18 @@
+# Ridge build research
+
+The research ran 50 targeted web searches across package bootstrap and trust, boot media, early userspace, filesystem layering, desktop startup, firmware, and networking.
+
+| Design | Research and implementation |
+| --- | --- |
+| Assemble a fresh root | The package manifest follows Alpine's documented APK bootstrap mechanism. A pinned key carrier supplies package keys and is excluded from the image. [APK documentation](https://github.com/alpinelinux/apk-tools/blob/master/doc/apk.8.scd) · [Reference root builder](https://github.com/alpinelinux/alpine-make-rootfs) |
+| Control early boot | The Avalanche initramfs loads Linux storage modules, finds its own media marker, mounts its system image, and switches to OpenRC. [Linux early userspace](https://docs.kernel.org/filesystems/ramfs-rootfs-initramfs.html) |
+| Isolate system changes | SquashFS holds the read-only system. OverlayFS and tmpfs supply the writable session. The optional workspace mounts only the home directory. [SquashFS](https://docs.kernel.org/filesystems/squashfs.html) · [OverlayFS](https://docs.kernel.org/filesystems/overlayfs.html) |
+| Build media from files | Each ISO is assembled from the kernel, early userspace, system image, and BIOS and UEFI boot entries. [GRUB manual](https://www.gnu.org/software/grub/manual/grub/grub.html) · [Alpine mkimage source](https://github.com/alpinelinux/aports/blob/master/scripts/mkimage.sh) |
+| Ship a real desktop and network stack | Xfce starts through LightDM and OpenRC. eudev, standard Linux drivers and firmware, NetworkManager, and wpa_supplicant handle devices. [Alpine desktop setup](https://github.com/alpinelinux/alpine-conf/blob/master/setup-desktop.in) · [NetworkManager API](https://networkmanager.dev/docs/api/latest/) |
+| Separate the project from upstream | The project owns the image assembly, boot policy, session setup, diagnostics application, artwork, and test harness. The package manifest documents upstream components. [Buildroot customization patterns](https://buildroot.org/downloads/manual/manual.html) |
+
+## Comparisons that informed the build
+
+- Archiso, Void mklive, and Yocto expose their package selection and image contents as build inputs. Ridge keeps its package manifest, installed package inventory, and host tools separate from the boot code. [Archiso profiles](https://github.com/archlinux/archiso/blob/master/docs/README.profile.rst) · [Void mklive](https://github.com/void-linux/void-mklive/blob/master/mklive.sh) · [Yocto image customization](https://docs.yoctoproject.org/dev/dev-manual/customizing-images.html)
+- Live systems can persist individual mount points. Ridge limits its persistent mode to an explicit home-volume selection, leaving the system image read-only and the writable root in RAM. [Debian Live persistence design](https://live-team.pages.debian.net/live-manual/html/live-manual/customizing-run-time-behaviours.en.html) · [Linux mount semantics](https://github.com/util-linux/util-linux/blob/master/sys-utils/mount.8.adoc)
+- Removable UEFI media can start from the standard x86-64 EFI location. Ridge ships that path in the ISO and the embedded EFI filesystem. It checks the raw USB layout with writable OVMF variable storage and tests the desktop over an isolated QEMU guest-agent channel. [UEFI boot manager](https://uefi.org/specs/UEFI/2.10/03_Boot_Manager.html) · [OVMF documentation](https://qemu.googlesource.com/edk2/+/refs/tags/edk2-stable202411/OvmfPkg/README)

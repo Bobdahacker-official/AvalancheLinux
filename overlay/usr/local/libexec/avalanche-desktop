@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+settings="${XDG_CONFIG_HOME:-$HOME/.config}/avalanche"
+[ ! -f "$settings/ridge" ] || exit 0
+xfconf-query -c xsettings -p /Net/ThemeName -n -t string -s Adwaita-dark
+xfconf-query -c xsettings -p /Net/IconThemeName -n -t string -s Adwaita
+xfconf-query -c xfwm4 -p /general/theme -n -t string -s Default
+for monitor in $(xrandr --query | awk '$2 == "connected" {print $1}'); do
+    property="/backdrop/screen0/monitor${monitor}/workspace0"
+    xfconf-query -c xfce4-desktop -p "$property/last-image" -n -t string \
+        -s /usr/share/backgrounds/avalanche/ridge.png
+    xfconf-query -c xfce4-desktop -p "$property/image-style" -n -t int -s 5
+done
+mkdir -p "$settings"
+touch "$settings/ridge"

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Avalanche Console
+Comment=Live-session, hardware, and network status
+Exec=avalanche-console
+Icon=utilities-system-monitor
+Categories=System;
+Terminal=false

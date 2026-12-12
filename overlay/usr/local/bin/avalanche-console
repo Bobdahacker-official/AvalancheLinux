@@ -1,0 +1,78 @@
+#!/usr/bin/python3
+"""Read Avalanche live-session state and the kernel's hardware inventory."""
+import argparse
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+
+
+def read(path, default="Unavailable"):
+    try:
+        return Path(path).read_text().strip() or default
+    except OSError:
+        return default
+
+
+def report():
+    mode = read("/run/avalanche/mode", "Installed system")
+    device = read("/run/avalanche/boot-device")
+    firmware = "UEFI" if Path("/sys/firmware/efi").exists() else "BIOS"
+    mem = read("/proc/meminfo").splitlines()[0].split()
+    memory = f"{int(mem[1]) // 1024:,} MiB" if len(mem) > 1 and mem[1].isdigit() else "Unavailable"
+    free = f"{shutil.disk_usage('/home').free // 1048576:,} MiB"
+    interfaces = []
+    for item in sorted(Path("/sys/class/net").iterdir()):
+        if item.name != "lo":
+            interfaces.append(f"  {item.name}   {read(item / 'operstate')}")
+    return "\n".join([
+        f"Session       {mode}", f"Boot media    {device}",
+        f"Firmware      {firmware}", f"Linux         {platform.release()}",
+        f"Memory        {memory}", f"Home free     {free}", "",
+        "Network interfaces", *(interfaces or ["  No interfaces detected"]),
+    ])
+
+
+def window():
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gdk, Gtk
+    app = Gtk.Window(title="Avalanche Console")
+    app.set_default_size(640, 410)
+    app.connect("destroy", Gtk.main_quit)
+    header = Gtk.HeaderBar(title="Avalanche Console", subtitle="Live system and connectivity")
+    header.set_show_close_button(True)
+    app.set_titlebar(header)
+    refresh = Gtk.Button(label="Refresh")
+    copy = Gtk.Button(label="Copy report")
+    header.pack_start(refresh)
+    header.pack_end(copy)
+    body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    body.set_border_width(18)
+    scroller = Gtk.ScrolledWindow()
+    display = Gtk.TextView(editable=False, cursor_visible=False, monospace=True)
+    display.set_left_margin(12)
+    display.set_top_margin(10)
+    scroller.add(display)
+    body.pack_start(scroller, True, True, 0)
+    network = Gtk.Button(label="Network Connections")
+    network.set_halign(Gtk.Align.START)
+    editor = shutil.which("nm-connection-editor")
+    network.set_sensitive(editor is not None)
+    if editor:
+        network.connect("clicked", lambda *_: subprocess.Popen([editor]))
+    body.pack_start(network, False, False, 0)
+    refresh.connect("clicked", lambda *_: display.get_buffer().set_text(report()))
+    copy.connect("clicked", lambda *_: Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(report(), -1))
+    display.get_buffer().set_text(report())
+    app.add(body)
+    app.show_all()
+    Gtk.main()
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--text", action="store_true", help="Print the system report")
+if parser.parse_args().text:
+    print(report())
+else:
+    window()

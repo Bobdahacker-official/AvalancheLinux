@@ -1,0 +1,7 @@
+NAME="Avalanche Linux"
+PRETTY_NAME="Avalanche Linux Ridge"
+ID=avalanche
+ID_LIKE=alpine
+VERSION_ID=2.0
+VERSION_CODENAME=ridge
+HOME_URL="https://github.com/Bobdahacker-official/AvalancheLinux"
