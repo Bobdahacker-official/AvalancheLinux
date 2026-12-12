@@ -24,7 +24,7 @@ def run(*command, text=None, capture=False):
 
 
 def disks():
-    return json.loads(run("lsblk", "-bJpo", DISK_FIELDS, capture=True))["blockdevices"]
+    return json.loads(run("lsblk", "--tree", "-bJpo", DISK_FIELDS, capture=True))["blockdevices"]
 
 
 def blank_disk(path):
@@ -42,7 +42,7 @@ def blank_disk(path):
 
 def find_partitions(device):
     for _ in range(30):
-        info = json.loads(run("lsblk", "-Jpo", "PATH,PARTN", device, capture=True))
+        info = json.loads(run("lsblk", "--tree", "-Jpo", "PATH,PARTN", device, capture=True))
         partitions = {str(item["partn"]): item["path"]
                       for item in info["blockdevices"][0].get("children", [])}
         if all(part in partitions and Path(partitions[part]).is_block_device()
@@ -78,11 +78,11 @@ type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
             run("mount", *options, str(destination))
             mounts.callback(run, "umount", str(destination))
 
-        mount(target, root)
+        mount(target, "-t", "ext4", root)
         run("unsquashfs", "-processors", "2", "-no-progress", "-f", "-d", str(target),
             str(LIVE / "system.squashfs"))
         (target / "boot/efi").mkdir(parents=True, exist_ok=True)
-        mount(target / "boot/efi", esp)
+        mount(target / "boot/efi", "-t", "vfat", esp)
         for directory in ("dev", "proc", "sys", "run"):
             mount(target / directory, "--bind", f"/{directory}")
 
