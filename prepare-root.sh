@@ -47,7 +47,7 @@ mkdir -p "$tree"/{dev,proc,sys,run,home,tmp,etc/local.d}
 printf 'avalanche\n' > "$tree/etc/hostname"
 printf '127.0.0.1 localhost\n127.0.1.1 avalanche\n::1 localhost\n' > "$tree/etc/hosts"
 printf 'tmpfs /tmp tmpfs mode=1777,nosuid,nodev 0 0\n' > "$tree/etc/fstab"
-printf 'virtio_console\n' > "$tree/etc/modules"
+printf 'virtio_console\ntun\nfuse\n' > "$tree/etc/modules"
 # The boot process generates a fresh machine ID for each live session.
 rm -f "$tree/etc/machine-id" "$tree/var/lib/dbus/machine-id"
 cat > "$tree/etc/local.d/qemu-agent.start" <<'AGENT'
