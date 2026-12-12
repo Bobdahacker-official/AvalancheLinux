@@ -1,0 +1,48 @@
+Parallel mksquashfs: Using 5 processors
+Creating 4.0 filesystem on /workspace/work/avalanche-native/plasma-build/.avalanche-build.PuSbgrFn/iso/system.squashfs, block size 131072.
+
+Exportable Squashfs 4.0 filesystem, zstd compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 1838163.85 Kbytes (1795.08 Mbytes)
+	43.75% of uncompressed filesystem size (4201708.20 Kbytes)
+Inode table size 949123 bytes (926.88 Kbytes)
+	25.07% of uncompressed inode table size (3785991 bytes)
+Directory table size 1027299 bytes (1003.22 Kbytes)
+	35.41% of uncompressed directory table size (2900782 bytes)
+Number of duplicate files found 6617
+Number of inodes 100966
+Number of files 62519
+Number of fragments 4538
+Number of symbolic links 32011
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 6436
+Number of hard-links 257
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev 'stdio:/dev/shm/.avalanche-iso.LPzyUWOK'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 4981m free
+Added to ISO image: directory '/'='/workspace/work/avalanche-native/plasma-build/.avalanche-build.PuSbgrFn/iso'
+xorriso : UPDATE :      15 files added in 1 seconds
+xorriso : UPDATE :      15 files added in 1 seconds
+xorriso : NOTE : Copying to System Area: 432 bytes from file '/workspace/work/brute/hostroot/usr/lib/ISOLINUX/isohdpfx.bin'
+libisofs: NOTE : Automatically adjusted MBR geometry to 1019/117/32
+libisofs: NOTE : Aligned image size to cylinder size by 178 blocks
+xorriso : UPDATE :  3.69% done
+xorriso : UPDATE :  33.64% done
+xorriso : UPDATE :  65.46% done, estimate finish Sat Dec 12 13:59:09 2026
+xorriso : UPDATE :  97.36% done
+ISO image produced: 953784 sectors
+Written to medium : 953784 sectors at LBA 0
+Writing to 'stdio:/dev/shm/.avalanche-iso.LPzyUWOK' completed successfully.
+

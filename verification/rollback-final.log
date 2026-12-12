@@ -1,0 +1,25 @@
+ * Stopping Display Manager ... [ ok ]
+v3.25.0-145-g74d7fe08839 [http://10.0.2.2:18845/alpine/v3.25/main]
+v3.25.0-148-g0f80aed54fc [http://10.0.2.2:18845/alpine/v3.25/community]
+OK: 28643 distinct packages available
+(1/4) Reinstalling linux-pam (1.7.3-r0)
+(2/4) Reinstalling cups (2.4.20-r1)
+(3/4) Reinstalling cups-filters (1.28.17-r9)
+(4/4) Reinstalling util-linux-misc (2.42.4-r3)
+  Executing util-linux-misc-2.42.4-r3.post-upgrade
+Executing busybox-1.38.0-r9.trigger
+Executing dbus-1.16.6-r0.trigger
+Executing gtk-update-icon-cache-3.24.52-r0.trigger
+OK: 4121.9 MiB in 1060 packages
+OK: 4121.9 MiB in 1060 packages
+System B is staged for one boot. Confirm it after verifying the desktop.
+Running A, confirmed A, next trial B
+Signed package update staged into slot B
+persistent home
+only the confirmed root
+Running B, confirmed A, next trial none
+One-shot trial boot into slot B passed
+persistent home
+only the confirmed root
+Running A, confirmed A, next trial none
+Automatic whole-system fallback passed
