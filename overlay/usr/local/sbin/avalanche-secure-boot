@@ -1,0 +1,93 @@
+#!/usr/bin/python3
+"""Provision firmware entries and signed system images with an owner key."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/local/libexec")
+from avalanche_slots import BOOT, SLOTS, capture, read_env, run, slot_dir
+import avalanche_secure as secure
+
+
+def enable(key, cert, disk):
+    if not BOOT.is_mount() or not Path("/sys/firmware/efi/efivars").is_dir():
+        raise RuntimeError("Boot an installed Ridge system in UEFI mode first")
+    if secure.get_config():
+        raise RuntimeError("This installation already has owner-managed Secure Boot entries")
+    current = Path("/run/avalanche/slot").read_text().strip()
+    if current not in SLOTS or read_env().get("confirmed") != current:
+        raise RuntimeError("Confirm the running slot before provisioning Secure Boot")
+    layout = json.loads((BOOT / "avalanche/layout.json").read_text())
+    if "luks" not in layout:
+        raise RuntimeError("Owner signing keys are stored only on encrypted installations")
+    order, next_entry, _ = secure.variables()
+    if next_entry:
+        raise RuntimeError("Clear the existing firmware one-time boot before provisioning")
+    esp_device = capture("blkid", "-U", layout["esp"])
+    parent, part = capture("lsblk", "-ndo", "PKNAME,PARTN", esp_device).split()
+    if (not part.isdecimal() or Path("/dev", parent).resolve(strict=True) != disk):
+        raise RuntimeError("The supplied disk does not contain the installed EFI partition")
+
+    secure.KEYDIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if secure.KEY.exists() or secure.CERT.exists():
+        raise RuntimeError("Remove stale provisioning keys from /etc/avalanche/secure-boot first")
+    config = {}
+    touched = []
+    try:
+        run("install", "-m", "0600", str(key), str(secure.KEY))
+        run("install", "-m", "0644", str(cert), str(secure.CERT))
+        with secure.system_esp(layout):
+            if any(secure.signed_image(slot).exists() for slot in SLOTS):
+                raise RuntimeError("The EFI partition already contains Ridge Secure Boot images")
+            info = os.statvfs(secure.ESP)
+            artifacts = slot_dir(BOOT, current)
+            required = 2 * sum((artifacts / item).stat().st_size for item in ("vmlinuz-lts", "initramfs.gz"))
+            if info.f_bavail * info.f_frsize < required + 16 * 1024**2:
+                raise RuntimeError("The EFI partition needs room for two unified kernel images")
+            for slot in SLOTS:
+                if (slot_dir(BOOT, slot) / "vmlinuz-lts").is_file():
+                    touched.append(slot)
+                    secure.write_uki(layout, slot)
+                config[slot] = secure.register(slot, str(disk), part)
+            secure.confirm(config, current)
+            secure.store(config)
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError):
+        if config:
+            subprocess.run(("efibootmgr", "--bootorder", ",".join(order)), check=False)
+        for entry in config.values():
+            subprocess.run(("efibootmgr", "--bootnum", entry, "--delete-bootnum"), check=False)
+        if touched:
+            with secure.system_esp(layout):
+                for slot in touched:
+                    secure.signed_image(slot).unlink(missing_ok=True)
+        secure.CONFIG.unlink(missing_ok=True)
+        secure.KEY.unlink(missing_ok=True)
+        secure.CERT.unlink(missing_ok=True)
+        raise
+    print("Ridge's signed boot entries are ready. Enroll the public certificate in UEFI db and enable Secure Boot.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--key", required=True, type=Path, help="owner signing key in PEM format")
+    parser.add_argument("--cert", required=True, type=Path, help="public certificate in PEM format")
+    parser.add_argument("--disk", required=True, type=Path, help="installed EFI whole disk")
+    args = parser.parse_args()
+    try:
+        if os.geteuid():
+            raise RuntimeError("Run with root privileges")
+        with open("/run/avalanche-update.lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            enable(args.key.resolve(strict=True), args.cert.resolve(strict=True), args.disk.resolve(strict=True))
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+        print(f"Avalanche Secure Boot: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

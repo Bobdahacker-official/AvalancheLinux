@@ -23,6 +23,17 @@ start() {
         secret=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
         printf 'avalanche:%s\n' "$secret" | chpasswd || return 1
     fi
+    for mapper in /usr/bin/newuidmap /usr/bin/newgidmap; do
+        if [ -f "$mapper" ]; then
+            chown root:root "$mapper" && chmod 4755 "$mapper" || return 1
+        fi
+    done
+    if [ "$mode" != installed ] && [ -x /usr/bin/podman ]; then
+        for map in /etc/subuid /etc/subgid; do
+            grep -q '^avalanche:' "$map" 2>/dev/null ||
+                printf '%s\n' 'avalanche:100000:65536' >> "$map"
+        done
+    fi
     install -d -m 0750 -o sddm -g sddm /var/lib/sddm
     install -d -m 0755 /dev/pts
     mountpoint -q /dev/pts || mount -t devpts -o gid=5,mode=0620 devpts /dev/pts

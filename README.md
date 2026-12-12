@@ -6,7 +6,7 @@ Ridge is an x86-64 desktop assembled from signed Alpine packages. Avalanche supp
 
 [Download the Ridge ISO and launcher](https://github.com/Bobdahacker-official/AvalancheLinux/releases/latest).
 
-Boot the hybrid ISO from USB or run `sh run-qemu.sh avalanche-ridge-encrypted-amd64.iso`. Use 4 GiB of RAM for the desktop and a blank disk of at least 24 GiB for installation. The ISO boots on BIOS and standard UEFI systems.
+Boot the hybrid ISO from USB or run `sh run-qemu.sh avalanche-ridge-desktop-amd64.iso`. Use 4 GiB of RAM for the desktop and a blank disk of at least 24 GiB for installation. The ISO boots on BIOS and standard UEFI systems.
 
 The Plasma Wayland desktop includes Firefox ESR, Thunderbird, LibreOffice Writer, Calc and Impress, Atril PDF Reader, Celluloid, and Dolphin. The applications menu also includes Bluetooth, printer setup, and sound controls. NetworkManager handles Ethernet, Wi-Fi and OpenVPN connections. PipeWire handles audio, and the system enables a stateful firewall at startup.
 
@@ -36,11 +36,46 @@ The early boot prompt uses the US keyboard layout. Choose 12–128 printable ASC
 
 ```sh
 qemu-img create -f qcow2 ridge.qcow2 32G
-./run-qemu.sh avalanche-ridge-encrypted-amd64.iso -drive file=ridge.qcow2,if=virtio,format=qcow2
+./run-qemu.sh avalanche-ridge-desktop-amd64.iso -drive file=ridge.qcow2,if=virtio,format=qcow2
 qemu-system-x86_64 -machine q35 -m 4096 -smp 2 \
   -nic user,model=virtio-net-pci -device ich9-intel-hda -device hda-duplex \
   -drive file=ridge.qcow2,if=virtio,format=qcow2
 ```
+
+### Install alongside another operating system
+
+Boot the live image in UEFI mode. In advance, set aside an empty partition of at least 768 MiB for Ridge boot files and an empty partition of at least 24 GiB for the encrypted system. Retain the existing FAT EFI System Partition. Install Ridge prompts for all three devices when you choose alongside mode. The command form is:
+
+```sh
+sudo avalanche-install --disk /dev/nvme0n1 \
+  --alongside /dev/nvme0n1p1 /dev/nvme0n1p6 /dev/nvme0n1p7
+```
+
+Review the actual partition paths with `lsblk` before confirming them. The installer formats the two empty partitions and adds `EFI/Avalanche` to the existing EFI partition. The existing default boot entry keeps its position. Select **Avalanche Linux** in the firmware boot menu. Partition resizing is a separate operation.
+
+To move from an older installation, mount its home filesystem read-only and include `--import-home /mnt/old-home/alice` in the installer command. This copies Alice's data into the newly created account. The older filesystem is left available for recovery.
+
+### Owner-managed Secure Boot
+
+Start an encrypted Ridge installation in UEFI mode. Prepare an owner RSA signing key and certificate on a trusted system. Keep a recoverable copy of the key and your existing firmware trust material.
+
+```sh
+openssl req -new -x509 -newkey rsa:3072 -sha256 -days 3650 -nodes \
+  -subj '/CN=Ridge Device Owner/' -keyout owner.key -out owner.pem
+chmod 600 owner.key
+openssl x509 -in owner.pem -outform DER -out owner.cer
+sudo avalanche-secure-boot --disk /dev/nvme0n1 --key owner.key --cert owner.pem
+```
+
+Use the firmware's key management to add `owner.cer` to **db**, its trusted signature database. Preserve your other trusted keys and then enable Secure Boot. Choose **Avalanche Ridge Secure A** or the secured entry for the currently confirmed slot. The tool signs the kernel, initramfs, and command line together, and retains the private key on encrypted Ridge storage for later updates. It makes the confirmed signed entry the default and keeps other operating system entries available. Initial live media still boots with Secure Boot disabled.
+
+A signed upgrade schedules the trial through UEFI BootNext. Confirming moves the verified slot to the first position in BootOrder. An unconfirmed trial is consumed by firmware, so the subsequent boot follows the existing order. The EFI partition needs space for both signed images.
+
+### Run Debian applications and update laptop firmware
+
+Open **Debian Apps** in Plasma to create a Debian environment with rootless Podman and Distrobox. The first start downloads an upstream Debian image. Install packages with `sudo apt install PACKAGE` inside the environment. Run `distrobox-export --app APP` there to add its launcher to Plasma. The container has your user's access to your home directory, so install software you trust. Use Discover and Flatpak for apps that offer that distribution method.
+
+Open Plasma's battery settings to choose from the power profiles your hardware exposes. Discover can show firmware offers for devices supported by fwupd. Use `fwupdmgr get-devices` to see the detected devices or `fwupdmgr get-updates` to check for updates. First boot after switching firmware trust may affect which UEFI capsule routes are available.
 
 ### Updates and recovery
 
@@ -83,12 +118,12 @@ Use an amd64 Linux host with a static-capable C compiler, make, binutils, Bash, 
 
 ```sh
 ./bootstrap.sh build/root
-./assemble.sh build/root avalanche-ridge-encrypted-amd64.iso
+./assemble.sh build/root avalanche-ridge-desktop-amd64.iso
 ```
 
 The bootstrap extracts only the signing keys from a checksum-pinned upstream key carrier. APK verifies the packages and populates the empty root. The assembler uses Avalanche's initramfs, the selected Linux storage modules, a SquashFS system image, and separate BIOS and UEFI boot entries. The [research notes](RESEARCH.md) document the design.
 
-Run `python3 smoke.py avalanche-ridge-encrypted-amd64.iso` to test the live desktop in QEMU. Add `--uefi --usb` to test the raw USB layout with OVMF.
+Run `python3 smoke.py avalanche-ridge-desktop-amd64.iso` to test the live desktop in QEMU. Add `--uefi --usb` to test the raw USB layout with OVMF.
 
 Use `test-features.py` with a scratch disk image to exercise the installer or
 the workspace boot entries under QEMU. Its `--help` lists the scenarios.

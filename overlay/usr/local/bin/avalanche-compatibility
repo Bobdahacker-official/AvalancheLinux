@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+
+box=avalanche-debian
+image=docker.io/library/debian:bookworm
+if [ "$(id -u)" = 0 ]; then
+    printf '%s\n' 'Open Debian Apps from your desktop account.' >&2
+    exit 1
+fi
+
+case ${1:-} in
+    --init)
+        if ! podman container exists "$box"; then
+            exec distrobox create --name "$box" --image "$image" --yes
+        fi
+        ;;
+    "")
+        if ! podman container exists "$box"; then
+            distrobox create --name "$box" --image "$image" --yes
+        fi
+        exec distrobox enter "$box"
+        ;;
+    *)
+        printf '%s\n' 'Usage: avalanche-compatibility [--init]' >&2
+        exit 2
+        ;;
+esac

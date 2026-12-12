@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Debian Apps
+Comment=Open the Debian compatibility environment
+Exec=konsole -e /usr/local/bin/avalanche-compatibility
+Icon=utilities-terminal
+Categories=System;

@@ -22,3 +22,8 @@ The research ran 50 targeted web searches across package bootstrap and trust, bo
 
 - A single LUKS2 container protects both roots and shared home. GRUB reads the kernel and initramfs from shared boot before the native unlock program obtains the passphrase from the console. [cryptsetup FAQ](https://gitlab.com/cryptsetup/cryptsetup/-/raw/main/FAQ.md) · [Linux dm-crypt](https://docs.kernel.org/admin-guide/device-mapper/dm-crypt.html)
 - Separate top-level Btrfs subvolumes give each root its own bootable tree while home stays shared. Snapshot creation initially shares extents with the current root. Slot B only adds new filesystem data when it changes. [Btrfs subvolumes and snapshots](https://btrfs.readthedocs.io/en/stable/btrfs-subvolume.html)
+
+## Desktop compatibility and boot trust
+
+- Existing EFI installations receive a distinct loader path and a new entry at the end of BootOrder. Owner-signed unified kernel images put the initramfs and command line inside the signed image. UEFI BootNext selects the trial. [UEFI boot manager](https://uefi.org/specs/UEFI/2.10/03_Boot_Manager.html) · [Unified Kernel Image specification](https://uapi-group.org/specifications/specs/unified_kernel_image/)
+- Distrobox uses rootless Podman with subordinate ID mappings for the desktop account. KDE can request hardware power profiles and discover firmware through their D-Bus services. [Podman rootless setup](https://github.com/containers/podman/blob/main/docs/tutorials/rootless_tutorial.md) · [Distrobox](https://distrobox.it/) · [fwupd](https://fwupd.org/)

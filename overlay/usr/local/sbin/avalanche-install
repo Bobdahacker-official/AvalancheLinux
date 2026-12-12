@@ -42,6 +42,58 @@ def blank_disk(path):
     raise ValueError("Choose a blank, writable, unmounted whole disk")
 
 
+def device_path(path):
+    if not re.fullmatch(r"/dev/[A-Za-z0-9._-]+", path):
+        raise ValueError("Enter an exact /dev device path")
+    return str(Path(path).resolve(strict=True))
+
+
+def alongside_devices(disk, names):
+    if not Path("/sys/firmware/efi/efivars").is_dir():
+        raise ValueError("Restart the live image in UEFI mode for an alongside installation")
+    data = json.loads(command_output("lsblk", "--tree", "-bJpo",
+        "PATH,TYPE,SIZE,RO,MOUNTPOINTS,PARTTYPE,FSTYPE", disk, capture=True))["blockdevices"]
+    if len(data) != 1 or data[0]["path"] != disk or data[0]["type"] != "disk" or data[0]["ro"]:
+        raise ValueError("Choose a writable whole disk")
+    if len(set(names.values())) != 3:
+        raise ValueError("Choose three distinct partitions")
+    children = {item["path"]: item for item in data[0].get("children", [])}
+    for role, path in names.items():
+        part = children.get(path)
+        holders = Path("/sys/class/block", Path(path).name, "holders")
+        if (part is None or part["type"] != "part" or part["ro"] or part.get("children")
+                or any(part["mountpoints"] or []) or any(holders.iterdir())):
+            raise ValueError(f"{path} must be an unused partition on {disk}")
+        if role == "esp":
+            if (part["fstype"] != "vfat"
+                    or (part["parttype"] or "").lower() != "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"):
+                raise ValueError(f"{path} is not a FAT EFI System Partition")
+        else:
+            minimum = 24 * 1024**3 if role == "system" else 768 * 1024**2
+            if part["size"] < minimum:
+                raise ValueError(f"{path} is too small for {role} storage")
+            if json.loads(command_output("wipefs", "--no-act", "--json", path, capture=True))["signatures"]:
+                raise ValueError(f"{path} already contains filesystem or partition metadata")
+
+
+def register_coexistence(disk, esp):
+    number = command_output("lsblk", "-ndo", "PARTN", esp, capture=True).strip()
+    if not number.isdecimal():
+        raise RuntimeError("Could not identify the EFI partition number")
+    before = command_output("efibootmgr", capture=True)
+    order = re.search(r"^BootOrder:\s*([A-Fa-f0-9,]+)$", before, re.M)
+    if not order:
+        raise RuntimeError("Could not read the existing UEFI boot order")
+    entries = lambda state: set(re.findall(r"^Boot([0-9A-Fa-f]{4})\*?\s", state, re.M))
+    run("efibootmgr", "--create-only", "--disk", disk, "--part", number, "--label",
+        "Avalanche Linux", "--loader", r"\EFI\Avalanche\grubx64.efi")
+    added = entries(command_output("efibootmgr", capture=True)) - entries(before)
+    if len(added) != 1:
+        raise RuntimeError("Could not identify the new UEFI entry")
+    run("efibootmgr", "--bootorder", f"{order[1]},{added.pop()}")
+
+
+
 def find_partitions(device):
     for _ in range(30):
         info = json.loads(command_output("lsblk", "--tree", "-Jpo", "PATH,PARTN", device, capture=True))
@@ -73,7 +125,20 @@ def system_volume(partition, passphrase):
         run("cryptsetup", "close", mapper)
 
 
-def install(disk, user, password, passphrase):
+def install(disk, user, password, passphrase, existing=None, import_home=None):
+    if existing is not None:
+        alongside_devices(disk, existing)
+        with tempfile.TemporaryDirectory(prefix="ridge-esp-check-", dir="/run") as tmp:
+            with mounted(Path(tmp), "-t", "vfat", "-o", "ro", existing["esp"]):
+                if (Path(tmp) / "EFI/Avalanche").exists():
+                    raise ValueError("The EFI partition already contains an Avalanche boot loader")
+                if os.statvfs(tmp).f_bavail * os.statvfs(tmp).f_frsize < 16 * 1024**2:
+                    raise ValueError("The EFI partition needs at least 16 MiB of free space")
+        # Existing EFI contents and partition tables are deliberately kept outside formatting.
+        run("mkfs.ext4", "-L", "RIDGE_BOOT", existing["boot"])
+        write_system(disk, user, password, passphrase, existing, coexist=True, import_home=import_home)
+        return
+
     blank_disk(disk)
     system_type = ("CA7D7CCB-63ED-4C53-861C-1742536059CC" if passphrase is not None
                    else "0FC63DAF-8483-4772-8E79-3D69D8477DE4")
@@ -89,15 +154,19 @@ type={system_type}
     run("mkfs.vfat", "-F", "32", "-n", "RIDGE_EFI", devices["esp"])
     run("mkfs.ext4", "-L", "RIDGE_BOOT", devices["boot"])
 
+    write_system(disk, user, password, passphrase, devices, coexist=False, import_home=import_home)
+
+
+def write_system(disk, user, password, passphrase, devices, *, coexist, import_home):
     with system_volume(devices["system"], passphrase) as (system, metadata):
         run("mkfs.btrfs", "-L", "RIDGE_SYSTEM", system)
         layout = {"system": uuid(system), "esp": uuid(devices["esp"]),
                   "boot": uuid(devices["boot"]), **metadata}
-        populate(disk, user, password, devices, system, layout)
+        populate(disk, user, password, devices, system, layout, coexist=coexist, import_home=import_home)
     print("Installation complete. Boot from the target disk.", flush=True)
 
 
-def populate(disk, user, password, devices, system, layout):
+def populate(disk, user, password, devices, system, layout, *, coexist, import_home):
     with tempfile.TemporaryDirectory(prefix="avalanche-install-", dir="/run") as tmp, ExitStack() as mounts:
         target = Path(tmp) / "system"
         target.mkdir()
@@ -135,18 +204,33 @@ def populate(disk, user, password, devices, system, layout):
         for group in ("wheel", "video", "audio", "input", "netdev", "render", "lpadmin"):
             inside("addgroup", user, group)
         inside("chpasswd", text=f"{user}:{password}\n")
+        if import_home:
+            destination = target / "home" / user
+            print("Importing files into the new home", flush=True)
+            run("rsync", "-aHAX", "--safe-links", "--no-devices", "--no-specials",
+                "--chown=1000:1000", "--", f"{import_home}/", f"{destination}/")
+            os.chmod(destination, 0o700)
+        for name in ("subuid", "subgid"):
+            (target / "etc" / name).write_text(f"{user}:100000:65536\n")
         (target / "etc/fstab").write_text(fstab(layout, "a"))
 
         boot = target / "boot"
-        print("Installing BIOS and UEFI bootloaders", flush=True)
-        inside("grub-install", "--target=i386-pc", "--recheck", disk)
-        inside("grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi",
-               "--removable", "--no-nvram")
+        if coexist:
+            print("Adding an Avalanche boot loader to the existing EFI partition", flush=True)
+            inside("grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi",
+                   "--bootloader-id=Avalanche", "--no-nvram")
+        else:
+            print("Installing BIOS and UEFI bootloaders", flush=True)
+            inside("grub-install", "--target=i386-pc", "--recheck", disk)
+            inside("grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi",
+                   "--removable", "--no-nvram")
         build_boot(target, LIVE / "boot", boot, "a")
         (boot / "avalanche/layout.json").write_text(json.dumps(layout, sort_keys=True) + "\n")
         (boot / "grub/grub.cfg").write_text(grub_menu(layout))
         write_env(boot, confirmed="a", pending="")
         run("sync")
+    if coexist:
+        register_coexistence(disk, devices["esp"])
 
 
 def main():
@@ -155,6 +239,10 @@ def main():
     parser.add_argument("--user", help="Name of the installed administrator")
     parser.add_argument("--no-encryption", action="store_true",
                         help="Create the same Btrfs layout without disk encryption")
+    parser.add_argument("--alongside", nargs=3, metavar=("ESP", "BOOT", "SYSTEM"),
+                        help="Use an existing EFI partition and two pre-created empty partitions")
+    parser.add_argument("--import-home", type=Path,
+                        help="Copy a user's home directory from a read-only mounted source")
     args = parser.parse_args()
     try:
         if os.geteuid():
@@ -163,11 +251,27 @@ def main():
             raise ValueError("Start the installer from the Ridge live ISO")
         if not args.disk:
             run("lsblk", "-po", "PATH,SIZE,TYPE,FSTYPE,MOUNTPOINTS")
-        disk = args.disk or input("Blank target disk: ").strip()
-        if not re.fullmatch(r"/dev/[A-Za-z0-9._-]+", disk):
-            raise ValueError("Enter a whole device path under /dev")
-        disk = str(Path(disk).resolve(strict=True))
-        found = blank_disk(disk)
+        disk = device_path(args.disk or input("Target disk: ").strip())
+        existing = None
+        if args.alongside:
+            existing = dict(zip(("esp", "boot", "system"), map(device_path, args.alongside), strict=True))
+            alongside_devices(disk, existing)
+        else:
+            if not args.disk and input("Install alongside an existing OS? [y/N] ").strip().lower() == "y":
+                existing = {role: device_path(input(question).strip()) for role, question in (
+                    ("esp", "Existing EFI partition: "), ("boot", "Empty boot partition: "),
+                    ("system", "Empty system partition: "))}
+                alongside_devices(disk, existing)
+            else:
+                blank_disk(disk)
+        source = None
+        if args.import_home:
+            source = args.import_home.resolve(strict=True)
+            if not source.is_dir():
+                raise ValueError("The import source must be the old user's home directory")
+            options = command_output("findmnt", "-n", "-o", "OPTIONS", "--target", str(source), capture=True)
+            if "ro" not in options.strip().split(","):
+                raise ValueError("Mount the home import source read-only")
         user = args.user or input("Administrator username: ").strip()
         if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", user) or user in {"root", "avalanche"}:
             raise ValueError("Choose a different lowercase login name")
@@ -188,10 +292,17 @@ def main():
                 raise ValueError("Enter matching disk passphrases of 12–128 printable ASCII characters")
             passphrase = secret.encode("ascii")
             del secret
-        print(f"Write a new partition table to {disk} ({found['size'] // 1024**2} MiB).")
-        if input("Type the target device path to confirm: ").strip() != disk:
+        if existing:
+            confirmation = f"{existing['boot']} {existing['system']}"
+            print(f"Format only {confirmation}. Add Avalanche loader files to {existing['esp']}.")
+            prompt = "Type both partitions to format, separated by one space: "
+        else:
+            confirmation = disk
+            print(f"Write a new partition table to {disk}.")
+            prompt = "Type the target device path to confirm: "
+        if input(prompt).strip() != confirmation:
             raise ValueError("Confirmation did not match. No changes were made")
-        install(disk, user, password, passphrase)
+        install(disk, user, password, passphrase, existing, source)
     except (ValueError, OSError, EOFError, subprocess.CalledProcessError, RuntimeError) as exc:
         print(f"Avalanche installer: {exc}", file=sys.stderr)
         return 1

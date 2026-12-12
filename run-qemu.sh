@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-iso=${1:-avalanche-ridge-encrypted-amd64.iso}
+iso=${1:-avalanche-ridge-desktop-amd64.iso}
 if [ "$#" -gt 0 ]; then shift; fi
 [ -r "$iso" ] || { printf 'Cannot read ISO %s\n' "$iso" >&2; exit 1; }
 if [ -n "${AVALANCHE_QEMU_AUDIO:-}" ]; then

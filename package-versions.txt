@@ -1,4 +1,5 @@
 7zip 26.06-r0
+aardvark-dns 2.1.0-r0
 abseil-cpp-base 20260817.0-r0
 abseil-cpp-city 20260817.0-r0
 abseil-cpp-cord 20260817.0-r0
@@ -123,6 +124,7 @@ ca-certificates-bundle 20261020-r0
 cairo 1.18.4-r1
 cairo-gobject 1.18.4-r1
 caja 1.28.0-r0
+catatonit 0.2.1-r0
 cdparanoia-libs 10.2-r14
 celluloid 0.30-r0
 cfitsio 4.7.0-r0
@@ -136,6 +138,9 @@ clang21-libclang 21.1.8-r3
 clang21-libs 21.1.8-r3
 clucene 2.3.3.4-r22
 clucene-contribs 2.3.3.4-r22
+conmon 2.2.1-r0
+container-libs 0.70.0-r0
+crun 1.31-r0
 cryptsetup 2.8.8-r0
 cryptsetup-libs 2.8.8-r0
 cryptsetup-openrc 2.8.8-r0
@@ -161,6 +166,8 @@ device-mapper-udev 2.03.44-r1
 directfb 1.7.7-r8
 discover 6.8.4-r0
 discover-backend-flatpak 6.8.4-r0
+discover-backend-fwupd 6.8.4-r0
+distrobox 1.8.2.6-r0
 djvulibre-libs 3.5.30-r0
 docbook-xml 4.5-r10
 docbook-xsl 1.79.2-r13
@@ -203,6 +210,7 @@ ffmpeg7-libavutil 7.1.5-r3
 ffmpeg7-libswresample 7.1.5-r3
 fftw-double-libs 3.3.11-r0
 file 5.48-r0
+findmnt 2.42.4-r3
 firefox-esr 153.8.0-r0
 flatpak 1.18.6-r0
 flatpak-kcm 6.8.4-r0
@@ -229,9 +237,16 @@ freetype 2.14.3-r0
 fribidi 1.0.18-r1
 fuse-common 3.18.3-r0
 fuse-openrc 3.18.3-r0
+fuse-overlayfs 1.18-r0
 fuse3 3.18.3-r0
 fuse3-libs 3.18.3-r0
 fuse3-udev 3.18.3-r0
+fwupd 2.1.10-r0
+fwupd-efi 1.9-r0
+fwupd-grub 2.1.10-r0
+fwupd-openrc 2.1.10-r0
+fwupd-polkit 2.1.10-r0
+gcompat 1.1.0-r5
 gcr 3.41.2-r3
 gcr-base 3.41.2-r3
 gcr4-base 4.4.0.1-r1
@@ -537,6 +552,8 @@ libldap 2.6.15-r0
 libltdl 2.6.2-r1
 libmagic 5.48-r0
 libmanette 0.2.13-r0
+libmbim 1.34.0-r1
+libmbim-udev 1.34.0-r1
 libmd 1.3.0-r0
 libmm-glib 1.25.95_git20261117-r0
 libmnl 1.0.5-r2
@@ -583,7 +600,9 @@ libpulse-mainloop-glib 17.0-r10
 libqaccessibilityclient 0.6.0-r0
 libqalculate 5.11.0-r0
 libqca-qt6 2.3.10-r0
+libqmi 1.38.0_git20261115-r0
 libqrencode 4.1.1-r3
+libqrtr-glib 1.4.0-r0
 libqxp 0.0.3-r0
 libraw 0.22.2-r0
 libraw1394 2.1.2-r5
@@ -623,6 +642,7 @@ libtasn1 4.21.0-r0
 libtheora 1.2.0-r1
 libtirpc-conf 1.3.5-r1
 libtirpc-nokrb 1.3.5-r1
+libucontext 1.5.2-r0
 libudfread 1.2.0-r1
 libunibreak 6.1-r0
 libunistring 1.4.2-r0
@@ -694,6 +714,7 @@ linux-firmware-ath10k 20261124-r0
 linux-firmware-ath11k 20261124-r0
 linux-firmware-ath9k_htc 20261124-r0
 linux-firmware-brcm 20261124-r0
+linux-firmware-cirrus 20261124-r0
 linux-firmware-cypress 20261124-r0
 linux-firmware-dell 20261124-r0
 linux-firmware-hp 20261124-r0
@@ -745,11 +766,13 @@ msgraph 0.3.5-r0
 mtdev 1.1.7-r0
 musl 1.2.6-r7
 musl-fts 1.2.7-r7
+musl-obstack 1.2.3-r2
 musl-utils 1.2.6-r7
 mythes 1.2.4-r4
 ncurses-terminfo-base 6.6_p20261114-r0
 ndctl-libs 80-r1
 neon 0.36.0-r0
+netavark 2.1.0-r1
 nettle 3.10.2-r0
 networkmanager 1.58.1-r1
 networkmanager-bluetooth 1.58.1-r1
@@ -796,6 +819,7 @@ ostree-mkinitfs 2026.4-r0
 p11-kit 0.26.2-r1
 pango 1.58.2-r0
 parted 3.8-r0
+passt 2026.10.02-r0
 pcre2 10.49-r0
 pcsc-lite-libs 2.5.2-r0
 perl 5.44.0-r0
@@ -826,6 +850,8 @@ plasma-pa 6.8.4-r0
 plasma-workspace 6.8.4-r0
 plasma-workspace-libs 6.8.4-r0
 plasma5support 6.8.4-r0
+podman 6.2.1-r0
+podman-openrc 6.2.1-r0
 polkit-common 128-r0
 polkit-elogind 128-r0
 polkit-elogind-libs 128-r0
@@ -837,6 +863,7 @@ poppler 25.12.0-r1
 poppler-glib 25.12.0-r1
 poppler-utils 25.12.0-r1
 popt 1.19-r4
+power-profiles-daemon 0.30-r1
 powerdevil 6.8.4-r0
 powerdevil-libs 6.8.4-r0
 prison 6.32.0-r0
@@ -864,6 +891,8 @@ py3-idna 3.20-r0
 py3-idna-pyc 3.20-r0
 py3-lxml 6.2.1-r0
 py3-lxml-pyc 6.2.1-r0
+py3-pefile 2024.8.26-r2
+py3-pefile-pyc 2024.8.26-r2
 py3-pycups 2.0.4-r1
 py3-requests 2.34.2-r0
 py3-requests-pyc 2.34.2-r0
@@ -926,6 +955,7 @@ samba-client-libs 4.23.10-r0
 samba-libs 4.23.10-r0
 samba-util-libs 4.23.10-r0
 sbc 2.1-r0
+sbsigntool 0.9.5-r3
 scanelf 1.3.11-r0
 scudo-malloc 23.1.6-r0
 sddm 0.21.0-r10
@@ -940,6 +970,8 @@ sexpp 0.9.2-r0
 sfdisk 2.42.4-r3
 shaderc 2026.1-r0
 shadow 4.20.4-r1
+shadow-libs 4.20.4-r1
+shadow-subids 4.20.4-r1
 shared-mime-info 2.4-r7
 signon-ui 0.18_git20231016-r1
 signond 8.62_git20231124-r0
@@ -948,6 +980,7 @@ smartmontools 7.5-r0
 smartmontools-openrc 7.5-r0
 snappy 1.2.2-r0
 sndio-libs 1.11.0-r0
+sof-firmware 2026.09.2-r0
 solid-libs 6.32.0-r0
 solid5-libs 5.116.0-r0
 sonnet 6.32.0-r0
@@ -972,6 +1005,7 @@ syndication5 5.116.0-r0
 syntax-highlighting 6.32.0-r0
 system-config-printer 1.5.18-r10
 system-config-printer-common 1.5.18-r10
+systemd-efistub 262.2-r0
 systemsettings 6.8.4-r0
 talloc 2.4.4-r1
 tdb-libs 1.4.15-r1
@@ -983,6 +1017,9 @@ texmf-dist 2026.0-r1
 texmf-dist-latex 2026.0-r1
 thunderbird 161.0-r0
 tiff 4.7.2-r0
+tpm2-tss-esys 4.1.2-r0
+tpm2-tss-mu 4.1.2-r0
+tpm2-tss-sys 4.1.2-r0
 tslib 1.24-r0
 tzdata 2026f-r0
 uchardet-libs 0.0.8-r2
@@ -991,6 +1028,7 @@ udev-init-scripts-openrc 35-r1
 udisks2 2.11.0-r2
 udisks2-libs 2.11.0-r2
 udisks2-openrc 2.11.0-r2
+ukify 262.2-r0
 union 6.8.4-r0
 unzip 6.0-r16
 upower 1.91.0-r2

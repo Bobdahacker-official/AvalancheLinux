@@ -13,6 +13,7 @@ import tempfile
 
 sys.path.insert(0, "/usr/local/libexec")
 from avalanche_slots import BOOT, KERNEL, SLOTS, build_boot, capture, fstab, fsync_dir, mounted, read_env, run, slot_dir, write_env
+import avalanche_secure as secure
 
 COSMIC = ("cosmic-session", "cosmic-term", "cosmic-edit", "xdg-desktop-portal-cosmic")
 EXCLUDE = ("boot", "home", "dev", "proc", "sys", "run", "tmp", "mnt", "media")
@@ -20,7 +21,9 @@ EXCLUDE = ("boot", "home", "dev", "proc", "sys", "run", "tmp", "mnt", "media")
 
 def prepare_inactive(mounts, layout, other, root):
     if "system" in layout:
-        device = capture("blkid", "-U", layout["system"])
+        device = Path("/run/avalanche/boot-device").read_text().strip()
+        if capture("blkid", "-s", "UUID", "-o", "value", device) != layout["system"]:
+            raise RuntimeError("The active device does not match the stored Btrfs layout")
         top = root.parent / "volume"
         top.mkdir()
         mounts.enter_context(mounted(top, "-t", "btrfs", "-o", "subvolid=5", device))
@@ -37,9 +40,14 @@ def prepare_inactive(mounts, layout, other, root):
         *(f"--exclude=/{directory}/*" for directory in EXCLUDE), "/", f"{root}/")
 
 
-def stage(layout, current, other, cosmic):
+def stage(layout, current, other, cosmic, config):
     # Disarm and remove the old inactive boot artifacts before touching its system.
-    write_env(BOOT, pending="")
+    if config:
+        secure.clear_trial(config)
+        with secure.system_esp(layout):
+            secure.signed_image(other).unlink(missing_ok=True)
+    else:
+        write_env(BOOT, pending="")
     inactive = slot_dir(BOOT, other)
     if inactive.exists():
         shutil.rmtree(inactive)
@@ -76,7 +84,12 @@ def stage(layout, current, other, cosmic):
                 if original.exists() or original.is_symlink():
                     original.replace(resolver)
             build_boot(root, root / "boot", BOOT, other)
-    write_env(BOOT, pending=other)
+    if config:
+        with secure.system_esp(layout):
+            secure.write_uki(layout, other)
+        secure.trial(config, other)
+    else:
+        write_env(BOOT, pending=other)
     print(f"System {other.upper()} is staged for one boot. Confirm it after verifying the desktop.")
 
 
@@ -99,7 +112,8 @@ def main():
         with open("/run/avalanche-update.lock", "w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             layout = json.loads((BOOT / "avalanche/layout.json").read_text())
-            state = read_env()
+            config = secure.get_config()
+            state = secure.state(config) if config else read_env()
             confirmed = state.get("confirmed")
             if confirmed not in SLOTS:
                 raise RuntimeError("GRUB has no confirmed system slot")
@@ -112,14 +126,23 @@ def main():
             elif args.action == "upgrade":
                 if current != confirmed:
                     raise RuntimeError("Confirm the running system before staging another update")
-                stage(layout, current, other, args.cosmic)
+                stage(layout, current, other, args.cosmic, config)
             elif args.action == "confirm":
-                write_env(BOOT, confirmed=current, pending="")
+                if config:
+                    secure.confirm(config, current)
+                else:
+                    write_env(BOOT, confirmed=current, pending="")
                 print(f"System {current.upper()} confirmed")
             else:
                 if not (slot_dir(BOOT, other) / "vmlinuz-lts").is_file():
                     raise RuntimeError("No second system is bootable")
-                write_env(BOOT, pending=other)
+                if config:
+                    with secure.system_esp(layout):
+                        if not secure.signed_image(other).is_file():
+                            raise RuntimeError("No signed second system is bootable")
+                    secure.trial(config, other)
+                else:
+                    write_env(BOOT, pending=other)
                 print(f"System {other.upper()} selected for the next boot")
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
         print(f"Avalanche Update: {exc}", file=sys.stderr)
