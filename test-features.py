@@ -117,6 +117,10 @@ def boot(folder, *, installed=False, workspace=False, uefi=None):
             raise RuntimeError("Guest agent did not start")
         with peer, stream:
             yield stream
+            if not workspace:
+                stream.write(b'{"execute":"guest-shutdown","arguments":{"mode":"powerdown"}}\n')
+                stream.flush()
+                vm.wait(timeout=55)
     except Exception:
         if serial_log.exists():
             print(serial_log.read_text(errors="replace")[-6000:], flush=True)
@@ -149,7 +153,7 @@ if args.scenario == "install":
     if args.disk.exists():
         parser.error("Use a new disk image path for the installer test")
     with args.disk.open("xb") as file:
-        file.truncate(6 * 1024**3)
+        file.truncate(16 * 1024**3)
     password = secrets.token_hex(12)
     with tempfile.TemporaryDirectory(prefix="ridge-install-") as directory:
         with boot(Path(directory)) as stream:

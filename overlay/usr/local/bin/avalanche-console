@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Read Avalanche live-session state and the kernel's hardware inventory."""
+"""Open Ridge system maintenance and view live hardware state."""
 import argparse
 from pathlib import Path
 import platform
@@ -26,12 +26,20 @@ def report():
     for item in sorted(Path("/sys/class/net").iterdir()):
         if item.name != "lo":
             interfaces.append(f"  {item.name}   {read(item / 'operstate')}")
+    kernel = Path("/boot/avalanche/active")
+    selected = kernel.readlink().name if kernel.is_symlink() else platform.release()
+    services = []
+    for name in ("networkmanager", "nftables", "chronyd", "bluetooth", "cupsd"):
+        result = subprocess.run(["rc-service", name, "status"], stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, check=False)
+        services.append(f"  {name:16} {'running' if result.returncode == 0 else 'inactive'}")
     return "\n".join([
         f"Session       {mode}", f"Boot media    {device}",
         f"Firmware      {firmware}", f"Linux         {platform.release()}",
-        f"Memory        {memory}", f"Home free     {free}",
+        f"Boot kernel   {selected}", f"Memory        {memory}", f"Home free     {free}",
         f"Workspace     {workspace}", "",
-        "Network interfaces", *(interfaces or ["  No interfaces detected"]),
+        "Network interfaces", *(interfaces or ["  No interfaces detected"]), "",
+        "System services", *services,
     ])
 
 
@@ -40,9 +48,9 @@ def window():
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gdk, Gtk
     app = Gtk.Window(title="Avalanche Console")
-    app.set_default_size(640, 410)
+    app.set_default_size(720, 510)
     app.connect("destroy", Gtk.main_quit)
-    header = Gtk.HeaderBar(title="Avalanche Console", subtitle="Live system and connectivity")
+    header = Gtk.HeaderBar(title="Avalanche Console", subtitle="System health and maintenance")
     header.set_show_close_button(True)
     app.set_titlebar(header)
     refresh = Gtk.Button(label="Refresh")
@@ -57,21 +65,29 @@ def window():
     display.set_top_margin(10)
     scroller.add(display)
     body.pack_start(scroller, True, True, 0)
-    network = Gtk.Button(label="Network Connections")
-    network.set_halign(Gtk.Align.START)
-    editor = shutil.which("nm-connection-editor")
-    network.set_sensitive(editor is not None)
-    if editor:
-        network.connect("clicked", lambda *_: subprocess.Popen([editor]))
-    actions = Gtk.Box(spacing=8)
-    actions.pack_start(network, False, False, 0)
-    if Path("/run/avalanche/medium/system.squashfs").is_file():
-        for label, command in (("Prepare Workspace", "/usr/local/bin/avalanche-workspace --prepare"),
-                               ("Install Ridge", "/usr/local/sbin/avalanche-install")):
-            button = Gtk.Button(label=label)
-            button.connect("clicked", lambda _, command=command: subprocess.Popen(
-                ["xfce4-terminal", "--hold", "--command", "sudo " + command]))
-            actions.pack_start(button, False, False, 0)
+    actions = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, row_spacing=8, column_spacing=8)
+    commands = [
+        ("Network", ["nm-connection-editor"]),
+        ("Sound", ["pavucontrol"]),
+        ("Printers", ["system-config-printer"]),
+        ("Backups", ["avalanche-backup"]),
+    ]
+    if Path("/boot/avalanche/active").is_symlink():
+        commands += [
+            ("Check updates", ["sudo", "/usr/local/sbin/avalanche-update", "check"]),
+            ("Install updates", ["sudo", "/usr/local/sbin/avalanche-update", "upgrade"]),
+        ]
+    elif Path("/run/avalanche/medium/system.squashfs").is_file():
+        commands += [
+            ("Prepare Workspace", ["sudo", "/usr/local/bin/avalanche-workspace", "--prepare"]),
+            ("Install Ridge", ["sudo", "/usr/local/sbin/avalanche-install"]),
+        ]
+    for label, command in commands:
+        button = Gtk.Button(label=label)
+        if command[0] == "sudo":
+            command = ["xfce4-terminal", "--hold", "--execute", *command]
+        button.connect("clicked", lambda _, command=command: subprocess.Popen(command))
+        actions.add(button)
     body.pack_start(actions, False, False, 0)
     refresh.connect("clicked", lambda *_: display.get_buffer().set_text(report()))
     copy.connect("clicked", lambda *_: Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(report(), -1))

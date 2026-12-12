@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=PipeWire audio
+Exec=/usr/bin/pipewire
+OnlyShowIn=XFCE;
+NoDisplay=true
+StartupNotify=false

@@ -33,7 +33,7 @@ cat "$work/apk.log"
 if (( status != 0 )); then
     # Single-UID user namespaces cannot restore these package groups.
     # The live account service restores them on the guest filesystem.
-    allowed=$(grep -Ec 'failed to preserve (usr/sbin/unix_chkpwd|usr/lib/utempter/utempter|usr/bin/wall): owner$' "$work/apk.log" || true)
+    allowed=$(grep -E 'failed to preserve (usr/sbin/unix_chkpwd|usr/lib/utempter/utempter|usr/bin/wall|etc/cups/(cups-files|cupsd|snmp)\.conf(\.default)?|etc/cups/cups-browsed\.conf): owner$' "$work/apk.log" | cut -d: -f2 | sort -u | wc -l || true)
     [[ "$allowed" -eq "$status" ]] && ! grep -q '^ERROR:' "$work/apk.log" || exit "$status"
 fi
 for name in "${packages[@]}"; do

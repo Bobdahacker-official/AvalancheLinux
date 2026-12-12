@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Avalanche Backups
+Comment=Back up and restore your home folder
+Exec=/usr/local/bin/avalanche-backup
+Icon=drive-removable-media
+Categories=System;Utility;Archiving;
+Terminal=false

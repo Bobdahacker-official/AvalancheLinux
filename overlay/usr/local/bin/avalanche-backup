@@ -1,0 +1,114 @@
+#!/usr/bin/python3
+"""Encrypt, inspect and restore Ridge home backups using a local restic repository."""
+import argparse
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+
+def execute(args):
+    home = Path.home().resolve()
+    repository = args.repository.resolve()
+    if repository.is_relative_to(home) or home.is_relative_to(repository):
+        raise ValueError("Choose a dedicated backup folder outside your home directory")
+    if not repository.is_dir():
+        raise ValueError("Create and mount the backup folder first")
+    command = ["restic", "--repo", str(repository)]
+    if args.action == "init":
+        if any(repository.iterdir()):
+            raise ValueError("Choose an empty folder for the new backup repository")
+    if args.action == "backup":
+        command += ["backup", "--exclude", str(home / ".cache"),
+                    "--exclude", str(home / ".local/share/Trash"), str(home)]
+    elif args.action == "restore":
+        if args.destination is None:
+            raise ValueError("Choose an empty restore destination")
+        destination = args.destination.resolve()
+        if not destination.is_dir() or any(destination.iterdir()):
+            raise ValueError("The restore destination must be an existing empty folder")
+        command += ["restore", args.snapshot, "--target", str(destination), "--verify"]
+    else:
+        command.append(args.action)
+    os.execvp(command[0], command)
+
+
+def window():
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk
+
+    app = Gtk.Window(title="Avalanche Backups")
+    app.set_default_size(560, -1)
+    app.connect("destroy", Gtk.main_quit)
+    grid = Gtk.Grid(column_spacing=12, row_spacing=12, margin=18)
+    repository = Gtk.FileChooserButton(title="Select a backup folder",
+                                       action=Gtk.FileChooserAction.SELECT_FOLDER)
+    destination = Gtk.FileChooserButton(title="Select an empty restore folder",
+                                        action=Gtk.FileChooserAction.SELECT_FOLDER)
+    action = Gtk.ComboBoxText()
+    for key, label in (("backup", "Back up home"), ("init", "Initialize encrypted repository"),
+                       ("snapshots", "List snapshots"), ("check", "Verify repository"),
+                       ("restore", "Restore newest snapshot")):
+        action.append(key, label)
+    action.set_active(0)
+    button = Gtk.Button(label="Continue in Terminal", halign=Gtk.Align.END)
+    status = Gtk.Label(xalign=0)
+    for i, (label, widget) in enumerate((("Backup folder", repository), ("Action", action),
+                                        ("Restore folder", destination))):
+        grid.attach(Gtk.Label(label=label, xalign=0), 0, i, 1, 1)
+        widget.set_hexpand(True)
+        grid.attach(widget, 1, i, 1, 1)
+    grid.attach(status, 0, 3, 2, 1)
+    grid.attach(button, 0, 4, 2, 1)
+
+    def action_changed(*_):
+        destination.set_sensitive(action.get_active_id() == "restore")
+
+    def launch(*_):
+        path = repository.get_filename()
+        if not path:
+            status.set_text("Choose a backup folder first.")
+            return
+        command = ["/usr/local/bin/avalanche-backup", action.get_active_id(), path]
+        if action.get_active_id() == "restore":
+            restore = destination.get_filename()
+            if not restore:
+                status.set_text("Choose an empty restore folder.")
+                return
+            command += ["--destination", restore]
+        subprocess.Popen(["xfce4-terminal", "--hold", "--execute", *command])
+        status.set_text("Enter the repository password in Terminal.")
+
+    action.connect("changed", action_changed)
+    action_changed()
+    button.connect("clicked", launch)
+    app.add(grid)
+    app.show_all()
+    Gtk.main()
+
+
+def main():
+    if len(sys.argv) == 1:
+        window()
+        return 0
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("init", "backup", "snapshots", "check", "restore"))
+    parser.add_argument("repository", type=Path)
+    parser.add_argument("--destination", type=Path)
+    parser.add_argument("--snapshot", default="latest")
+    args = parser.parse_args()
+    if not args.snapshot == "latest" and not (
+        8 <= len(args.snapshot) <= 64 and all(c in "0123456789abcdef" for c in args.snapshot)
+    ):
+        parser.error("Use latest or a hexadecimal restic snapshot ID")
+    try:
+        execute(args)
+    except (ValueError, OSError) as exc:
+        print(f"Avalanche Backup: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

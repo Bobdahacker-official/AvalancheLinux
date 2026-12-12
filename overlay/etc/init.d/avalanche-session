@@ -3,7 +3,7 @@ description="Initialize the Avalanche live workspace"
 
 depend() {
     need localmount
-    before lightdm
+    before dbus lightdm cupsd chronyd
 }
 start() {
     mode=$(cat /run/avalanche/mode 2>/dev/null)
@@ -29,4 +29,7 @@ start() {
     chgrp shadow /usr/sbin/unix_chkpwd && chmod 2755 /usr/sbin/unix_chkpwd
     chgrp utmp /usr/lib/utempter/utempter && chmod 2755 /usr/lib/utempter/utempter
     chgrp tty /usr/bin/wall && chmod 2755 /usr/bin/wall
+    chgrp messagebus /usr/libexec/dbus-daemon-launch-helper && chmod 4750 /usr/libexec/dbus-daemon-launch-helper
+    chgrp lp /etc/cups/*.conf /etc/cups/*.conf.default || return 1
+    install -d -m 0750 -o chrony -g chrony /var/lib/chrony /var/log/chrony
 }

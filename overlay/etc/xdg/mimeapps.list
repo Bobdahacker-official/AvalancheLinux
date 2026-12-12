@@ -1,0 +1,11 @@
+[Default Applications]
+text/html=org.mozilla.firefox-esr.desktop;
+x-scheme-handler/http=org.mozilla.firefox-esr.desktop;
+x-scheme-handler/https=org.mozilla.firefox-esr.desktop;
+x-scheme-handler/mailto=thunderbird.desktop;
+application/pdf=atril.desktop;
+application/vnd.oasis.opendocument.text=libreoffice-writer.desktop;
+application/vnd.oasis.opendocument.spreadsheet=libreoffice-calc.desktop;
+application/vnd.oasis.opendocument.presentation=libreoffice-impress.desktop;
+video/mp4=io.github.celluloid_player.Celluloid.desktop;
+video/webm=io.github.celluloid_player.Celluloid.desktop;
