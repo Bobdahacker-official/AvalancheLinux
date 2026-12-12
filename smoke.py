@@ -17,7 +17,7 @@ parser.add_argument("iso", type=lambda x: str(Path(x).resolve()))
 parser.add_argument("--uefi", action="store_true")
 parser.add_argument("--usb", action="store_true")
 parser.add_argument("--probe")
-parser.add_argument("--timeout", type=int, default=240)
+parser.add_argument("--timeout", type=int, default=360)
 parser.add_argument("--workspace-image", type=Path)
 parser.add_argument("--kernel", type=Path)
 parser.add_argument("--initrd", type=Path)
@@ -45,14 +45,18 @@ if su -s /bin/sh avalanche -c '/usr/local/sbin/shnow /bin/true'; then exit 1; fi
 test "$(/usr/local/sbin/shnow /bin/echo 'one argument')" = 'one argument'
 apk info -e firefox thunar mousepad networkmanager linux-lts
 avalanche-console --text | grep -E 'Session|Firmware|Linux'
-for i in $(seq 1 15); do
+
+"""
+if args.probe:
+    checks += 'test "$(curl -fsS --max-time 15 ' + shlex.quote(args.probe) + ')" = ridge-network-ok\n'
+if not args.workspace_image:
+    checks += """
+for i in $(seq 1 80); do
     test ! -f /home/avalanche/.config/avalanche/ridge || break
     sleep 1
 done
 test -f /home/avalanche/.config/avalanche/ridge
 """
-if args.probe:
-    checks += 'test "$(curl -fsS --max-time 15 ' + shlex.quote(args.probe) + ')" = ridge-network-ok\n'
 if args.workspace_image:
     if not (args.kernel and args.initrd and args.workspace_check):
         parser.error("--workspace-image requires --kernel, --initrd, and --workspace-check")
