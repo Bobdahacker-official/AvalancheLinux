@@ -59,7 +59,7 @@ AGENT
 chmod 0755 "$tree/etc/local.d/qemu-agent.start"
 for spec in 'sysinit devfs dmesg udev udev-trigger udev-settle' \
             'boot modules hostname localmount bootmisc sysctl nftables' \
-            'default dbus elogind avalanche-session networkmanager chronyd bluetooth avahi-daemon cupsd sddm local'; do
+            'default dbus elogind avalanche-session networkmanager chronyd bluetooth avahi-daemon cupsd fwupd sddm local'; do
     read -ra services <<< "$spec"
     level=${services[0]}
     mkdir -p "$tree/etc/runlevels/$level"

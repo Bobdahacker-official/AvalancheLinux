@@ -69,7 +69,7 @@ sudo avalanche-secure-boot --disk /dev/nvme0n1 --key owner.key --cert owner.pem
 
 Use the firmware's key management to add `owner.cer` to **db**, its trusted signature database. Preserve your other trusted keys and then enable Secure Boot. Choose **Avalanche Ridge Secure A** or the secured entry for the currently confirmed slot. The tool signs the kernel, initramfs, and command line together, and retains the private key on encrypted Ridge storage for later updates. It makes the confirmed signed entry the default and keeps other operating system entries available. Initial live media still boots with Secure Boot disabled.
 
-A signed upgrade schedules the trial through UEFI BootNext. Confirming moves the verified slot to the first position in BootOrder. An unconfirmed trial is consumed by firmware, so the subsequent boot follows the existing order. The EFI partition needs space for both signed images.
+Provisioning signs the currently confirmed slot. The first signed upgrade builds the other slot with the same key and schedules the trial through UEFI BootNext. Confirming moves the verified slot to the first position in BootOrder. An unconfirmed trial is consumed by firmware, so the subsequent boot follows the existing order. The EFI partition needs space for both signed images.
 
 ### Run Debian applications and update laptop firmware
 

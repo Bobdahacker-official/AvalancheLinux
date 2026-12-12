@@ -49,7 +49,7 @@ def enable(key, cert, disk):
             if info.f_bavail * info.f_frsize < required + 16 * 1024**2:
                 raise RuntimeError("The EFI partition needs room for two unified kernel images")
             for slot in SLOTS:
-                if (slot_dir(BOOT, slot) / "vmlinuz-lts").is_file():
+                if slot == current:
                     touched.append(slot)
                     secure.write_uki(layout, slot)
                 config[slot] = secure.register(slot, str(disk), part)
