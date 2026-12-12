@@ -1,0 +1,7 @@
+(1/6) Installing binutils (2.45.1-r1)
+(2/6) Installing btrfs-progs (7.3-r0)
+(3/6) Installing btrfs-progs-openrc (7.3-r0)
+(4/6) Installing cryptsetup (2.8.8-r0)
+(5/6) Installing cryptsetup-openrc (2.8.8-r0)
+(6/6) Installing btrfs-progs-udev (7.3-r0)
+4 errors; 4133.8 MiB in 1066 packages

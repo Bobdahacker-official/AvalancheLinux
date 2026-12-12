@@ -1,0 +1,53 @@
+curl: (7) Failed to connect to 127.0.0.1 port 18845 after 3 ms: Could not connect to server
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.14
+Date: Sat, 12 Dec 2026 20:09:09 GMT
+Content-type: application/gzip
+Content-Length: 538877
+Last-Modified: Sat, 12 Dec 2026 13:11:01 GMT
+
+Incorrect passphrase rejected at the graphical console; retry offered.
+Entered a valid passphrase at the graphical disk unlock prompt.
+/dev/mapper/ridge-system is active and is in use.
+  type:    LUKS2
+  cipher:  aes-xts-plain64
+  keysize: 512 [bits]
+  key location: keyring
+  device:  /dev/vda4
+  sector size:  512 [bytes]
+  offset:  32768 [512-byte units] (16777216 [bytes])
+  size:    64970752 [512-byte units] (33265025024 [bytes])
+  mode:    read/write
+/dev/mapper/ridge-system / btrfs rw,relatime,compress=zstd:1,space_cache=v2,subvolid=256,subvol=/system-a 0 0
+/dev/mapper/ridge-system /home btrfs rw,nosuid,nodev,relatime,compress=zstd:1,space_cache=v2,subvolid=257,subvol=/home 0 0
+uid=1000(builder) gid=1000(builder) groups=1000(builder),10(wheel),18(audio),23(input),27(video),28(netdev),29(render),102(lpadmin)
+Create snapshot of '/' in '/run/ridge-stage-rrfkhf2c/volume/system-b'
+v3.25.0-145-g74d7fe08839 [http://10.0.2.2:18845/alpine/v3.25/main]
+v3.25.0-148-g0f80aed54fc [http://10.0.2.2:18845/alpine/v3.25/community]
+OK: 28643 distinct packages available
+(1/4) Reinstalling linux-pam (1.7.3-r0)
+(2/4) Reinstalling cups (2.4.20-r1)
+(3/4) Reinstalling cups-filters (1.28.17-r9)
+(4/4) Reinstalling util-linux-misc (2.42.4-r3)
+  Executing util-linux-misc-2.42.4-r3.post-upgrade
+Executing busybox-1.38.0-r9.trigger
+Executing dbus-1.16.6-r0.trigger
+Executing gtk-update-icon-cache-3.24.52-r0.trigger
+OK: 4133.8 MiB in 1066 packages
+OK: 4133.8 MiB in 1066 packages
+System B is staged for one boot. Confirm it after verifying the desktop.
+Running A, confirmed A, next trial B
+real	0m 36.47s
+user	0m 15.64s
+sys	0m 7.61s
+Installed encrypted slot A boot and CoW update staging passed.
+Entered a valid passphrase at the graphical disk unlock prompt.
+shared encrypted home
+original confirmed root
+Running B, confirmed A, next trial none
+Encrypted trial B boot passed.
+Entered a valid passphrase at the graphical disk unlock prompt.
+shared encrypted home
+original confirmed root
+Running A, confirmed A, next trial none
+Automatic encrypted fallback preserved home and the confirmed root.
