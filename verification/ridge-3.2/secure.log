@@ -1,0 +1,304 @@
+curl: (7) Failed to connect to 127.0.0.1 port 18845 after 0 ms: Could not connect to server
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.14
+Date: Sat, 12 Dec 2026 20:59:53 GMT
+Content-type: application/gzip
+Content-Length: 538877
+Last-Modified: Sat, 12 Dec 2026 13:11:01 GMT
+
+Existing profile and files.
+Signature verification OK
+BootCurrent: 0004
+Timeout: 0 seconds
+BootOrder: 0003,0000,0002,0004,0001,0005,0006,0007
+Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+Boot0001* UEFI PXEv4 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv4(0.0.0.0,0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0){auto_created_boot_option}
+Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x4,0x0){auto_created_boot_option}
+Boot0003* Other	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\OTHER\BOOTX64.EFI
+Boot0004* Avalanche Linux	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\grubx64.efi
+Boot0005* UEFI PXEv6 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv6([::],0,Static,[::],[::],64){auto_created_boot_option}
+Boot0006* UEFI HTTPv4 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv4(0.0.0.0,0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0)/Uri(){auto_created_boot_option}
+Boot0007* UEFI HTTPv6 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv6([::],0,Static,[::],[::],64)/Uri(){auto_created_boot_option}
+Boot0008* Avalanche Ridge Secure A	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\ridge-a.efi
+BootCurrent: 0004
+Timeout: 0 seconds
+BootOrder: 0003,0000,0002,0004,0001,0005,0006,0007
+Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+Boot0001* UEFI PXEv4 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv4(0.0.0.0,0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0){auto_created_boot_option}
+Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x4,0x0){auto_created_boot_option}
+Boot0003* Other	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\OTHER\BOOTX64.EFI
+Boot0004* Avalanche Linux	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\grubx64.efi
+Boot0005* UEFI PXEv6 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv6([::],0,Static,[::],[::],64){auto_created_boot_option}
+Boot0006* UEFI HTTPv4 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv4(0.0.0.0,0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0)/Uri(){auto_created_boot_option}
+Boot0007* UEFI HTTPv6 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv6([::],0,Static,[::],[::],64)/Uri(){auto_created_boot_option}
+Boot0008* Avalanche Ridge Secure A	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\ridge-a.efi
+Boot0009* Avalanche Ridge Secure B	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\ridge-b.efi
+BootCurrent: 0004
+Timeout: 0 seconds
+BootOrder: 0008,0003,0000,0002,0004,0001,0005,0006,0007
+Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+Boot0001* UEFI PXEv4 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv4(0.0.0.0,0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0){auto_created_boot_option}
+Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x4,0x0){auto_created_boot_option}
+Boot0003* Other	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\OTHER\BOOTX64.EFI
+Boot0004* Avalanche Linux	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\grubx64.efi
+Boot0005* UEFI PXEv6 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv6([::],0,Static,[::],[::],64){auto_created_boot_option}
+Boot0006* UEFI HTTPv4 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv4(0.0.0.0,0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0)/Uri(){auto_created_boot_option}
+Boot0007* UEFI HTTPv6 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv6([::],0,Static,[::],[::],64)/Uri(){auto_created_boot_option}
+Boot0008* Avalanche Ridge Secure A	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\ridge-a.efi
+Boot0009* Avalanche Ridge Secure B	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\ridge-b.efi
+Ridge's signed boot entries are ready. Enroll the public certificate in UEFI db and enable Secure Boot.
+Boot0008* Avalanche Ridge Secure A	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\ridge-a.efi
+Boot0009* Avalanche Ridge Secure B	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\ridge-b.efi
++ sbverify --list /boot/avalanche/a/vmlinuz-lts
+No signature table present
+Kernel version not specified, starting autodetection 😖.
+Found uname version: 7.3.8-0-lts
++ sbsign --key /etc/avalanche/secure-boot/owner.key --cert /etc/avalanche/secure-boot/owner.pem /tmp/uki34zoiv5e --output /run/ridge-uki-vf1vlntt/ridge.efi
+Signing Unsigned original image
+Wrote signed /run/ridge-uki-vf1vlntt/ridge.efi
+The imported home was readable and signed UEFI entries were provisioned.
+INFO: reading raw edk2 varstore from /workspace/work/avalanche-native/compatibility-build/persistent-vars.fd
+INFO: var store range: 0x64 -> 0x40000
+INFO: create variable PK
+INFO: clear PK sigdb
+INFO: add PK cert file /workspace/work/avalanche-native/compatibility-build/owner.pem
+INFO: create variable KEK
+INFO: clear KEK sigdb
+INFO: add KEK cert file /workspace/work/avalanche-native/compatibility-build/owner.pem
+INFO: add KEK cert resource microsoft.com/ms-kek-2011
+INFO: add KEK cert resource microsoft.com/ms-kek-2023
+INFO: add dummy dbx entry
+INFO: create variable dbx
+INFO: create variable SecureBootEnable
+INFO: set variable SecureBootEnable: True
+INFO: set variable CustomMode: False
+INFO: writing raw edk2 varstore to /workspace/work/avalanche-native/compatibility-build/enrolled.fd
+qemu-system-x86_64: terminating on signal 15 from pid 4356 (/bin/bash)
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0008 "Avalanche Ridge Secure A" from HD(1,GPT,B477DBDE-486E-4536-9F6C-10BB795D6C0D,0x800,0x80000)/\EFI\Avalanche\ridge-a.efi
+BdsDxe: failed to load Boot0008 "Avalanche Ridge Secure A" from HD(1,GPT,B477DBDE-486E-4536-9F6C-10BB795D6C0D,0x800,0x80000)/\EFI\Avalanche\ridge-a.efi: Access Denied
+BdsDxe: loading Boot0003 "Other" from HD(1,GPT,B477DBDE-486E-4536-9F6C-10BB795D6C0D,0x800,0x80000)/\EFI\OTHER\BOOTX64.EFI
+BdsDxe: failed to load Boot0003 "Other" from HD(1,GPT,B477DBDE-486E-4536-9F6C-10BB795D6C0D,0x800,0x80000)/\EFI\OTHER\BOOTX64.EFI: Access Denied
+BdsDxe: failed to load Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x4,0x0): Not Found
+BdsDxe: loading Boot0004 "Avalanche Linux" from HD(1,GPT,B477DBDE-486E-4536-9F6C-10BB795D6C0D,0x800,0x80000)/\EFI\Avalanche\grubx64.efi
+BdsDxe: failed to load Boot0004 "Avalanche Linux" from HD(1,GPT,B477DBDE-486E-4536-9F6C-10BB795D6C0D,0x800,0x80000)/\EFI\Avalanche\grubx64.efi: Access Denied
+
+>>Start PXE over IPv4.
+Traceback (most recent call last):
+  File "/workspace/work/avalanche-native/source-work/../compatibility-build/boot-test.py", line 39, in unlock_vm
+    qmp(stream, "screendump", {"filename": str(picture)})
+  File "/workspace/work/avalanche-native/source-work/../compatibility-build/boot-test.py", line 23, in qmp
+    conn.flush()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 738, in write
+    return self._sock.send(b)
+           ^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/work/avalanche-native/source-work/../compatibility-build/boot-test.py", line 132, in <module>
+    installed(secure_mode + r"""
+  File "/workspace/work/avalanche-native/source-work/../compatibility-build/boot-test.py", line 56, in installed
+    with boot(Path(folder), installed=True, uefi=True) as stream:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "test-features.py", line 105, in boot
+    while time.monotonic() < deadline and vm.poll() is None:
+    ^^^^^^^^^^^^^^^^^
+  File "/workspace/work/avalanche-native/source-work/../compatibility-build/boot-test.py", line 33, in unlock_vm
+    with connect(folder / "qmp", time.monotonic() + 15) as monitor, monitor.makefile("rwb") as stream:
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 738, in write
+    return self._sock.send(b)
+           ^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+INFO: reading raw edk2 varstore from compatibility-build/persistent-vars.fd
+INFO: var store range: 0x64 -> 0x40000
+INFO: create variable db
+INFO: add db cert file compatibility-build/owner.pem
+INFO: writing raw edk2 varstore to compatibility-build/db-enrolled.fd
+curl: (7) Failed to connect to 127.0.0.1 port 18845 after 0 ms: Could not connect to server
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.14
+Date: Sat, 12 Dec 2026 21:03:07 GMT
+Content-type: application/gzip
+Content-Length: 538877
+Last-Modified: Sat, 12 Dec 2026 13:11:01 GMT
+
+2 bytes nvram
+[    1.768791] [drm] Initialized simpledrm 1.0.0 for simple-framebuffer.0 on minor 0
+[    1.866723] Console: switching to colour frame buffer device 160x50
+[    1.923393] simple-framebuffer simple-framebuffer.0: [drm] fb0: simpledrmdrmfb frame buffer device
+[    1.930323] gre: GRE over IPv4 demultiplexer driver
+[    1.931707] NET: Registered PF_INET6 protocol family
+[    1.946819] Segment Routing with IPv6
+[    1.947165] In-situ OAM (IOAM) with IPv6
+[    1.948056] can: controller area network core
+[    1.949003] NET: Registered PF_CAN protocol family
+[    1.950155] Key type dns_resolver registered
+[    1.957120] IPI shorthand broadcast: enabled
+[    2.024448] sched_clock: Marking stable (2041060902, -17500198)->(2210933788, -187373084)
+[    2.034925] registered taskstats version 1
+[    2.039961] Loading compiled-in X.509 certificates
+[    2.256369] tsc: Refined TSC clocksource calibration: 2300.088 MHz
+[    2.257098] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x21278852b8d, max_idle_ns: 440795315905 ns
+[    2.266773] clocksource: Switched to clocksource tsc
+[    2.322672] Freeing initrd memory: 26080K
+[    2.370479] Loaded X.509 cert 'alpinelinux.org: Alpine Linux kernel key: d76a695f66ad9cd28f5c22a8508f36e91f521f7a'
+[    2.493266] Demotion targets for Node 0: null
+[    2.494594] Key type .fscrypt registered
+[    2.494750] Key type fscrypt-provisioning registered
+[    2.509074] clk: Disabling unused clocks
+[    2.510291] PM: genpd: Disabling unused power domains
+[    2.684831] Freeing unused kernel image (initmem) memory: 3988K
+[    2.685413] Write protecting the kernel read-only data: 30720k
+[    2.690334] Freeing unused kernel image (text/rodata gap) memory: 1316K
+[    2.699134] Freeing unused kernel image (rodata/data gap) memory: 44K
+[    2.704017] Run /init as init process
+[    3.000522] loop: module loaded
+[    3.134240] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    3.312521] SCSI subsystem initialized
+[    3.551711] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[    3.571661] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[    3.577756] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[    3.582350] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[    3.601487] scsi host0: ahci
+[    3.610440] scsi host1: ahci
+[    3.619419] scsi host2: ahci
+[    3.626396] scsi host3: ahci
+[    3.632198] scsi host4: ahci
+[    3.639385] scsi host5: ahci
+[    3.647268] ata1: SATA max UDMA/133 abar m4096@0x81040000 port 0x81040100 irq 24 lpm-pol 1
+[    3.652757] ata2: SATA max UDMA/133 abar m4096@0x81040000 port 0x81040180 irq 24 lpm-pol 1
+[    3.655992] ata3: SATA max UDMA/133 abar m4096@0x81040000 port 0x81040200 irq 24 lpm-pol 1
+[    3.659771] ata4: SATA max UDMA/133 abar m4096@0x81040000 port 0x81040280 irq 24 lpm-pol 1
+[    3.662782] ata5: SATA max UDMA/133 abar m4096@0x81040000 port 0x81040300 irq 24 lpm-pol 1
+[    3.666059] ata6: SATA max UDMA/133 abar m4096@0x81040000 port 0x81040380 irq 24 lpm-pol 1
+[    3.988798] ata6: SATA link down (SStatus 0 SControl 300)
+[    4.004966] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[    4.014343] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    4.030140] ata3.00: applying bridge limits
+[    4.039813] ata4: SATA link down (SStatus 0 SControl 300)
+[    4.043642] ata2: SATA link down (SStatus 0 SControl 300)
+[    4.046412] ata1: SATA link down (SStatus 0 SControl 300)
+[    4.051336] ata5: SATA link down (SStatus 0 SControl 300)
+[    4.057140] ata3.00: configured for UDMA/100
+[    4.077031] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    4.121787] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    4.150170] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    4.279438] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    4.289038] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+[    4.298039] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[    4.334683] virtio_blk virtio2: 2/0/0 default/read/poll queues
+[    4.348850] virtio_blk virtio2: [vda] 67108864 512-byte logical blocks (34.4 GB/32.0 GiB)
+[    4.362633]  vda: vda1 vda2 vda3 vda4
+[    4.552012] ACPI: bus type USB registered
+[    4.559137] usbcore: registered new interface driver usbfs
+[    4.568272] usbcore: registered new interface driver hub
+[    4.574003] usbcore: registered new device driver usb
+[    4.629365] usbcore: registered new interface driver usb-storage
+[    4.662013] usbcore: registered new interface driver uas
+[    5.430397] megasas: 07.734.00.00-rc1
+[    5.582259] mpt3sas version 54.100.00.00 loaded
+[    5.619440] VMware PVSCSI driver - version 1.0.7.0-k
+[    5.840316] Key type encrypted registered
+[    5.904709] device-mapper: uevent: version 1.0.3
+[    5.910353] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    6.011230] hid: raw HID events driver (C) Jiri Kosina
+[    6.040001] usbcore: registered new interface driver usbhid
+[    6.045718] usbhid: USB HID core driver
+[   10.592198] clocksource: Watchdog remote CPU 1 read timed out
+[   12.840079] xor: automatically using best checksumming function   avx       
+[   12.874447] raid6: using avx2x2 recovery algorithm
+[   12.892988] raid6: avx2x1   gen()  2181 MB/s
+[   12.908032] raid6: avx2x2   gen()  2540 MB/s
+[   12.923227] raid6: avx2x4   gen()  2284 MB/s
+[   12.929246] raid6: using algorithm avx2x2 gen() 2540 MB/s
+[   12.941588] raid6: .... xor() 1560 MB/s, rmw enabled
+[   13.976998] Btrfs loaded, zoned=no, fsverity=yes
+[   14.006144] BTRFS: device label RIDGE_SYSTEM devid 1 transid 36 /dev/mapper/ridge-system (252:0) scanned by mount (810)
+[   14.017815] BTRFS info (device dm-0): first mount of filesystem 4beb4323-45f0-47af-8fd7-2ace79aaf480
+[   14.022837] BTRFS info (device dm-0): using crc32c checksum algorithm
+[   14.084794] BTRFS info (device dm-0): enabling free space tree
+[   14.089068] BTRFS info (device dm-0): use zstd compression, level 1
+
+
+Avalanche Linux Ridge avalanche (/dev/ttyS0)
+
+
+
+avalanche login: 
+qemu-system-x86_64: terminating on signal 15 from pid 4378 (python3)
+Traceback (most recent call last):
+  File "/workspace/work/avalanche-native/source-work/../compatibility-build/boot-resume.py", line 122, in <module>
+    installed(secure_mode + r"""
+  File "/workspace/work/avalanche-native/source-work/../compatibility-build/boot-resume.py", line 57, in installed
+    execute(stream, command, timeout=timeout)
+  File "test-features.py", line 156, in execute
+    return
+        ^^^
+RuntimeError: Guest command failed with status 1
+curl: (7) Failed to connect to 127.0.0.1 port 18845 after 0 ms: Could not connect to server
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.14
+Date: Sat, 12 Dec 2026 21:04:24 GMT
+Content-type: application/gzip
+Content-Length: 538877
+Last-Modified: Sat, 12 Dec 2026 13:11:01 GMT
+
+UEFI SecureBoot=1
+Before repair: 700 0:0 /home
+700 1000:1000 /home/builder
+Existing profile and files.
+After repair: 755 0:0 /home
+700 1000:1000 /home/builder
+Running A, confirmed A, next trial none
+Create snapshot of '/' in '/run/ridge-stage-7mq9cqbs/volume/system-b'
+v3.25.0-145-g74d7fe08839 [http://10.0.2.2:18845/alpine/v3.25/main]
+v3.25.0-148-g0f80aed54fc [http://10.0.2.2:18845/alpine/v3.25/community]
+OK: 28643 distinct packages available
+(1/4) Reinstalling linux-pam (1.7.3-r0)
+(2/4) Reinstalling cups (2.4.20-r1)
+(3/4) Reinstalling cups-filters (1.28.17-r9)
+(4/4) Reinstalling util-linux-misc (2.42.4-r3)
+  Executing util-linux-misc-2.42.4-r3.post-upgrade
+Executing busybox-1.38.0-r9.trigger
+Executing dbus-1.16.6-r0.trigger
+Executing gtk-update-icon-cache-3.24.52-r0.trigger
+OK: 4276.4 MiB in 1104 packages
+OK: 4276.4 MiB in 1104 packages
+Signature verification OK
+BootNext: 0009
+BootCurrent: 0008
+Timeout: 0 seconds
+BootOrder: 0008,0003,0000,0002,0004,0001,0005,0006,0007
+Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+Boot0001* UEFI PXEv4 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv4(0.0.0.0,0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0){auto_created_boot_option}
+Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x4,0x0){auto_created_boot_option}
+Boot0003* Other	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\OTHER\BOOTX64.EFI
+Boot0004* Avalanche Linux	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\grubx64.efi
+Boot0005* UEFI PXEv6 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv6([::],0,Static,[::],[::],64){auto_created_boot_option}
+Boot0006* UEFI HTTPv4 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv4(0.0.0.0,0,DHCP,0.0.0.0,0.0.0.0,0.0.0.0)/Uri(){auto_created_boot_option}
+Boot0007* UEFI HTTPv6 (MAC:525400123456)	PciRoot(0x0)/Pci(0x2,0x0)/MAC(525400123456,1)/IPv6([::],0,Static,[::],[::],64)/Uri(){auto_created_boot_option}
+Boot0008* Avalanche Ridge Secure A	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\ridge-a.efi
+Boot0009* Avalanche Ridge Secure B	HD(1,GPT,b477dbde-486e-4536-9f6c-10bb795d6c0d,0x800,0x80000)/\EFI\Avalanche\ridge-b.efi
+System B is staged for one boot. Confirm it after verifying the desktop.
+Running A, confirmed A, next trial B
++ sbverify --list /boot/avalanche/b/vmlinuz-lts
+No signature table present
+Kernel version not specified, starting autodetection 😖.
+Found uname version: 7.3.8-0-lts
++ sbsign --key /etc/avalanche/secure-boot/owner.key --cert /etc/avalanche/secure-boot/owner.pem /tmp/ukip737fyhb --output /run/ridge-uki-oosae23k/ridge.efi
+Signing Unsigned original image
+Wrote signed /run/ridge-uki-oosae23k/ridge.efi
+Signed slot A booted with Secure Boot enabled and staged a signed trial.
+UEFI SecureBoot=1
+Protected home survives a signed trial.
+Running B, confirmed A, next trial none
+Signed slot B booted once with firmware verification.
+UEFI SecureBoot=1
+Protected home survives a signed trial.
+Running A, confirmed A, next trial none
+Firmware returned to the confirmed signed slot with the encrypted home intact.

@@ -1,0 +1,272 @@
+Power and firmware services
+* balanced:
+    PlatformDriver:	placeholder
+
+  power-saver:
+    PlatformDriver:	placeholder
+ * status: started
+{
+  "Devices": [
+    {
+      "DeviceId": "20de1d77d0d1787bc56ef62f7d05de49361e1e07",
+      "InstanceIds": [
+        "DRM\\VEN_RHT&DEV_1234"
+      ],
+      "Guid": [
+        "90b1437c-86da-5374-a9a7-ceca8b0afd5e"
+      ],
+      "Plugin": "linux_display",
+      "VendorIds": [
+        "PNP:RHT"
+      ],
+      "Created": 1797109518
+    },
+    {
+      "Name": "KEK CA",
+      "DeviceId": "b7a1d3d90faa1f6275d9a98da4fb3be7118e61c7",
+      "ParentDeviceId": "2a4c23bfb79b5dabe474cb7b1b3e604645d6f9c6",
+      "CompositeId": "2a4c23bfb79b5dabe474cb7b1b3e604645d6f9c6",
+      "InstanceIds": [
+        "UEFI\\VENDOR_Microsoft&NAME_Microsoft-KEK-CA",
+        "UEFI\\CRT_DEC64D7746D983DB3774829A00BF829D9F19E9CF"
+      ],
+      "Guid": [
+        "814e950f-1449-566a-a190-42c9d3a3a2df",
+        "cd94ec34-7163-5f27-8549-1bd4b7872ae8"
+      ],
+      "Plugin": "uefi_kek",
+      "Protocols": [
+        "org.uefi.dbx2"
+      ],
+      "Flags": [
+        "internal",
+        "updatable",
+        "needs-reboot",
+        "usable-during-update",
+        "signed-payload",
+        "can-emulation-tag"
+      ],
+      "Vendor": "Microsoft",
+      "VendorIds": [
+        "UEFI:Microsoft"
+      ],
+      "Version": "2023",
+      "VersionFormat": "number",
+      "VersionRaw": 2023,
+      "Icons": [
+        "application-certificate"
+      ],
+      "Created": 1797109521
+    },
+    {
+      "Name": "QEMU TCG CPU version 2.5+",
+      "DeviceId": "4bde70ba4e39b28f9eab1628f9dd6e6244c03027",
+      "InstanceIds": [
+        "CPUID\\PRO_0&FAM_06&MOD_06",
+        "CPUID\\PRO_0&FAM_06&MOD_06&STP_3"
+      ],
+      "Guid": [
+        "c16fc964-a55f-5115-a823-27b25441753f",
+        "d294b54e-b143-52e6-ad16-909e3aa1e741"
+      ],
+      "Plugin": "cpu",
+      "Flags": [
+        "internal"
+      ],
+      "Vendor": "AMD",
+      "VersionFormat": "hex",
+      "Icons": [
+        "computer"
+      ],
+      "Created": 1797109517
+    },
+    {
+      "Name": "Ridge QEMU Test Owner",
+      "DeviceId": "35aacad887ffc917b2393e0b155455b42e1f27b7",
+      "ParentDeviceId": "2a4c23bfb79b5dabe474cb7b1b3e604645d6f9c6",
+      "CompositeId": "2a4c23bfb79b5dabe474cb7b1b3e604645d6f9c6",
+      "InstanceIds": [
+        "UEFI\\CRT_A843D2A902F2EAA31154B5381BABD13572B9ABEA"
+      ],
+      "Guid": [
+        "e8d075aa-5850-5578-a797-5e32dc7901f2"
+      ],
+      "Plugin": "uefi_kek",
+      "Protocols": [
+        "org.uefi.dbx2"
+      ],
+      "Flags": [
+        "internal",
+        "needs-reboot",
+        "usable-during-update",
+        "updatable-hidden",
+        "signed-payload",
+        "can-emulation-tag"
+      ],
+      "Version": "2026",
+      "VersionFormat": "number",
+      "VersionRaw": 2026,
+      "Icons": [
+        "application-certificate"
+      ],
+      "Created": 1797109521,
+      "UpdateError": "No vendor ID set"
+    },
+    {
+      "Name": "Ridge QEMU Test Owner",
+      "DeviceId": "6924110cde4fa051bfdc600a60620dc7aa9d3c6a",
+      "InstanceIds": [
+        "UEFI\\CRT_A843D2A902F2EAA31154B5381BABD13572B9ABEA"
+      ],
+      "Guid": [
+        "e8d075aa-5850-5578-a797-5e32dc7901f2"
+      ],
+      "Summary": "UEFI Platform Key",
+      "Plugin": "uefi_pk",
+      "Flags": [
+        "internal"
+      ],
+      "Vendor": "Unknown",
+      "Version": "2026",
+      "VersionFormat": "number",
+      "VersionRaw": 2026,
+      "Icons": [
+        "application-certificate"
+      ],
+      "Created": 1797109520
+    },
+    {
+      "Name": "Ridge QEMU Test Owner",
+      "DeviceId": "3b29be87a03bc50db3143cd891c62cd8f9b5dd35",
+      "ParentDeviceId": "0352a8acc949c7df21fec16e566ba9a74e797a97",
+      "CompositeId": "0352a8acc949c7df21fec16e566ba9a74e797a97",
+      "InstanceIds": [
+        "UEFI\\CRT_A843D2A902F2EAA31154B5381BABD13572B9ABEA"
+      ],
+      "Guid": [
+        "e8d075aa-5850-5578-a797-5e32dc7901f2"
+      ],
+      "Plugin": "uefi_db",
+      "Protocols": [
+        "org.uefi.dbx2"
+      ],
+      "Flags": [
+        "internal",
+        "needs-reboot",
+        "updatable-hidden",
+        "signed-payload",
+        "can-emulation-tag"
+      ],
+      "Version": "2026",
+      "VersionFormat": "number",
+      "VersionRaw": 2026,
+      "Icons": [
+        "application-certificate"
+      ],
+      "Created": 1797109521,
+      "UpdateError": "No vendor ID set"
+    },
+    {
+      "Name": "UEFI Key Exchange Key",
+      "DeviceId": "2a4c23bfb79b5dabe474cb7b1b3e604645d6f9c6",
+      "Plugin": "uefi_kek",
+      "Flags": [
+        "internal"
+      ],
+      "Icons": [
+        "application-certificate"
+      ],
+      "Created": 1797109520
+    },
+    {
+      "Name": "UEFI Signature Database",
+      "DeviceId": "0352a8acc949c7df21fec16e566ba9a74e797a97",
+      "Plugin": "uefi_db",
+      "Flags": [
+        "internal"
+      ],
+      "Icons": [
+        "application-certificate"
+      ],
+      "Created": 1797109520
+    },
+    {
+      "Name": "UEFI dbx",
+      "DeviceId": "362301da643102b9f38477387e2193e57abaa590",
+      "InstanceIds": [
+        "UEFI\\CRT_04B4E4B31C5EAEAADFCBACE6B54315AAEB544206556DCF45988862FAE5966100&ARCH_X64",
+        "UEFI\\CRT_A1117F516A32CEFCBA3F2D1ACE10A87972FD6BBE8FE0D0B996E09E65D802A503&ARCH_X64",
+        "UEFI\\CRT_3CD3F0309EDAE228767A976DD40D9F4AFFC4FBD5218F2E8CC3C9DD97E8AC6F9D&ARCH_X64"
+      ],
+      "Guid": [
+        "f14732ec-f3b4-5c9a-b152-9af6141cc472",
+        "f8ba2887-9411-5c36-9cee-88995bb39731",
+        "d07ff664-b0e1-5f4e-a723-d7fbcbfcb94f"
+      ],
+      "Summary": "UEFI revocation database",
+      "Plugin": "uefi_dbx",
+      "Protocols": [
+        "org.uefi.dbx2"
+      ],
+      "Flags": [
+        "internal",
+        "updatable",
+        "needs-reboot",
+        "usable-during-update",
+        "only-version-upgrade",
+        "signed-payload",
+        "can-emulation-tag"
+      ],
+      "Vendor": "Microsoft",
+      "VendorIds": [
+        "UEFI:Microsoft"
+      ],
+      "VersionFormat": "number",
+      "Icons": [
+        "application-certificate"
+      ],
+      "InstallDuration": 1,
+      "Created": 1797109520
+    }
+  ]
+}
+Power and firmware services passed.
+Container runtime and image import
+true
+sha256:a1efc2b9b84b94777b43ee565ffa5ae23578919eddc2e25c19a4d0650db69d7e
+time="2026-12-12T21:06:12Z" level=warning msg="\"/\" is not a shared mount, this could cause issues or missing mounts with rootless containers"
+Getting image source signatures
+Copying blob sha256:1e6e7ca511b93bafc42241ad75a24d3a61d0ff7191dfcd2337b8c61b142d978b
+Copying config sha256:a1efc2b9b84b94777b43ee565ffa5ae23578919eddc2e25c19a4d0650db69d7e
+Writing manifest to image destination
+Container runtime and image import passed.
+Debian application and Distrobox creation
+ldd (Debian GLIBC 2.36-9+deb12u14) 2.36
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+Written by Roland McGrath and Ulrich Drepper.
+distrobox enter avalanche-debian
+
+Creating 'avalanche-debian' using image docker.io/library/debian:bookworm	[32m [ OK ]
+[0mDistrobox 'avalanche-debian' successfully created.
+To enter, run:
+
+Terminated
+Warning: Failed to download icon. Defaulting to generic one.
+Debian application and Distrobox creation failed: Guest command failed with status 143
+UEFI SecureBoot=1
+avalanche-debian
+distrobox enter avalanche-debian
+
+ldd (Debian GLIBC 2.36-9+deb12u14) 2.36
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+Written by Roland McGrath and Ulrich Drepper.
+time="2026-12-12T21:12:18Z" level=warning msg="\"/\" is not a shared mount, this could cause issues or missing mounts with rootless containers"
+Creating 'avalanche-debian' using image docker.io/library/debian:bookworm	[32m [ OK ]
+[0mDistrobox 'avalanche-debian' successfully created.
+To enter, run:
+
+Rootless Debian glibc container, Distrobox creation, firmware inventory and power profiles passed.
