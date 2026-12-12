@@ -25,6 +25,16 @@ as_root /usr/bin/gdk-pixbuf-query-loaders --update-cache
 as_root /usr/bin/fc-cache -f
 as_root /usr/sbin/update-ca-certificates
 cp -a --remove-destination "$here/overlay/." "$tree/"
+while IFS= read -r -d '' relative; do
+    chmod 0755 "$tree/$relative"
+done < <(find "$here/overlay" -type d -printf '%P\0')
+while IFS= read -r -d '' relative; do
+    if [[ -x "$here/overlay/$relative" ]]; then
+        chmod 0755 "$tree/$relative"
+    else
+        chmod 0644 "$tree/$relative"
+    fi
+done < <(find "$here/overlay" -type f -printf '%P\0')
 mkdir -p "$tree/usr/share/backgrounds/avalanche"
 python3 "$here/artwork.py" "$tree/usr/share/backgrounds/avalanche/ridge.png"
 chmod 0700 "$tree/usr/local/sbin/shnow"

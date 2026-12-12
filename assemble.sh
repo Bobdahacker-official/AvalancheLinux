@@ -28,7 +28,7 @@ done
 install -m 0755 "$here/init" "$early/init"
 python3 "$here/archive.py" "$early" | gzip -1 > "$iso/boot/initramfs.gz"
 mksquashfs "$tree" "$iso/system.squashfs" -all-root -noappend -comp zstd \
-    -processors "${BUILD_JOBS:-2}" -no-progress -e boot
+    -Xcompression-level 6 -processors "${BUILD_JOBS:-2}" -no-progress -e boot
 printf 'Avalanche Linux Ridge\n' > "$iso/avalanche.id"
 cp "$bootfiles/isolinux.bin" "$syslinux/ldlinux.c32" "$iso/isolinux/"
 cp "$here/isolinux.cfg" "$iso/isolinux/isolinux.cfg"

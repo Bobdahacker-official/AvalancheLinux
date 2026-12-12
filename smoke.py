@@ -56,7 +56,13 @@ if args.probe:
 if args.workspace_image:
     if not (args.kernel and args.initrd and args.workspace_check):
         parser.error("--workspace-image requires --kernel, --initrd, and --workspace-check")
-    checks = checks.replace('= temporary', '= workspace')
+    checks = """
+set -eu
+test "$(cat /run/avalanche/mode)" = workspace
+test -d /home/avalanche
+grep -F ' /home ' /proc/mounts | grep ext4
+su -s /bin/sh avalanche -c 'test -w "$HOME"'
+"""
     marker = "/home/avalanche/.ridge-integration-marker"
     if args.workspace_check == "write":
         checks += f"printf 'workspace-verified\\n' > {marker}\nchown avalanche:avalanche {marker}\nsync\n"
