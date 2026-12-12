@@ -31,34 +31,71 @@ finish_boot() {
 }
 installed_uuid=
 installed_slot=
+crypt_uuid=
+root_subvolume=
+unlock_console=/dev/tty1
 workspace_requested=no
 read -r command_line < /proc/cmdline
 for token in $command_line; do
     case "$token" in
         avalanche.root=*) installed_uuid=${token#avalanche.root=};;
         avalanche.slot=*) installed_slot=${token#avalanche.slot=};;
+        avalanche.luks=*) crypt_uuid=${token#avalanche.luks=};;
+        avalanche.subvolume=*) root_subvolume=${token#avalanche.subvolume=};;
+        avalanche.unlock-console=ttyS0) unlock_console=/dev/ttyS0;;
         avalanche.workspace) workspace_requested=yes;;
     esac
 done
-if [ -n "$installed_uuid" ]; then
-    modprobe ext4
+find_volume() {
     for attempt in $(seq 1 24); do
         for device in $(get_devices); do
             case " $(blkid "$device" 2>/dev/null) " in
-                *" UUID=\"$installed_uuid\""*)
-                    mount -t ext4 -o ro "$device" /system || fail 'cannot mount installed root'
-                    case "$installed_slot" in
-                        a|b) printf '%s\n' "$installed_slot" > /run/avalanche/slot;;
-                    esac
-                    printf '%s\n' installed > /run/avalanche/mode
-                    printf '%s\n' "$device" > /run/avalanche/boot-device
-                    finish_boot
-                    ;;
+                *" UUID=\"$1\""*) printf '%s\n' "$device"; return 0;;
             esac
         done
         sleep 1
     done
-    fail 'installed root UUID not found'
+    return 1
+}
+
+if [ -n "$installed_uuid" ]; then
+    if [ -n "$crypt_uuid" ]; then
+        [ -n "$root_subvolume" ] || fail 'missing encrypted system subvolume'
+        modprobe dm_crypt || fail 'cannot load device encryption'
+        modprobe xts 2>/dev/null || :
+        for driver in usbhid hid_generic hid_apple virtio_input atkbd i8042 i2c_hid_acpi i2c_designware_platform; do
+            modprobe "$driver" 2>/dev/null || :
+        done
+        encrypted=$(find_volume "$crypt_uuid") || fail 'encrypted volume UUID not found'
+        avalanche-unlock "$encrypted" "$unlock_console" || fail 'cannot unlock encrypted volume'
+        device=/dev/mapper/ridge-system
+        case " $(blkid "$device" 2>/dev/null) " in
+            *" UUID=\"$installed_uuid\""*) ;;
+            *) fail 'unlocked volume does not contain this installation';;
+        esac
+        printf '%s\n' luks2 > /run/avalanche/encryption
+    else
+        device=$(find_volume "$installed_uuid") || fail 'installed root UUID not found'
+    fi
+    case "$root_subvolume" in
+        "")
+            modprobe ext4
+            mount -t ext4 -o ro "$device" /system || fail 'cannot mount installed root'
+            ;;
+        system-a|system-b)
+            [ "$root_subvolume" = "system-$installed_slot" ] || fail 'invalid system slot'
+            modprobe btrfs || fail 'cannot load Btrfs'
+            mount -t btrfs -o "ro,subvol=$root_subvolume,compress=zstd:1" "$device" /system ||
+                fail 'cannot mount system subvolume'
+            ;;
+        *) fail 'invalid root subvolume';;
+    esac
+    case "$installed_slot" in
+        a|b) printf '%s\n' "$installed_slot" > /run/avalanche/slot;;
+    esac
+    printf '%s\n' installed > /run/avalanche/mode
+    printf '%s\n' "$device" > /run/avalanche/boot-device
+    finish_boot
 fi
 media=/run/avalanche/medium
 boot_drive=

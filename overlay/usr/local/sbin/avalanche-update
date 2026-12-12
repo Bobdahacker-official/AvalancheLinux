@@ -18,6 +18,25 @@ COSMIC = ("cosmic-session", "cosmic-term", "cosmic-edit", "xdg-desktop-portal-co
 EXCLUDE = ("boot", "home", "dev", "proc", "sys", "run", "tmp", "mnt", "media")
 
 
+def prepare_inactive(mounts, layout, other, root):
+    if "system" in layout:
+        device = capture("blkid", "-U", layout["system"])
+        top = root.parent / "volume"
+        top.mkdir()
+        mounts.enter_context(mounted(top, "-t", "btrfs", "-o", "subvolid=5", device))
+        inactive = top / f"system-{other}"
+        if inactive.exists():
+            run("btrfs", "subvolume", "delete", "--commit-after", str(inactive))
+        run("btrfs", "subvolume", "snapshot", "/", str(inactive))
+        mounts.enter_context(mounted(root, "-t", "btrfs", "-o", f"subvol=system-{other}", device))
+        return
+
+    device = capture("blkid", "-U", layout[other])
+    mounts.enter_context(mounted(root, "-t", "ext4", device))
+    run("rsync", "-aHAXx", "--numeric-ids", "--checksum", "--delete", "--delete-excluded",
+        *(f"--exclude=/{directory}/*" for directory in EXCLUDE), "/", f"{root}/")
+
+
 def stage(layout, current, other, cosmic):
     # Disarm and remove the old inactive boot artifacts before touching its system.
     write_env(BOOT, pending="")
@@ -29,9 +48,7 @@ def stage(layout, current, other, cosmic):
         root = Path(tmp) / "root"
         root.mkdir()
         with ExitStack() as mounts:
-            mounts.enter_context(mounted(root, "-t", "ext4", capture("blkid", "-U", layout[other])))
-            run("rsync", "-aHAXx", "--numeric-ids", "--checksum", "--delete", "--delete-excluded",
-                *(f"--exclude=/{directory}/*" for directory in EXCLUDE), "/", f"{root}/")
+            prepare_inactive(mounts, layout, other, root)
             (root / "boot").mkdir(exist_ok=True)
             for name in KERNEL:
                 shutil.copyfile(slot_dir(BOOT, current) / name, root / "boot" / name)

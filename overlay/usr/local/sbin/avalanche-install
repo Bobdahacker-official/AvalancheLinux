@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Install Ridge onto a blank disk from the running live session."""
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from getpass import getpass
 import json
 import os
@@ -14,19 +14,19 @@ import tempfile
 import time
 
 sys.path.insert(0, "/usr/local/libexec")
-from avalanche_slots import build_boot, fstab, grub_menu, mounted, uuid, write_env
+from avalanche_slots import build_boot, fstab, grub_menu, mounted, run, uuid, write_env
 
 LIVE = Path("/run/avalanche/medium")
 DISK_FIELDS = "PATH,TYPE,SIZE,RO,MOUNTPOINTS"
 
 
-def run(*command, text=None, capture=False):
+def command_output(*command, text=None, capture=False):
     return subprocess.run(command, input=text, text=True, check=True,
                           stdout=subprocess.PIPE if capture else None).stdout
 
 
 def disks():
-    return json.loads(run("lsblk", "--tree", "-bJpo", DISK_FIELDS, capture=True))["blockdevices"]
+    return json.loads(command_output("lsblk", "--tree", "-bJpo", DISK_FIELDS, capture=True))["blockdevices"]
 
 
 def blank_disk(path):
@@ -36,7 +36,7 @@ def blank_disk(path):
                 break
             if disk["size"] < 24 * 1024**3:
                 raise ValueError("The target needs at least 24 GiB")
-            if json.loads(run("wipefs", "--no-act", "--json", path, capture=True))["signatures"]:
+            if json.loads(command_output("wipefs", "--no-act", "--json", path, capture=True))["signatures"]:
                 break
             return disk
     raise ValueError("Choose a blank, writable, unmounted whole disk")
@@ -44,36 +44,60 @@ def blank_disk(path):
 
 def find_partitions(device):
     for _ in range(30):
-        info = json.loads(run("lsblk", "--tree", "-Jpo", "PATH,PARTN", device, capture=True))
+        info = json.loads(command_output("lsblk", "--tree", "-Jpo", "PATH,PARTN", device, capture=True))
         partitions = {str(item["partn"]): item["path"]
                       for item in info["blockdevices"][0].get("children", [])}
-        names = ("esp", "boot", "a", "b", "home")
+        names = ("esp", "boot", "system")
         if all(str(i) in partitions and Path(partitions[str(i)]).is_block_device()
-               for i in range(1, 7)):
-            return dict(zip(names, (partitions[str(i)] for i in range(2, 7)), strict=True))
+               for i in range(1, 5)):
+            return dict(zip(names, (partitions[str(i)] for i in range(2, 5)), strict=True))
         time.sleep(1)
     raise RuntimeError("Partition devices did not appear")
 
 
-def install(disk, user, password):
-    # Partition only after confirming the same disk is still empty.
+@contextmanager
+def system_volume(partition, passphrase):
+    if passphrase is None:
+        yield partition, {}
+        return
+
+    mapper = f"ridge-install-{os.getpid()}"
+    run("cryptsetup", "luksFormat", "--type", "luks2", "--pbkdf", "argon2id",
+        "--pbkdf-memory", "262144", "--batch-mode", "--key-file", "-", partition, input=passphrase)
+    luks = uuid(partition)
+    run("cryptsetup", "open", "--type", "luks2", "--key-file", "-", partition, mapper,
+        input=passphrase)
+    try:
+        yield f"/dev/mapper/{mapper}", {"luks": luks}
+    finally:
+        run("cryptsetup", "close", mapper)
+
+
+def install(disk, user, password, passphrase):
     blank_disk(disk)
-    map_spec = """label: gpt
+    system_type = ("CA7D7CCB-63ED-4C53-861C-1742536059CC" if passphrase is not None
+                   else "0FC63DAF-8483-4772-8E79-3D69D8477DE4")
+    map_spec = f"""label: gpt
 size=2MiB, type=21686148-6449-6E6F-744E-656564454649
 size=256MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B
 size=768MiB, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
-size=8192MiB, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
-size=8192MiB, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
-type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
+type={system_type}
 """
-    print("Creating two system slots and shared boot and home partitions", flush=True)
-    run("sfdisk", "--lock=yes", disk, text=map_spec)
+    print("Creating shared boot and Btrfs system storage", flush=True)
+    run("sfdisk", "--lock=yes", disk, input=map_spec, text=True)
     devices = find_partitions(disk)
     run("mkfs.vfat", "-F", "32", "-n", "RIDGE_EFI", devices["esp"])
-    for name in ("boot", "a", "b", "home"):
-        run("mkfs.ext4", "-L", f"RIDGE_{name.upper()}", devices[name])
-    layout = {name: uuid(device) for name, device in devices.items()}
+    run("mkfs.ext4", "-L", "RIDGE_BOOT", devices["boot"])
 
+    with system_volume(devices["system"], passphrase) as (system, metadata):
+        run("mkfs.btrfs", "-L", "RIDGE_SYSTEM", system)
+        layout = {"system": uuid(system), "esp": uuid(devices["esp"]),
+                  "boot": uuid(devices["boot"]), **metadata}
+        populate(disk, user, password, devices, system, layout)
+    print("Installation complete. Boot from the target disk.", flush=True)
+
+
+def populate(disk, user, password, devices, system, layout):
     with tempfile.TemporaryDirectory(prefix="avalanche-install-", dir="/run") as tmp, ExitStack() as mounts:
         target = Path(tmp) / "system"
         target.mkdir()
@@ -81,19 +105,25 @@ type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
         def mount(destination, *flags):
             mounts.enter_context(mounted(destination, *flags))
 
-        mount(target, "-t", "ext4", devices["a"])
+        top = Path(tmp) / "volume"
+        top.mkdir()
+        mount(top, "-t", "btrfs", "-o", "subvolid=5,compress=zstd:1", system)
+        for name in ("system-a", "home"):
+            run("btrfs", "subvolume", "create", str(top / name))
+        mount(target, "-t", "btrfs", "-o", "subvol=system-a,compress=zstd:1", system)
         run("unsquashfs", "-processors", "2", "-no-progress", "-f", "-d", str(target),
             str(LIVE / "system.squashfs"))
         for name in ("boot", "home"):
             (target / name).mkdir(exist_ok=True)
-            mount(target / name, "-t", "ext4", devices[name])
+        mount(target / "boot", "-t", "ext4", devices["boot"])
+        mount(target / "home", "-t", "btrfs", "-o", "subvol=home,compress=zstd:1", system)
         (target / "boot/efi").mkdir(exist_ok=True)
         mount(target / "boot/efi", "-t", "vfat", devices["esp"])
         for name in ("dev", "proc", "sys", "run"):
             mount(target / name, "--bind", f"/{name}")
 
         def inside(*argv, text=None):
-            run("chroot", str(target), *argv, text=text)
+            run("chroot", str(target), *argv, input=text, text=True)
 
         for file in ("etc/sddm.conf.d/90-ridge-live.conf", "etc/sudoers.d/80-avalanche-live",
                      "usr/share/applications/avalanche-install.desktop"):
@@ -117,13 +147,14 @@ type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
         (boot / "grub/grub.cfg").write_text(grub_menu(layout))
         write_env(boot, confirmed="a", pending="")
         run("sync")
-    print("Installation complete. Boot from the target disk.", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--disk", help="Blank whole disk, for example /dev/vda")
     parser.add_argument("--user", help="Name of the installed administrator")
+    parser.add_argument("--no-encryption", action="store_true",
+                        help="Create the same Btrfs layout without disk encryption")
     args = parser.parse_args()
     try:
         if os.geteuid():
@@ -149,10 +180,18 @@ def main():
         password = getpass("Administrator password: ")
         if len(password) < 8 or "\n" in password or password != getpass("Confirm password: "):
             raise ValueError("Use matching passwords of at least eight characters")
+        passphrase = None
+        if not args.no_encryption:
+            secret = getpass("Disk passphrase (12–128 printable ASCII characters): ")
+            if (not re.fullmatch(r"[ -~]{12,128}", secret)
+                    or secret != getpass("Confirm disk passphrase: ")):
+                raise ValueError("Enter matching disk passphrases of 12–128 printable ASCII characters")
+            passphrase = secret.encode("ascii")
+            del secret
         print(f"Write a new partition table to {disk} ({found['size'] // 1024**2} MiB).")
         if input("Type the target device path to confirm: ").strip() != disk:
             raise ValueError("Confirmation did not match. No changes were made")
-        install(disk, user, password)
+        install(disk, user, password, passphrase)
     except (ValueError, OSError, EOFError, subprocess.CalledProcessError, RuntimeError) as exc:
         print(f"Avalanche installer: {exc}", file=sys.stderr)
         return 1

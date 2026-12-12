@@ -119,3 +119,6 @@ pipewire-openrc
 pipewire-pulse-openrc
 wireplumber-openrc
 rsync
+cryptsetup
+btrfs-progs
+binutils

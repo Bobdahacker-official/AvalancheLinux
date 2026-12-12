@@ -167,7 +167,7 @@ if args.scenario == "install":
     with tempfile.TemporaryDirectory(prefix="ridge-install-") as directory:
         with boot(Path(directory)) as stream:
             execute(stream, "printf '%s\\n' " + " ".join([password, password, "/dev/vda"])
-                    + " | /usr/local/sbin/avalanche-install --disk /dev/vda --user ridger",
+                    + " | /usr/local/sbin/avalanche-install --disk /dev/vda --user ridger --no-encryption",
                     timeout=650)
     for uefi in (False, True):
         with tempfile.TemporaryDirectory(prefix="ridge-installed-") as directory:
@@ -181,7 +181,8 @@ test ! -e /etc/sudoers.d/80-avalanche-live
 id ridger
 test -d /home/ridger
 test "$(stat -c '%u' /home/ridger)" = 1000
-grep -F ' / ' /proc/mounts | grep ext4
+grep -F ' / ' /proc/mounts | grep -E 'btrfs.*subvol=/system-a'
+grep -F ' /home ' /proc/mounts | grep -E 'btrfs.*subvol=/home'
 avalanche-console --text
 """)
                 print("Installed disk boot passed (" + ("UEFI" if uefi else "BIOS") + ")")

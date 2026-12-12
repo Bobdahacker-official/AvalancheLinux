@@ -38,13 +38,28 @@ def uuid(device):
 
 
 def fstab(layout, slot):
+    if "system" in layout:
+        system = layout["system"]
+        filesystems = (f"UUID={system} / btrfs subvol=system-{slot},compress=zstd:1 0 0\n"
+                       f"UUID={system} /home btrfs subvol=home,compress=zstd:1,nosuid,nodev 0 0\n")
+    else:
+        filesystems = (f"UUID={layout[slot]} / ext4 defaults 0 1\n"
+                       f"UUID={layout['home']} /home ext4 defaults,nosuid,nodev 0 2\n")
     return (
-        f"UUID={layout[slot]} / ext4 defaults 0 1\n"
-        f"UUID={layout['boot']} /boot ext4 defaults,nosuid,nodev 0 2\n"
-        f"UUID={layout['home']} /home ext4 defaults,nosuid,nodev 0 2\n"
+        filesystems
+        + f"UUID={layout['boot']} /boot ext4 defaults,nosuid,nodev 0 2\n"
         f"UUID={layout['esp']} /boot/efi vfat noauto,umask=0077 0 0\n"
         "tmpfs /tmp tmpfs mode=1777,nosuid,nodev 0 0\n"
     )
+
+
+def root_arguments(layout, slot):
+    storage = f"avalanche.root={layout['system'] if 'system' in layout else layout[slot]}"
+    if "system" in layout:
+        storage += f" avalanche.subvolume=system-{slot}"
+    if "luks" in layout:
+        storage += f" avalanche.luks={layout['luks']}"
+    return f"{storage} avalanche.slot={slot}"
 
 
 def slot_dir(boot, slot):
@@ -71,8 +86,8 @@ def grub_menu(layout):
             f"if [ -f /avalanche/{slot}/vmlinuz-lts ]; then\n"
             f"    menuentry 'Avalanche Linux Ridge ({slot.upper()})' --id ridge-{slot} {{\n"
             f"        search --no-floppy --fs-uuid --set=root {layout['boot']}\n"
-            f"        linux /avalanche/{slot}/vmlinuz-lts rdinit=/init console=tty0 "
-            f"console=ttyS0,115200 avalanche.root={layout[slot]} avalanche.slot={slot}\n"
+            f"        linux /avalanche/{slot}/vmlinuz-lts rdinit=/init "
+            f"console=ttyS0,115200 console=tty0 {root_arguments(layout, slot)}\n"
             f"        initrd /avalanche/{slot}/initramfs.gz\n"
             "    }\n"
             "fi\n"

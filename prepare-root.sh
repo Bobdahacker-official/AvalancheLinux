@@ -25,8 +25,9 @@ as_root /usr/bin/fc-cache -f
 as_root /usr/sbin/update-ca-certificates
 cp -a --remove-destination "$here/overlay/." "$tree/"
 install -d "$tree/usr/local/libexec/avalanche-boot"
+make -C "$here/native" DESTDIR="$tree" install
 install -m 0755 "$here/make-initramfs.sh" "$tree/usr/local/libexec/avalanche-boot/"
-install -m 0644 "$here/init" "$here/archive.py" "$here/early-modules.py" "$tree/usr/local/libexec/avalanche-boot/"
+install -m 0644 "$here/init" "$here/archive.py" "$here/early-modules.py" "$here/early-libraries.py" "$tree/usr/local/libexec/avalanche-boot/"
 while IFS= read -r -d '' relative; do
     chmod 0755 "$tree/$relative"
 done < <(find "$here/overlay" -type d -printf '%P\0')
