@@ -6,7 +6,7 @@ Ridge is an x86-64 live desktop assembled from signed Alpine packages. Avalanche
 
 [Download the Ridge ISO and launcher](https://github.com/Bobdahacker-official/AvalancheLinux/releases/latest).
 
-Boot the hybrid ISO from USB or run `sh run-qemu.sh avalanche-ridge-amd64.iso`. The live desktop includes Firefox, Thunar, Mousepad, Ristretto, Xfce Terminal, and NetworkManager.
+Boot the hybrid ISO from USB or run `sh run-qemu.sh avalanche-ridge-install-amd64.iso`. The live desktop includes Firefox, Thunar, Mousepad, Ristretto, Xfce Terminal, and NetworkManager.
 
 The default session keeps filesystem changes in RAM. Open **Avalanche Console**
 from the applications menu for boot mode, firmware, Linux version, available
