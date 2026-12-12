@@ -106,7 +106,15 @@ def boot(folder, *, installed=False, workspace=False, uefi=None):
             peer = connect(agent, deadline)
             stream = peer.makefile("rwb")
             try:
-                rpc(stream, "guest-ping")
+                token = secrets.randbits(53)
+                request = {"execute": "guest-sync-delimited", "arguments": {"id": token}}
+                stream.write(b"\xff" + json.dumps(request).encode() + b"\n")
+                stream.flush()
+                while line := stream.readline():
+                    if b"\xff" in line and json.loads(line.rsplit(b"\xff", 1)[1]).get("return") == token:
+                        break
+                else:
+                    raise ConnectionError("Guest agent closed before synchronization")
             except (OSError, ValueError):
                 stream.close()
                 peer.close()
