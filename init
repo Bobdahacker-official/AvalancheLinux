@@ -12,7 +12,7 @@ fail() {
     reboot -f
     while :; do sleep 60; done
 }
-for driver in loop isofs squashfs overlay sr_mod sd_mod ahci ata_piix virtio_pci virtio_blk virtio_scsi usb_storage uas xhci_pci ehci_pci nvme mmc_block sdhci_pci; do
+for driver in loop isofs squashfs overlay sr_mod sd_mod ahci ata_piix virtio_pci virtio_blk virtio_scsi usb_storage uas xhci_pci ehci_pci vmd nvme mmc_block sdhci_pci sdhci_acpi megaraid_sas mpt3sas vmw_pvscsi hv_storvsc xen_blkfront; do
     modprobe "$driver" 2>/dev/null || :
 done
 get_devices() {

@@ -1,0 +1,149 @@
+#!/usr/bin/python3
+"""Check signed system updates and maintain the installed Ridge boot entries."""
+import argparse
+from contextlib import contextmanager
+import fcntl
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+BOOT = Path("/boot/avalanche")
+MODULES = Path("/lib/modules")
+MAKER = "/usr/local/libexec/avalanche-boot/make-initramfs.sh"
+ACTIVE = BOOT / "active"
+UUID = BOOT / "root-uuid"
+
+
+def run(*command, **options):
+    return subprocess.run(command, check=True, **options)
+
+
+@contextmanager
+def lock():
+    with open("/run/avalanche-update.lock", "w") as file:
+        try:
+            fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError("A system update is already in progress") from None
+        yield
+
+
+def packaged_kernel():
+    contents = run("apk", "info", "-L", "linux-lts", capture_output=True, text=True).stdout
+    versions = set(re.findall(r"(?:^|/)lib/modules/([A-Za-z0-9._+-]+)/", contents, re.M))
+    if len(versions) != 1:
+        raise RuntimeError("Could not identify the installed Linux kernel package")
+    return versions.pop()
+
+
+def grub_entry(version, title, uuid):
+    location = f"/boot/avalanche/{version}"
+    return (
+        f"menuentry '{title} ({version})' {{\n"
+        f"    search --no-floppy --fs-uuid --set=root {uuid}\n"
+        f"    linux {location}/vmlinuz rdinit=/init console=tty0 console=ttyS0,115200 avalanche.root={uuid}\n"
+        f"    initrd {location}/initramfs.gz\n"
+        "}\n"
+    )
+
+
+def activate(version, previous, uuid):
+    """Write complete boot artifacts before switching the GRUB menu."""
+    slot = BOOT / version
+    if not slot.exists():
+        with tempfile.TemporaryDirectory(prefix=".stage-", dir=BOOT) as name:
+            staging = Path(name) / "kernel"
+            staging.mkdir()
+            shutil.copyfile("/boot/vmlinuz-lts", staging / "vmlinuz")
+            with (staging / "initramfs.gz").open("wb") as output:
+                for firmware in (Path("/boot/intel-ucode.img"), Path("/boot/amd-ucode.img")):
+                    if firmware.is_file():
+                        with firmware.open("rb") as data:
+                            shutil.copyfileobj(data, output)
+                run(MAKER, "/", version, stdout=output)
+            menu = "set default=0\nset timeout=5\n"
+            menu += grub_entry(version, "Avalanche Linux Ridge", uuid)
+            if previous and previous != version:
+                menu += grub_entry(previous, "Previous Linux kernel", uuid)
+            (staging / "grub.cfg").write_text(menu)
+            os.sync()
+            staging.rename(slot)
+    with tempfile.TemporaryDirectory(prefix=".switch-", dir=BOOT) as name:
+        link = Path(name) / "active"
+        link.symlink_to(version)
+        link.replace(ACTIVE)
+    os.sync()
+
+
+def initialize(uuid):
+    if not re.fullmatch(r"[a-fA-F0-9-]{36}", uuid):
+        raise ValueError("Invalid root filesystem UUID")
+    BOOT.mkdir(mode=0o755, exist_ok=True)
+    UUID.write_text(uuid + "\n")
+    activate(packaged_kernel(), None, uuid)
+    Path("/boot/grub/grub.cfg").write_text(
+        'configfile /boot/avalanche/active/grub.cfg\n')
+    os.sync()
+
+
+def upgrade():
+    previous = os.readlink(ACTIVE)
+    version = packaged_kernel()
+    pkg_modules = MODULES / previous
+    previous_kernel_booted = os.uname().release == previous
+    if not previous_kernel_booted:
+        raise RuntimeError("Reboot into the default kernel before updating")
+    if shutil.disk_usage(BOOT).free < 1024**3:
+        raise RuntimeError("System updates need at least 1 GiB free on the system disk")
+    uuid = UUID.read_text().strip()
+    if version != previous and (BOOT / ".saved-modules").is_dir() and not pkg_modules.exists():
+        (BOOT / ".saved-modules").rename(pkg_modules)
+    saved = BOOT / ".saved-modules"
+    if saved.exists():
+        shutil.rmtree(saved)
+    shutil.copytree(pkg_modules, saved, symlinks=True, copy_function=os.link)
+    try:
+        run("apk", "upgrade")
+        version = packaged_kernel()
+        activate(version, previous, uuid)
+    finally:
+        if not pkg_modules.exists():
+            saved.rename(pkg_modules)
+        elif saved.exists():
+            shutil.rmtree(saved)
+    print("Updated system packages. Reboot to use the selected kernel.", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("check", "upgrade", "initialize"))
+    parser.add_argument("--root-uuid", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    try:
+        if os.geteuid():
+            raise ValueError("Run this utility as root")
+        if args.action == "initialize":
+            if not args.root_uuid:
+                parser.error("An installed root UUID is required")
+            initialize(args.root_uuid)
+            return 0
+        if not ACTIVE.is_symlink():
+            raise ValueError("System updates require an installed Ridge system")
+        with lock():
+            run("apk", "update")
+            if args.action == "check":
+                run("apk", "version", "-l", "<")
+            else:
+                upgrade()
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+        print(f"Avalanche Update: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

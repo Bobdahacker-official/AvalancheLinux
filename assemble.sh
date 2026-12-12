@@ -7,26 +7,16 @@ out=$(realpath -m "${2:?Usage: assemble.sh ROOT OUTPUT.iso}")
 bootfiles=${SYSLINUX_BOOTFILES:-/usr/lib/ISOLINUX}
 syslinux=${SYSLINUX_MODULES:-/usr/lib/syslinux/modules/bios}
 grub_modules=${GRUB_EFI_MODULES:-/usr/lib/grub/x86_64-efi}
-scratch=$(mktemp -d "$(dirname "$out")/.avalanche-build.XXXXXXXX")
-trap 'rm -rf "$scratch"' EXIT
+scratch=$(mktemp -d "${AVALANCHE_BUILD_TMPDIR:-$(dirname "$out")}/.avalanche-build.XXXXXXXX")
+partial=$(mktemp "$(dirname "$out")/.avalanche-iso.XXXXXXXX")
+trap 'rm -rf "$scratch"; rm -f "$partial"' EXIT
 iso=$scratch/iso
-early=$scratch/early
-mkdir -p "$iso"/{boot,isolinux} "$early"/{bin,sbin,lib,proc,sys,dev,run}
-cp "$tree/boot/vmlinuz-lts" "$iso/boot/vmlinuz"
+mkdir -p "$iso"/{boot,isolinux}
+cp "$tree/boot/"{vmlinuz-lts,intel-ucode.img,amd-ucode.img} "$iso/boot/"
 versions=("$tree"/lib/modules/*)
 [[ ${#versions[@]} -eq 1 ]]
-module_target=$early/lib/modules/${versions[0]##*/}
-mkdir -p "$module_target"
-python3 "$here/early-modules.py" "${versions[0]}" "$module_target" \
-    loop isofs squashfs overlay sr_mod sd_mod ahci ata_piix virtio_pci virtio_blk virtio_scsi \
-    usb_storage uas xhci_pci ehci_pci nvme mmc_block sdhci_pci ext4
-cp "$tree/bin/busybox" "$early/bin/"
-cp -a "$tree/lib/ld-musl-x86_64.so.1" "$tree/lib/libc.musl-x86_64.so.1" "$early/lib/"
-for app in sh mount umount modprobe sleep mkdir grep seq switch_root reboot blkid; do
-    ln -s busybox "$early/bin/$app"
-done
-install -m 0755 "$here/init" "$early/init"
-python3 "$here/archive.py" "$early" | gzip -1 > "$iso/boot/initramfs.gz"
+cat "$iso/boot/intel-ucode.img" "$iso/boot/amd-ucode.img" > "$iso/boot/initramfs.gz"
+"$here/make-initramfs.sh" "$tree" "${versions[0]##*/}" >> "$iso/boot/initramfs.gz"
 mksquashfs "$tree" "$iso/system.squashfs" -all-root -noappend -comp zstd \
     -Xcompression-level 6 -processors "${BUILD_JOBS:-2}" -no-progress -e boot
 printf 'Avalanche Linux Ridge\n' > "$iso/avalanche.id"
@@ -43,5 +33,6 @@ install -D -m 0644 "$scratch/bootx64.efi" "$iso/EFI/BOOT/BOOTX64.EFI"
 xorriso -as mkisofs -V AVALANCHE_RIDGE -isohybrid-mbr "$bootfiles/isohdpfx.bin" \
     -b isolinux/isolinux.bin -c isolinux/boot.cat -no-emul-boot -boot-load-size 4 -boot-info-table \
     -eltorito-alt-boot -e efi.img -no-emul-boot -isohybrid-gpt-basdat \
-    -o "$scratch/avalanche.iso" "$iso"
-mv "$scratch/avalanche.iso" "$out"
+    -o "$partial" "$iso"
+chmod 0644 "$partial"
+mv "$partial" "$out"

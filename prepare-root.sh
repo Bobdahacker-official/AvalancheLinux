@@ -20,11 +20,13 @@ for file in "$tree"/tmp/avalanche-apk-scripts/*.pre-install; do
 done
 as_root /usr/bin/glib-compile-schemas /usr/share/glib-2.0/schemas
 as_root /usr/bin/update-mime-database /usr/share/mime
-as_root /usr/bin/update-desktop-database /usr/share/applications
 as_root /usr/bin/gdk-pixbuf-query-loaders --update-cache
 as_root /usr/bin/fc-cache -f
 as_root /usr/sbin/update-ca-certificates
 cp -a --remove-destination "$here/overlay/." "$tree/"
+install -d "$tree/usr/local/libexec/avalanche-boot"
+install -m 0755 "$here/make-initramfs.sh" "$tree/usr/local/libexec/avalanche-boot/"
+install -m 0644 "$here/init" "$here/archive.py" "$here/early-modules.py" "$tree/usr/local/libexec/avalanche-boot/"
 while IFS= read -r -d '' relative; do
     chmod 0755 "$tree/$relative"
 done < <(find "$here/overlay" -type d -printf '%P\0')
@@ -37,6 +39,7 @@ while IFS= read -r -d '' relative; do
 done < <(find "$here/overlay" -type f -printf '%P\0')
 mkdir -p "$tree/usr/share/backgrounds/avalanche"
 python3 "$here/artwork.py" "$tree/usr/share/backgrounds/avalanche/ridge.png"
+as_root /usr/bin/update-desktop-database /usr/share/applications
 chmod 0700 "$tree/usr/local/sbin/shnow"
 chmod 0440 "$tree/etc/sudoers.d/80-avalanche-live"
 mkdir -p "$tree"/{dev,proc,sys,run,home,tmp,etc/local.d}
@@ -54,8 +57,8 @@ fi
 AGENT
 chmod 0755 "$tree/etc/local.d/qemu-agent.start"
 for spec in 'sysinit devfs dmesg udev udev-trigger udev-settle' \
-            'boot modules hostname localmount bootmisc sysctl' \
-            'default loopback dbus elogind avalanche-session networkmanager lightdm local'; do
+            'boot modules hostname localmount bootmisc sysctl nftables' \
+            'default loopback dbus elogind avalanche-session networkmanager chronyd bluetooth avahi-daemon cupsd lightdm local'; do
     read -ra services <<< "$spec"
     level=${services[0]}
     mkdir -p "$tree/etc/runlevels/$level"

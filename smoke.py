@@ -43,7 +43,7 @@ test "$(stat -c '%u:%g:%a' /usr/local/sbin/shnow)" = 0:0:700
 su -s /bin/sh avalanche -c '/usr/local/bin/absolute /etc/passwd' | grep '^root:'
 if su -s /bin/sh avalanche -c '/usr/local/sbin/shnow /bin/true'; then exit 1; fi
 test "$(/usr/local/sbin/shnow /bin/echo 'one argument')" = 'one argument'
-apk info -e firefox thunar mousepad networkmanager linux-lts
+apk info -e firefox-esr thunar mousepad networkmanager linux-lts restic libreoffice-writer
 avalanche-console --text | grep -E 'Session|Firmware|Linux'
 
 """
