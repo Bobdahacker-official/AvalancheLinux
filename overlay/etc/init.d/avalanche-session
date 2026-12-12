@@ -6,8 +6,8 @@ depend() {
     before lightdm
 }
 start() {
-    test -r /run/avalanche/mode || return 0
-    if ! id avalanche >/dev/null 2>&1; then
+    mode=$(cat /run/avalanche/mode 2>/dev/null)
+    if [ "$mode" != installed ] && ! id avalanche >/dev/null 2>&1; then
         home=/home/avalanche
         [ ! -L "$home" ] || return 1
         if [ -d "$home" ]; then
@@ -28,4 +28,5 @@ start() {
     mountpoint -q /dev/pts || mount -t devpts -o gid=5,mode=0620 devpts /dev/pts
     chgrp shadow /usr/sbin/unix_chkpwd && chmod 2755 /usr/sbin/unix_chkpwd
     chgrp utmp /usr/lib/utempter/utempter && chmod 2755 /usr/lib/utempter/utempter
+    chgrp tty /usr/bin/wall && chmod 2755 /usr/bin/wall
 }

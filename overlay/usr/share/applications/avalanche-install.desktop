@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Avalanche Linux
+Comment=Install Ridge to a blank disk
+Exec=sudo /usr/local/sbin/avalanche-install
+Icon=drive-harddisk
+Categories=System;
+Terminal=true
