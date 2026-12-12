@@ -1,0 +1,100 @@
+2102
+2231
+connected
+dolphin
+konsole
+discover-backend-flatpak
+xdg-desktop-portal-kde
+Server Name: PulseAudio (on PipeWire 1.6.12)
+Terminated
+Plasma Wayland, Discover, PipeWire and Console passed
++ seq 1 85
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ sleep 1
++ pgrep -x plasmashell
++ break
++ pgrep -x kwin_wayland
++ pgrep -x plasmashell
++ + grep ^connected
+nmcli -t -f STATE general
++ apk info -e dolphin konsole discover-backend-flatpak xdg-desktop-portal-kde
++ test -S /run/user/1000/bus
++ test -S /run/user/1000/pipewire-0
++ su -s /bin/sh avalanche -c 'XDG_RUNTIME_DIR=/run/user/1000 pactl info'
++ grep PipeWire
++ find /run/user/1000 -maxdepth 1 -type s -name 'wayland-*'
++ head -1
++ wayland=/run/user/1000/wayland-1
++ test -n /run/user/1000/wayland-1
++ set +e
++ su -s /bin/sh avalanche -c 'XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-1 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus GDK_BACKEND=wayland timeout 6 avalanche-console'
++ result=143
++ set -e
++ cat /tmp/ridge-ui.log
++ echo 'Plasma Wayland, Discover, PipeWire and Console passed'
