@@ -40,3 +40,14 @@ linux-firmware-mediatek
 networkmanager-cli
 xf86-video-fbdev
 xf86-video-vesa
+grub-bios
+grub-efi
+e2fsprogs
+dosfstools
+sfdisk
+lsblk
+wipefs
+squashfs-tools
+util-linux-misc
+blkid
+e2fsprogs-extra

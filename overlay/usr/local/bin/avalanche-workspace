@@ -1,0 +1,58 @@
+#!/usr/bin/python3
+"""Find or label an existing ext4 workspace volume."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+LABEL = "AVALANCHE_DATA"
+
+def volumes():
+    output = subprocess.check_output(
+        ["lsblk", "-lJpo", "PATH,TYPE,FSTYPE,LABEL,SIZE,RO,MOUNTPOINTS"], text=True)
+    return [row for row in json.loads(output)["blockdevices"]
+            if row["fstype"] == "ext4" and row["type"] in {"disk", "part"}]
+
+def list_volumes():
+    for row in volumes():
+        state = "mounted" if any(row["mountpoints"] or []) else "available"
+        print(f"{row['path']}   {row['size']}   {row['label'] or 'unlabeled'}   {state}")
+
+def eligible(path):
+    rows = volumes()
+    if any(row["label"] == LABEL and row["path"] != path for row in rows):
+        raise ValueError("Another ext4 volume already has the workspace label")
+    for row in rows:
+        if row["path"] == path and not row["ro"] and not any(row["mountpoints"] or []):
+            return row
+    raise ValueError("Choose a writable, unmounted ext4 volume")
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prepare", action="store_true", help="Set the label on an existing volume")
+    args = parser.parse_args()
+    status = Path("/run/avalanche/workspace-status")
+    if status.is_file():
+        print(status.read_text().strip())
+    list_volumes()
+    if not args.prepare:
+        return
+    if os.geteuid():
+        raise ValueError("Run workspace preparation as root")
+    path = str(Path(input("Existing ext4 volume: ").strip()).resolve(strict=True))
+    row = eligible(path)
+    print(f"Set the label on {path} from {row['label'] or '(unlabeled)'} to {LABEL}.")
+    if input("Type the device path to confirm: ").strip() != path:
+        raise ValueError("Confirmation did not match. No label was changed")
+    eligible(path)
+    subprocess.run(["e2label", path, LABEL], check=True)
+    print("Workspace ready. Choose Persistent workspace on the next boot.")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, EOFError, subprocess.CalledProcessError) as exc:
+        print(f"Avalanche workspace: {exc}", file=sys.stderr)
+        sys.exit(1)

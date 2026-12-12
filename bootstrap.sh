@@ -31,9 +31,9 @@ unshare -Ur "$apk" --root "$root" --initdb --no-scripts add "${packages[@]}" \
     > "$work/apk.log" 2>&1 || status=$?
 cat "$work/apk.log"
 if (( status != 0 )); then
-    # Single-UID user namespaces cannot restore these two package groups.
+    # Single-UID user namespaces cannot restore these package groups.
     # The live account service restores them on the guest filesystem.
-    allowed=$(grep -Ec 'failed to preserve (usr/sbin/unix_chkpwd|usr/lib/utempter/utempter): owner$' "$work/apk.log" || true)
+    allowed=$(grep -Ec 'failed to preserve (usr/sbin/unix_chkpwd|usr/lib/utempter/utempter|usr/bin/wall): owner$' "$work/apk.log" || true)
     [[ "$allowed" -eq "$status" ]] && ! grep -q '^ERROR:' "$work/apk.log" || exit "$status"
 fi
 for name in "${packages[@]}"; do

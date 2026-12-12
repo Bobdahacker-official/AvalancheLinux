@@ -1,0 +1,165 @@
+#!/usr/bin/python3
+"""Install Ridge onto a blank disk from the running live session."""
+import argparse
+from contextlib import ExitStack
+from getpass import getpass
+import json
+import os
+import pwd
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+LIVE = Path("/run/avalanche/medium")
+DISK_FIELDS = "PATH,TYPE,SIZE,RO,MOUNTPOINTS"
+
+
+def run(*command, text=None, capture=False):
+    return subprocess.run(command, input=text, text=True, check=True,
+                          stdout=subprocess.PIPE if capture else None).stdout
+
+
+def disks():
+    return json.loads(run("lsblk", "--tree", "-bJpo", DISK_FIELDS, capture=True))["blockdevices"]
+
+
+def blank_disk(path):
+    for disk in disks():
+        if disk["path"] == path and disk["type"] == "disk":
+            if disk["ro"] or disk.get("children") or any(disk["mountpoints"] or []):
+                break
+            if disk["size"] < 4 * 1024**3:
+                raise ValueError("The target needs at least 4 GiB")
+            if json.loads(run("wipefs", "--no-act", "--json", path, capture=True))["signatures"]:
+                break
+            return disk
+    raise ValueError("Choose a blank, writable, unmounted whole disk")
+
+
+def find_partitions(device):
+    for _ in range(30):
+        info = json.loads(run("lsblk", "--tree", "-Jpo", "PATH,PARTN", device, capture=True))
+        partitions = {str(item["partn"]): item["path"]
+                      for item in info["blockdevices"][0].get("children", [])}
+        if all(part in partitions and Path(partitions[part]).is_block_device()
+               for part in ("1", "2", "3")):
+            return partitions["2"], partitions["3"]
+        time.sleep(1)
+    raise RuntimeError("Partition devices did not appear")
+
+
+def install(disk, user, password):
+    # Partition only after confirming the same disk is still empty.
+    blank_disk(disk)
+    map_spec = """label: gpt
+size=2MiB, type=21686148-6449-6E6F-744E-656564454649
+size=256MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B
+type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
+"""
+    print("Creating the BIOS, EFI and Linux partitions", flush=True)
+    run("sfdisk", "--lock=yes", disk, text=map_spec)
+    esp, root = find_partitions(disk)
+    run("mkfs.vfat", "-F", "32", "-n", "RIDGE_EFI", esp)
+    run("mkfs.ext4", "-L", "RIDGE_SYSTEM", root)
+    uuid = run("blkid", "-s", "UUID", "-o", "value", root, capture=True).strip()
+    esp_uuid = run("blkid", "-s", "UUID", "-o", "value", esp, capture=True).strip()
+    if not re.fullmatch(r"[a-fA-F0-9-]+", uuid) or not re.fullmatch(r"[a-fA-F0-9-]+", esp_uuid):
+        raise RuntimeError("Could not read the filesystem UUIDs")
+
+    with tempfile.TemporaryDirectory(prefix="avalanche-install-", dir="/run") as tmp, ExitStack() as mounts:
+        target = Path(tmp) / "system"
+        target.mkdir()
+
+        def mount(destination, *options):
+            run("mount", *options, str(destination))
+            mounts.callback(run, "umount", str(destination))
+
+        mount(target, "-t", "ext4", root)
+        run("unsquashfs", "-processors", "2", "-no-progress", "-f", "-d", str(target),
+            str(LIVE / "system.squashfs"))
+        (target / "boot/efi").mkdir(parents=True, exist_ok=True)
+        mount(target / "boot/efi", "-t", "vfat", esp)
+        for directory in ("dev", "proc", "sys", "run"):
+            mount(target / directory, "--bind", f"/{directory}")
+
+        def inside(*command, text=None):
+            run("chroot", str(target), *command, text=text)
+
+        for file in ("vmlinuz", "initramfs.gz"):
+            shutil.copyfile(LIVE / "boot" / file, target / "boot" / file)
+        for file in ("etc/lightdm/lightdm.conf.d/80-avalanche.conf",
+                     "etc/sudoers.d/80-avalanche-live",
+                     "usr/share/applications/avalanche-install.desktop"):
+            (target / file).unlink(missing_ok=True)
+        (target / "etc/lightdm/lightdm.conf.d/80-avalanche.conf").write_text(
+            "[Seat:*]\nuser-session=xfce\ngreeter-session=lightdm-gtk-greeter\n")
+        wheel = target / "etc/sudoers.d/80-avalanche-admin"
+        wheel.write_text("%wheel ALL=(ALL:ALL) ALL\n")
+        wheel.chmod(0o440)
+        inside("adduser", "-D", "-u", "1000", "-s", "/bin/ash", user)
+        for group in ("wheel", "video", "audio", "input", "netdev", "render"):
+            inside("addgroup", user, group)
+        inside("chpasswd", text=f"{user}:{password}\n")
+        (target / "etc/fstab").write_text(
+            f"UUID={uuid} / ext4 defaults 0 1\n"
+            f"UUID={esp_uuid} /boot/efi vfat umask=0077 0 2\n")
+        print("Installing the BIOS and UEFI bootloaders", flush=True)
+        inside("grub-install", "--target=i386-pc", "--recheck", disk)
+        inside("grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi",
+               "--removable", "--no-nvram")
+        (target / "boot/grub/grub.cfg").write_text(
+            "set default=0\nset timeout=3\n"
+            "menuentry 'Avalanche Linux Ridge' {\n"
+            f"    search --no-floppy --fs-uuid --set=root {uuid}\n"
+            "    linux /boot/vmlinuz rdinit=/init console=tty0 console=ttyS0,115200 "
+            f"avalanche.root={uuid}\n"
+            "    initrd /boot/initramfs.gz\n}\n")
+        run("sync")
+    print("Installation complete. Boot from the target disk.", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--disk", help="Blank whole disk, for example /dev/vda")
+    parser.add_argument("--user", help="Name of the installed administrator")
+    args = parser.parse_args()
+    try:
+        if os.geteuid():
+            raise ValueError("Run the installer as root")
+        if not (LIVE / "system.squashfs").is_file():
+            raise ValueError("Start the installer from the Ridge live ISO")
+        if not args.disk:
+            run("lsblk", "-po", "PATH,SIZE,TYPE,FSTYPE,MOUNTPOINTS")
+        disk = args.disk or input("Blank target disk: ").strip()
+        if not re.fullmatch(r"/dev/[A-Za-z0-9._-]+", disk):
+            raise ValueError("Enter a whole device path under /dev")
+        disk = str(Path(disk).resolve(strict=True))
+        found = blank_disk(disk)
+        user = args.user or input("Administrator username: ").strip()
+        if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", user) or user in {"root", "avalanche"}:
+            raise ValueError("Choose a different lowercase login name")
+        try:
+            pwd.getpwnam(user)
+        except KeyError:
+            pass
+        else:
+            raise ValueError("Choose a username that does not exist on the live system")
+        password = getpass("Administrator password: ")
+        if len(password) < 8 or "\n" in password or password != getpass("Confirm password: "):
+            raise ValueError("Use matching passwords of at least eight characters")
+        print(f"Write a new partition table to {disk} ({found['size'] // 1024**2} MiB).")
+        if input("Type the target device path to confirm: ").strip() != disk:
+            raise ValueError("Confirmation did not match. No changes were made")
+        install(disk, user, password)
+    except (ValueError, OSError, EOFError, subprocess.CalledProcessError, RuntimeError) as exc:
+        print(f"Avalanche installer: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

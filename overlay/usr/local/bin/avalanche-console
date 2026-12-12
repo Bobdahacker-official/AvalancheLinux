@@ -21,6 +21,7 @@ def report():
     mem = read("/proc/meminfo").splitlines()[0].split()
     memory = f"{int(mem[1]) // 1024:,} MiB" if len(mem) > 1 and mem[1].isdigit() else "Unavailable"
     free = f"{shutil.disk_usage('/home').free // 1048576:,} MiB"
+    workspace = read("/run/avalanche/workspace-status", "Available from the live ISO")
     interfaces = []
     for item in sorted(Path("/sys/class/net").iterdir()):
         if item.name != "lo":
@@ -28,7 +29,8 @@ def report():
     return "\n".join([
         f"Session       {mode}", f"Boot media    {device}",
         f"Firmware      {firmware}", f"Linux         {platform.release()}",
-        f"Memory        {memory}", f"Home free     {free}", "",
+        f"Memory        {memory}", f"Home free     {free}",
+        f"Workspace     {workspace}", "",
         "Network interfaces", *(interfaces or ["  No interfaces detected"]),
     ])
 
@@ -61,7 +63,16 @@ def window():
     network.set_sensitive(editor is not None)
     if editor:
         network.connect("clicked", lambda *_: subprocess.Popen([editor]))
-    body.pack_start(network, False, False, 0)
+    actions = Gtk.Box(spacing=8)
+    actions.pack_start(network, False, False, 0)
+    if Path("/run/avalanche/medium/system.squashfs").is_file():
+        for label, command in (("Prepare Workspace", "/usr/local/bin/avalanche-workspace --prepare"),
+                               ("Install Ridge", "/usr/local/sbin/avalanche-install")):
+            button = Gtk.Button(label=label)
+            button.connect("clicked", lambda _, command=command: subprocess.Popen(
+                ["xfce4-terminal", "--hold", "--command", "sudo " + command]))
+            actions.pack_start(button, False, False, 0)
+    body.pack_start(actions, False, False, 0)
     refresh.connect("clicked", lambda *_: display.get_buffer().set_text(report()))
     copy.connect("clicked", lambda *_: Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(report(), -1))
     display.get_buffer().set_text(report())
