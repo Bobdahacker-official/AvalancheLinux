@@ -77,7 +77,7 @@ def window():
                 status.set_text("Choose an empty restore folder.")
                 return
             command += ["--destination", restore]
-        subprocess.Popen(["xfce4-terminal", "--hold", "--execute", *command])
+        subprocess.Popen(["konsole", "--hold", "-e", *command])
         status.set_text("Enter the repository password in Terminal.")
 
     action.connect("changed", action_changed)

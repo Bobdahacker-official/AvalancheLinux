@@ -1,155 +1,107 @@
 #!/usr/bin/python3
-"""Check signed system updates and maintain the installed Ridge boot entries."""
+"""Stage Alpine-signed updates in the inactive system and manage boot trials."""
 import argparse
-from contextlib import contextmanager
+from contextlib import ExitStack
 import fcntl
+import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
 import tempfile
 
-BOOT = Path("/boot/avalanche")
-MODULES = Path("/lib/modules")
-MAKER = "/usr/local/libexec/avalanche-boot/make-initramfs.sh"
-ACTIVE = BOOT / "active"
-UUID = BOOT / "root-uuid"
+sys.path.insert(0, "/usr/local/libexec")
+from avalanche_slots import BOOT, KERNEL, SLOTS, build_boot, capture, fstab, fsync_dir, mounted, read_env, run, slot_dir, write_env
+
+COSMIC = ("cosmic-session", "cosmic-term", "cosmic-edit", "xdg-desktop-portal-cosmic")
+EXCLUDE = ("boot", "home", "dev", "proc", "sys", "run", "tmp", "mnt", "media")
 
 
-def run(*command, **options):
-    return subprocess.run(command, check=True, **options)
+def stage(layout, current, other, cosmic):
+    # Disarm and remove the old inactive boot artifacts before touching its system.
+    write_env(BOOT, pending="")
+    inactive = slot_dir(BOOT, other)
+    if inactive.exists():
+        shutil.rmtree(inactive)
+        fsync_dir(inactive.parent)
+    with tempfile.TemporaryDirectory(dir="/run", prefix="ridge-stage-") as tmp:
+        root = Path(tmp) / "root"
+        root.mkdir()
+        with ExitStack() as mounts:
+            mounts.enter_context(mounted(root, "-t", "ext4", capture("blkid", "-U", layout[other])))
+            run("rsync", "-aHAXx", "--numeric-ids", "--checksum", "--delete", "--delete-excluded",
+                *(f"--exclude=/{directory}/*" for directory in EXCLUDE), "/", f"{root}/")
+            (root / "boot").mkdir(exist_ok=True)
+            for name in KERNEL:
+                shutil.copyfile(slot_dir(BOOT, current) / name, root / "boot" / name)
+            (root / "etc/fstab").write_text(fstab(layout, other))
+            for directory in ("dev", "proc", "sys"):
+                mounts.enter_context(mounted(root / directory, "--bind", f"/{directory}"))
 
+            def apk(*args):
+                run("chroot", str(root), "/sbin/apk", *args)
 
-@contextmanager
-def lock():
-    with open("/run/avalanche-update.lock", "w") as file:
-        try:
-            fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise RuntimeError("A system update is already in progress") from None
-        yield
-
-
-def packaged_kernel():
-    contents = run("apk", "info", "-L", "linux-lts", capture_output=True, text=True).stdout
-    versions = set(re.findall(r"(?:^|/)lib/modules/([A-Za-z0-9._+-]+)/", contents, re.M))
-    if len(versions) != 1:
-        raise RuntimeError("Could not identify the installed Linux kernel package")
-    return versions.pop()
-
-
-def grub_entry(version, title, uuid):
-    location = f"/boot/avalanche/{version}"
-    return (
-        f"menuentry '{title} ({version})' {{\n"
-        f"    search --no-floppy --fs-uuid --set=root {uuid}\n"
-        f"    linux {location}/vmlinuz rdinit=/init console=tty0 console=ttyS0,115200 avalanche.root={uuid}\n"
-        f"    initrd {location}/initramfs.gz\n"
-        "}\n"
-    )
-
-
-def activate(version, previous, uuid):
-    """Write complete boot artifacts before switching the GRUB menu."""
-    if version == previous:
-        return
-    slot = BOOT / version
-    if not slot.exists():
-        with tempfile.TemporaryDirectory(prefix=".stage-", dir=BOOT) as name:
-            staging = Path(name) / "kernel"
-            staging.mkdir()
-            shutil.copyfile("/boot/vmlinuz-lts", staging / "vmlinuz")
-            with (staging / "initramfs.gz").open("wb", buffering=0) as output:
-                for firmware in (Path("/boot/intel-ucode.img"), Path("/boot/amd-ucode.img")):
-                    if firmware.is_file():
-                        with firmware.open("rb") as data:
-                            shutil.copyfileobj(data, output)
-                run(MAKER, "/", version, stdout=output)
-            os.sync()
-            staging.rename(slot)
-    menu = "set default=0\nset timeout=5\n"
-    menu += grub_entry(version, "Avalanche Linux Ridge", uuid)
-    if previous:
-        menu += grub_entry(previous, "Previous Linux kernel", uuid)
-    with tempfile.TemporaryDirectory(prefix=".switch-", dir=BOOT) as name:
-        pending = Path(name)
-        (pending / "grub.cfg").write_text(menu)
-        (pending / "grub.cfg").replace(slot / "grub.cfg")
-        os.sync()
-        (pending / "active").symlink_to(version)
-        (pending / "active").replace(ACTIVE)
-    os.sync()
-
-
-def initialize(uuid):
-    if not re.fullmatch(r"[a-fA-F0-9-]{36}", uuid):
-        raise ValueError("Invalid root filesystem UUID")
-    BOOT.mkdir(mode=0o755, exist_ok=True)
-    UUID.write_text(uuid + "\n")
-    activate(packaged_kernel(), None, uuid)
-    Path("/boot/grub/grub.cfg").write_text(
-        'configfile /boot/avalanche/active/grub.cfg\n')
-    os.sync()
-
-
-def upgrade():
-    previous = os.readlink(ACTIVE)
-    pkg_modules = MODULES / previous
-    if os.uname().release != previous:
-        raise RuntimeError("Reboot into the default kernel before updating")
-    saved = BOOT / f".saved-modules-{previous}"
-    if not pkg_modules.exists() and saved.is_dir():
-        saved.rename(pkg_modules)
-    if shutil.disk_usage(BOOT).free < 1024**3:
-        raise RuntimeError("System updates need at least 1 GiB free on the system disk")
-    uuid = UUID.read_text().strip()
-    if saved.exists():
-        shutil.rmtree(saved)
-    shutil.copytree(pkg_modules, saved, symlinks=True, copy_function=os.link)
-    os.sync()
-    try:
-        run("apk", "upgrade")
-    finally:
-        if not pkg_modules.exists():
-            saved.rename(pkg_modules)
-        else:
-            shutil.rmtree(saved)
-        os.sync()
-    version = packaged_kernel()
-    activate(version, previous, uuid)
-    if version != previous:
-        for slot in BOOT.iterdir():
-            if slot.name not in (version, previous) and (slot / "grub.cfg").is_file():
-                shutil.rmtree(slot)
-                modules = MODULES / slot.name
-                if modules.is_dir():
-                    shutil.rmtree(modules)
-    print("Updated system packages. Reboot to use the selected kernel.", flush=True)
+            resolver = root / "etc/resolv.conf"
+            original = root / "etc/.ridge-resolv-conf"
+            if resolver.exists() or resolver.is_symlink():
+                resolver.replace(original)
+            try:
+                resolver.write_bytes(Path("/etc/resolv.conf").read_bytes())
+                apk("update")
+                apk("upgrade")
+                if cosmic:
+                    apk("add", *COSMIC)
+            finally:
+                resolver.unlink(missing_ok=True)
+                if original.exists() or original.is_symlink():
+                    original.replace(resolver)
+            build_boot(root, root / "boot", BOOT, other)
+    write_env(BOOT, pending=other)
+    print(f"System {other.upper()} is staged for one boot. Confirm it after verifying the desktop.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("check", "upgrade", "initialize"))
-    parser.add_argument("--root-uuid", help=argparse.SUPPRESS)
+    parser.add_argument("action", choices=("check", "status", "upgrade", "confirm", "rollback"))
+    parser.add_argument("--cosmic", action="store_true", help="include the COSMIC session in the staged system")
     args = parser.parse_args()
+    if args.cosmic and args.action != "upgrade":
+        parser.error("--cosmic requires upgrade")
     try:
         if os.geteuid():
-            raise ValueError("Run this utility as root")
-        if args.action == "initialize":
-            if not args.root_uuid:
-                parser.error("An installed root UUID is required")
-            initialize(args.root_uuid)
-            return 0
-        if not ACTIVE.is_symlink():
-            raise ValueError("System updates require an installed Ridge system")
-        with lock():
-            run("apk", "update")
+            raise RuntimeError("Run with root privileges")
+        if not os.path.ismount(BOOT):
+            raise RuntimeError("The installed boot partition is unavailable")
+        current = Path("/run/avalanche/slot").read_text().strip()
+        if current not in SLOTS:
+            raise RuntimeError("This installation has no A/B slots")
+        other = SLOTS[1 - SLOTS.index(current)]
+        with open("/run/avalanche-update.lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            layout = json.loads((BOOT / "avalanche/layout.json").read_text())
+            state = read_env()
+            confirmed = state.get("confirmed")
+            if confirmed not in SLOTS:
+                raise RuntimeError("GRUB has no confirmed system slot")
             if args.action == "check":
+                run("apk", "update")
                 run("apk", "version", "-l", "<")
+            elif args.action == "status":
+                print(f"Running {current.upper()}, confirmed {confirmed.upper()}, "
+                      f"next trial {state.get('pending', '').upper() or 'none'}")
+            elif args.action == "upgrade":
+                if current != confirmed:
+                    raise RuntimeError("Confirm the running system before staging another update")
+                stage(layout, current, other, args.cosmic)
+            elif args.action == "confirm":
+                write_env(BOOT, confirmed=current, pending="")
+                print(f"System {current.upper()} confirmed")
             else:
-                upgrade()
+                if not (slot_dir(BOOT, other) / "vmlinuz-lts").is_file():
+                    raise RuntimeError("No second system is bootable")
+                write_env(BOOT, pending=other)
+                print(f"System {other.upper()} selected for the next boot")
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
         print(f"Avalanche Update: {exc}", file=sys.stderr)
         return 1

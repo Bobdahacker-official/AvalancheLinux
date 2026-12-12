@@ -26,17 +26,16 @@ def report():
     for item in sorted(Path("/sys/class/net").iterdir()):
         if item.name != "lo":
             interfaces.append(f"  {item.name}   {read(item / 'operstate')}")
-    kernel = Path("/boot/avalanche/active")
-    selected = kernel.readlink().name if kernel.is_symlink() else platform.release()
+    slot = read("/run/avalanche/slot", "Live")
     services = []
     for name in ("networkmanager", "nftables", "chronyd", "bluetooth", "cupsd"):
-        result = subprocess.run(["rc-service", name, "status"], stdout=subprocess.DEVNULL,
+        result = subprocess.run(["/sbin/rc-service", name, "status"], stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, check=False)
         services.append(f"  {name:16} {'running' if result.returncode == 0 else 'inactive'}")
     return "\n".join([
         f"Session       {mode}", f"Boot media    {device}",
         f"Firmware      {firmware}", f"Linux         {platform.release()}",
-        f"Boot kernel   {selected}", f"Memory        {memory}", f"Home free     {free}",
+        f"System slot   {slot}", f"Memory        {memory}", f"Home free     {free}",
         f"Workspace     {workspace}", "",
         "Network interfaces", *(interfaces or ["  No interfaces detected"]), "",
         "System services", *services,
@@ -46,6 +45,7 @@ def report():
 def window():
     import gi
     gi.require_version("Gtk", "3.0")
+    gi.require_version("Gdk", "3.0")
     from gi.repository import Gdk, Gtk
     app = Gtk.Window(title="Avalanche Console")
     app.set_default_size(720, 510)
@@ -67,15 +67,20 @@ def window():
     body.pack_start(scroller, True, True, 0)
     actions = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, row_spacing=8, column_spacing=8)
     commands = [
-        ("Network", ["nm-connection-editor"]),
-        ("Sound", ["pavucontrol"]),
+        ("Network", ["kcmshell6", "kcm_networkmanagement"]),
+        ("Sound", ["kcmshell6", "kcm_pulseaudio"]),
         ("Printers", ["system-config-printer"]),
         ("Backups", ["avalanche-backup"]),
+        ("Apps", ["plasma-discover"]),
+        ("Enable Flathub", ["flatpak", "remote-add", "--user", "--if-not-exists",
+                            "flathub", "https://dl.flathub.org/repo/flathub.flatpakrepo"]),
     ]
-    if Path("/boot/avalanche/active").is_symlink():
+    if Path("/run/avalanche/slot").is_file():
         commands += [
             ("Check updates", ["sudo", "/usr/local/sbin/avalanche-update", "check"]),
-            ("Install updates", ["sudo", "/usr/local/sbin/avalanche-update", "upgrade"]),
+            ("Stage updates", ["sudo", "/usr/local/sbin/avalanche-update", "upgrade"]),
+            ("Confirm boot", ["sudo", "/usr/local/sbin/avalanche-update", "confirm"]),
+            ("Roll back", ["sudo", "/usr/local/sbin/avalanche-update", "rollback"]),
         ]
     elif Path("/run/avalanche/medium/system.squashfs").is_file():
         commands += [
@@ -84,8 +89,8 @@ def window():
         ]
     for label, command in commands:
         button = Gtk.Button(label=label)
-        if command[0] == "sudo":
-            command = ["xfce4-terminal", "--hold", "--execute", *command]
+        if command[0] in {"sudo", "flatpak"}:
+            command = ["konsole", "--hold", "-e", *command]
         button.connect("clicked", lambda _, command=command: subprocess.Popen(command))
         actions.add(button)
     body.pack_start(actions, False, False, 0)

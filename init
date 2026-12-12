@@ -30,11 +30,13 @@ finish_boot() {
     exec switch_root /system /sbin/init
 }
 installed_uuid=
+installed_slot=
 workspace_requested=no
 read -r command_line < /proc/cmdline
 for token in $command_line; do
     case "$token" in
         avalanche.root=*) installed_uuid=${token#avalanche.root=};;
+        avalanche.slot=*) installed_slot=${token#avalanche.slot=};;
         avalanche.workspace) workspace_requested=yes;;
     esac
 done
@@ -45,6 +47,9 @@ if [ -n "$installed_uuid" ]; then
             case " $(blkid "$device" 2>/dev/null) " in
                 *" UUID=\"$installed_uuid\""*)
                     mount -t ext4 -o ro "$device" /system || fail 'cannot mount installed root'
+                    case "$installed_slot" in
+                        a|b) printf '%s\n' "$installed_slot" > /run/avalanche/slot;;
+                    esac
                     printf '%s\n' installed > /run/avalanche/mode
                     printf '%s\n' "$device" > /run/avalanche/boot-device
                     finish_boot

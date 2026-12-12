@@ -3,7 +3,7 @@ description="Initialize the Avalanche live workspace"
 
 depend() {
     need localmount
-    before dbus lightdm cupsd chronyd
+    before dbus sddm cupsd chronyd
 }
 start() {
     mode=$(cat /run/avalanche/mode 2>/dev/null)
@@ -23,11 +23,10 @@ start() {
         secret=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
         printf 'avalanche:%s\n' "$secret" | chpasswd || return 1
     fi
-    install -d -m 0755 -o lightdm -g lightdm /var/lib/lightdm /var/cache/lightdm
+    install -d -m 0750 -o sddm -g sddm /var/lib/sddm
     install -d -m 0755 /dev/pts
     mountpoint -q /dev/pts || mount -t devpts -o gid=5,mode=0620 devpts /dev/pts
     chgrp shadow /usr/sbin/unix_chkpwd && chmod 2755 /usr/sbin/unix_chkpwd
-    chgrp utmp /usr/lib/utempter/utempter && chmod 2755 /usr/lib/utempter/utempter
     chgrp tty /usr/bin/wall && chmod 2755 /usr/bin/wall
     chgrp messagebus /usr/libexec/dbus-daemon-launch-helper && chmod 4750 /usr/libexec/dbus-daemon-launch-helper
     chgrp lp /etc/cups/*.conf /etc/cups/*.conf.default || return 1

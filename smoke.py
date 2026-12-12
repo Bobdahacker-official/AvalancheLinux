@@ -32,18 +32,18 @@ test "$ID" = avalanche
 test "$(cat /run/avalanche/mode)" = temporary
 uname -r
 for i in $(seq 1 90); do
-    pgrep -x xfce4-session >/dev/null && break
+    pgrep -x plasmashell >/dev/null && break
     sleep 1
 done
-pgrep -x Xorg
-pgrep -x xfce4-session
+pgrep -x kwin_wayland
+pgrep -x plasmashell
 nmcli -t -f STATE general | grep connected
 ip -4 route show default | grep default
 test "$(stat -c '%u:%g:%a' /usr/local/sbin/shnow)" = 0:0:700
 su -s /bin/sh avalanche -c '/usr/local/bin/absolute /etc/passwd' | grep '^root:'
 if su -s /bin/sh avalanche -c '/usr/local/sbin/shnow /bin/true'; then exit 1; fi
 test "$(/usr/local/sbin/shnow /bin/echo 'one argument')" = 'one argument'
-apk info -e firefox-esr thunar mousepad networkmanager linux-lts restic libreoffice-writer
+apk info -e firefox-esr dolphin konsole networkmanager linux-lts restic libreoffice-writer discover-backend-flatpak
 avalanche-console --text | grep -E 'Session|Firmware|Linux'
 
 """
@@ -51,11 +51,10 @@ if args.probe:
     checks += 'test "$(curl -fsS --max-time 15 ' + shlex.quote(args.probe) + ')" = ridge-network-ok\n'
 if not args.workspace_image:
     checks += """
-for i in $(seq 1 80); do
-    test ! -f /home/avalanche/.config/avalanche/ridge || break
-    sleep 1
-done
-test -f /home/avalanche/.config/avalanche/ridge
+test -S /run/user/1000/bus
+test -S /run/user/1000/pipewire-0
+test -S /run/user/1000/pulse/native
+su -s /bin/sh avalanche -c 'XDG_RUNTIME_DIR=/run/user/1000 pactl info' | grep PipeWire
 """
 if args.workspace_image:
     if not (args.kernel and args.initrd and args.workspace_check):
@@ -74,7 +73,9 @@ su -s /bin/sh avalanche -c 'test -w "$HOME"'
         checks += f"test \"$(cat {marker})\" = workspace-verified\n"
 if args.gui:
     checks += """
-su -s /bin/sh avalanche -c 'DISPLAY=:0 XAUTHORITY=$HOME/.Xauthority exec /usr/local/bin/avalanche-console' >/tmp/ridge-console.log 2>&1 &
+wayland=$(find /run/user/1000 -maxdepth 1 -type s -name 'wayland-*' | head -1)
+test -n "$wayland"
+su -s /bin/sh avalanche -c "XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=${wayland##*/} DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus GDK_BACKEND=wayland exec /usr/local/bin/avalanche-console" >/tmp/ridge-console.log 2>&1 &
 desktop_app=$!
 sleep 5
 kill -0 "$desktop_app" || { cat /tmp/ridge-console.log; exit 1; }
@@ -87,7 +88,7 @@ with tempfile.TemporaryDirectory(prefix="ridge-test-") as tmp:
     agent = folder / "agent"
     serial = folder / "serial"
     command = [
-        "qemu-system-x86_64", "-machine", "q35", "-vga", "std", "-m", "3072", "-smp", "2",
+        "qemu-system-x86_64", "-machine", "q35", "-vga", "std", "-m", "4096", "-smp", "2",
         "-display", "none", "-serial", f"file:{serial}", "-monitor", "none",
         "-no-reboot", "-nic", "user,model=virtio-net-pci", "-device", "virtio-serial-pci",
         "-chardev", f"socket,path={agent},server=on,wait=off,id=agent",

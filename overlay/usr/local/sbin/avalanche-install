@@ -8,11 +8,13 @@ import os
 import pwd
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 import time
+
+sys.path.insert(0, "/usr/local/libexec")
+from avalanche_slots import build_boot, fstab, grub_menu, mounted, uuid, write_env
 
 LIVE = Path("/run/avalanche/medium")
 DISK_FIELDS = "PATH,TYPE,SIZE,RO,MOUNTPOINTS"
@@ -32,8 +34,8 @@ def blank_disk(path):
         if disk["path"] == path and disk["type"] == "disk":
             if disk["ro"] or disk.get("children") or any(disk["mountpoints"] or []):
                 break
-            if disk["size"] < 12 * 1024**3:
-                raise ValueError("The target needs at least 12 GiB")
+            if disk["size"] < 24 * 1024**3:
+                raise ValueError("The target needs at least 24 GiB")
             if json.loads(run("wipefs", "--no-act", "--json", path, capture=True))["signatures"]:
                 break
             return disk
@@ -45,9 +47,10 @@ def find_partitions(device):
         info = json.loads(run("lsblk", "--tree", "-Jpo", "PATH,PARTN", device, capture=True))
         partitions = {str(item["partn"]): item["path"]
                       for item in info["blockdevices"][0].get("children", [])}
-        if all(part in partitions and Path(partitions[part]).is_block_device()
-               for part in ("1", "2", "3")):
-            return partitions["2"], partitions["3"]
+        names = ("esp", "boot", "a", "b", "home")
+        if all(str(i) in partitions and Path(partitions[str(i)]).is_block_device()
+               for i in range(1, 7)):
+            return dict(zip(names, (partitions[str(i)] for i in range(2, 7)), strict=True))
         time.sleep(1)
     raise RuntimeError("Partition devices did not appear")
 
@@ -58,45 +61,43 @@ def install(disk, user, password):
     map_spec = """label: gpt
 size=2MiB, type=21686148-6449-6E6F-744E-656564454649
 size=256MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B
+size=768MiB, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
+size=8192MiB, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
+size=8192MiB, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
 type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
 """
-    print("Creating the BIOS, EFI and Linux partitions", flush=True)
+    print("Creating two system slots and shared boot and home partitions", flush=True)
     run("sfdisk", "--lock=yes", disk, text=map_spec)
-    esp, root = find_partitions(disk)
-    run("mkfs.vfat", "-F", "32", "-n", "RIDGE_EFI", esp)
-    run("mkfs.ext4", "-L", "RIDGE_SYSTEM", root)
-    uuid = run("blkid", "-s", "UUID", "-o", "value", root, capture=True).strip()
-    esp_uuid = run("blkid", "-s", "UUID", "-o", "value", esp, capture=True).strip()
-    if not re.fullmatch(r"[a-fA-F0-9-]+", uuid) or not re.fullmatch(r"[a-fA-F0-9-]+", esp_uuid):
-        raise RuntimeError("Could not read the filesystem UUIDs")
+    devices = find_partitions(disk)
+    run("mkfs.vfat", "-F", "32", "-n", "RIDGE_EFI", devices["esp"])
+    for name in ("boot", "a", "b", "home"):
+        run("mkfs.ext4", "-L", f"RIDGE_{name.upper()}", devices[name])
+    layout = {name: uuid(device) for name, device in devices.items()}
 
     with tempfile.TemporaryDirectory(prefix="avalanche-install-", dir="/run") as tmp, ExitStack() as mounts:
         target = Path(tmp) / "system"
         target.mkdir()
 
-        def mount(destination, *options):
-            run("mount", *options, str(destination))
-            mounts.callback(run, "umount", str(destination))
+        def mount(destination, *flags):
+            mounts.enter_context(mounted(destination, *flags))
 
-        mount(target, "-t", "ext4", root)
+        mount(target, "-t", "ext4", devices["a"])
         run("unsquashfs", "-processors", "2", "-no-progress", "-f", "-d", str(target),
             str(LIVE / "system.squashfs"))
-        (target / "boot/efi").mkdir(parents=True, exist_ok=True)
-        mount(target / "boot/efi", "-t", "vfat", esp)
-        for directory in ("dev", "proc", "sys", "run"):
-            mount(target / directory, "--bind", f"/{directory}")
+        for name in ("boot", "home"):
+            (target / name).mkdir(exist_ok=True)
+            mount(target / name, "-t", "ext4", devices[name])
+        (target / "boot/efi").mkdir(exist_ok=True)
+        mount(target / "boot/efi", "-t", "vfat", devices["esp"])
+        for name in ("dev", "proc", "sys", "run"):
+            mount(target / name, "--bind", f"/{name}")
 
-        def inside(*command, text=None):
-            run("chroot", str(target), *command, text=text)
+        def inside(*argv, text=None):
+            run("chroot", str(target), *argv, text=text)
 
-        for file in ("vmlinuz-lts", "intel-ucode.img", "amd-ucode.img"):
-            shutil.copyfile(LIVE / "boot" / file, target / "boot" / file)
-        for file in ("etc/lightdm/lightdm.conf.d/80-avalanche.conf",
-                     "etc/sudoers.d/80-avalanche-live",
+        for file in ("etc/sddm.conf.d/90-ridge-live.conf", "etc/sudoers.d/80-avalanche-live",
                      "usr/share/applications/avalanche-install.desktop"):
             (target / file).unlink(missing_ok=True)
-        (target / "etc/lightdm/lightdm.conf.d/80-avalanche.conf").write_text(
-            "[Seat:*]\nuser-session=xfce\ngreeter-session=lightdm-gtk-greeter\n")
         wheel = target / "etc/sudoers.d/80-avalanche-admin"
         wheel.write_text("%wheel ALL=(ALL:ALL) ALL\n")
         wheel.chmod(0o440)
@@ -104,14 +105,17 @@ type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
         for group in ("wheel", "video", "audio", "input", "netdev", "render", "lpadmin"):
             inside("addgroup", user, group)
         inside("chpasswd", text=f"{user}:{password}\n")
-        (target / "etc/fstab").write_text(
-            f"UUID={uuid} / ext4 defaults 0 1\n"
-            f"UUID={esp_uuid} /boot/efi vfat noauto,umask=0077 0 0\n")
-        print("Installing the BIOS and UEFI bootloaders", flush=True)
+        (target / "etc/fstab").write_text(fstab(layout, "a"))
+
+        boot = target / "boot"
+        print("Installing BIOS and UEFI bootloaders", flush=True)
         inside("grub-install", "--target=i386-pc", "--recheck", disk)
         inside("grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi",
                "--removable", "--no-nvram")
-        inside("/usr/local/sbin/avalanche-update", "initialize", "--root-uuid", uuid)
+        build_boot(target, LIVE / "boot", boot, "a")
+        (boot / "avalanche/layout.json").write_text(json.dumps(layout, sort_keys=True) + "\n")
+        (boot / "grub/grub.cfg").write_text(grub_menu(layout))
+        write_env(boot, confirmed="a", pending="")
         run("sync")
     print("Installation complete. Boot from the target disk.", flush=True)
 

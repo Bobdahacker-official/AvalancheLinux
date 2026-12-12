@@ -1,6 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=PipeWire audio
-Exec=/usr/local/libexec/avalanche-audio
-OnlyShowIn=XFCE;
-StartupNotify=false

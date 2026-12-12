@@ -153,18 +153,20 @@ if args.scenario == "install":
     if args.disk.exists():
         parser.error("Use a new disk image path for the installer test")
     with args.disk.open("xb") as file:
-        file.truncate(16 * 1024**3)
+        file.truncate(32 * 1024**3)
     password = secrets.token_hex(12)
     with tempfile.TemporaryDirectory(prefix="ridge-install-") as directory:
         with boot(Path(directory)) as stream:
             execute(stream, "printf '%s\\n' " + " ".join([password, password, "/dev/vda"])
                     + " | /usr/local/sbin/avalanche-install --disk /dev/vda --user ridger",
-                    timeout=240)
+                    timeout=650)
     for uefi in (False, True):
         with tempfile.TemporaryDirectory(prefix="ridge-installed-") as directory:
             with boot(Path(directory), installed=True, uefi=uefi) as stream:
                 execute(stream, """
 test "$(cat /run/avalanche/mode)" = installed
+test "$(cat /run/avalanche/slot)" = a
+avalanche-update status | grep "confirmed A"
 test -e /etc/sudoers.d/80-avalanche-admin
 test ! -e /etc/sudoers.d/80-avalanche-live
 id ridger
