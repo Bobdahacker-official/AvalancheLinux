@@ -11,12 +11,12 @@ fi
 case ${1:-} in
     --init)
         if ! podman container exists "$box"; then
-            exec distrobox create --name "$box" --image "$image" --yes
+            exec distrobox create --name "$box" --image "$image" --yes --no-entry
         fi
         ;;
     "")
         if ! podman container exists "$box"; then
-            distrobox create --name "$box" --image "$image" --yes
+            distrobox create --name "$box" --image "$image" --yes --no-entry
         fi
         exec distrobox enter "$box"
         ;;
