@@ -50,7 +50,7 @@ def stage(layout, current, other, cosmic):
                 resolver.write_bytes(Path("/etc/resolv.conf").read_bytes())
                 apk("update")
                 # Repair packages whose ownership could not be mapped during an unprivileged build.
-                apk("fix", "--upgrade")
+                apk("fix", "--reinstall", "--upgrade")
                 apk("upgrade")
                 if cosmic:
                     apk("add", *COSMIC)
