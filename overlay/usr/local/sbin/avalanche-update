@@ -61,7 +61,7 @@ def activate(version, previous, uuid):
             staging = Path(name) / "kernel"
             staging.mkdir()
             shutil.copyfile("/boot/vmlinuz-lts", staging / "vmlinuz")
-            with (staging / "initramfs.gz").open("wb") as output:
+            with (staging / "initramfs.gz").open("wb", buffering=0) as output:
                 for firmware in (Path("/boot/intel-ucode.img"), Path("/boot/amd-ucode.img")):
                     if firmware.is_file():
                         with firmware.open("rb") as data:

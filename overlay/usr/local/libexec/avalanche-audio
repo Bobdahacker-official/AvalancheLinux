@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+[ -d "$runtime" ] && [ -O "$runtime" ] || exit 1
+export XDG_RUNTIME_DIR="$runtime"
+umask 077
+exec 9>"$runtime/avalanche-audio.lock"
+flock -n 9 || exit 0
+log="$runtime/avalanche-audio.log"
+: > "$log"
+pipewire >> "$log" 2>&1 9>&- &
+core=$!
+children=
+cleanup() {
+    kill "$core" $children 2>/dev/null || :
+    wait 2>/dev/null || :
+}
+trap cleanup EXIT
+trap 'exit 0' INT TERM HUP
+
+for attempt in $(seq 1 40); do
+    [ ! -S "$runtime/pipewire-0" ] || break
+    kill -0 "$core" 2>/dev/null || exit 1
+    sleep 1
+done
+[ -S "$runtime/pipewire-0" ] || exit 1
+wireplumber >> "$log" 2>&1 9>&- &
+children=$!
+pipewire-pulse >> "$log" 2>&1 9>&- &
+children="$children $!"
+wait "$core"
