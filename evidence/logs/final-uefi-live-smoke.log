@@ -1,0 +1,138 @@
+1770
+1734
+1770
+connected
+ * status: started
+ * status: started
+ * status: started
+ * status: started
+scheduler is running
+cat: can't open '/run/user/1000/avalanche-audio.log': No such file or directory
+AM (IOAM) with IPv6
+[    1.321710] can: controller area network core
+[    1.322684] NET: Registered PF_CAN protocol family
+[    1.323896] Key type dns_resolver registered
+[    1.328264] IPI shorthand broadcast: enabled
+[    1.328689] Freeing initrd memory: 21024K
+[    1.360532] sched_clock: Marking stable (1379091974, -19036625)->(1409136979, -49081630)
+[    1.364842] registered taskstats version 1
+[    1.369629] Loading compiled-in X.509 certificates
+[    1.402173] Loaded X.509 cert 'alpinelinux.org: Alpine Linux kernel key: d76a695f66ad9cd28f5c22a8508f36e91f521f7a'
+[    1.420251] Demotion targets for Node 0: null
+[    1.422079] Key type .fscrypt registered
+[    1.422194] Key type fscrypt-provisioning registered
+[    1.430847] clk: Disabling unused clocks
+[    1.431636] PM: genpd: Disabling unused power domains
+[    1.552670] Freeing unused kernel image (initmem) memory: 3988K
+[    1.553506] Write protecting the kernel read-only data: 30720k
+[    1.557218] Freeing unused kernel image (text/rodata gap) memory: 1316K
+[    1.558167] Freeing unused kernel image (rodata/data gap) memory: 44K
+[    1.558588] Run /init as init process
+[    1.842950] loop: module loaded
+[    1.971397] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    2.061646] tsc: Refined TSC clocksource calibration: 2300.095 MHz
+[    2.071629] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x21278f08408, max_idle_ns: 440795251063 ns
+[    2.086213] clocksource: Switched to clocksource tsc
+[    2.209021] SCSI subsystem initialized
+[    2.554763] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[    2.578707] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[    2.588203] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[    2.594259] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[    2.634682] scsi host0: ahci
+[    2.652452] scsi host1: ahci
+[    2.664720] scsi host2: ahci
+[    2.673464] scsi host3: ahci
+[    2.688189] scsi host4: ahci
+[    2.695866] scsi host5: ahci
+[    2.706840] ata1: SATA max UDMA/133 abar m4096@0x81044000 port 0x81044100 irq 24 lpm-pol 1
+[    2.713451] ata2: SATA max UDMA/133 abar m4096@0x81044000 port 0x81044180 irq 24 lpm-pol 1
+[    2.719275] ata3: SATA max UDMA/133 abar m4096@0x81044000 port 0x81044200 irq 24 lpm-pol 1
+[    2.724620] ata4: SATA max UDMA/133 abar m4096@0x81044000 port 0x81044280 irq 24 lpm-pol 1
+[    2.730128] ata5: SATA max UDMA/133 abar m4096@0x81044000 port 0x81044300 irq 24 lpm-pol 1
+[    2.735689] ata6: SATA max UDMA/133 abar m4096@0x81044000 port 0x81044380 irq 24 lpm-pol 1
+[    3.059717] ata5: SATA link down (SStatus 0 SControl 300)
+[    3.071272] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[    3.086473] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    3.092548] ata3.00: applying bridge limits
+[    3.099865] ata4: SATA link down (SStatus 0 SControl 300)
+[    3.106198] ata1: SATA link down (SStatus 0 SControl 300)
+[    3.111699] ata2: SATA link down (SStatus 0 SControl 300)
+[    3.117455] ata6: SATA link down (SStatus 0 SControl 300)
+[    3.124562] ata3.00: configured for UDMA/100
+[    3.149421] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    3.181830] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    3.217124] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    3.416242] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    3.428938] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[    3.438965] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+[    3.514560] virtio_blk virtio2: 2/0/0 default/read/poll queues
+[    3.532797] virtio_blk virtio2: [vda] 1048576 512-byte logical blocks (537 MB/512 MiB)
+[    3.767464] ACPI: bus type USB registered
+[    3.774353] usbcore: registered new interface driver usbfs
+[    3.779633] usbcore: registered new interface driver hub
+[    3.783589] usbcore: registered new device driver usb
+[    3.819415] usbcore: registered new interface driver usb-storage
+[    3.864145] usbcore: registered new interface driver uas
+[    4.644481] megasas: 07.734.00.00-rc1
+[    4.896807] mpt3sas version 54.100.00.00 loaded
+[    4.943179] VMware PVSCSI driver - version 1.0.7.0-k
+[    5.197428] loop0: detected capacity change from 0 to 2585832
+
+   OpenRC 0.64.3 is starting up Linux 7.3.8-0-lts (x86_64)
+
+ * /proc is already mounted
+ * /run/lock: creating directory
+ * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Remounting devtmpfs on /dev ... [ ok ]
+ * Mounting /dev/mqueue ... [ ok ]
+ * Mounting /dev/pts ... [ ok ]
+ * Mounting /dev/shm ... [ ok ]
+ * Mounting security filesystem ... [ ok ]
+ * Mounting debug filesystem ... [ ok ]
+ * Mounting trace filesystem ... [ ok ]
+ * Mounting persistent storage (pstore) filesystem ... [ ok ]
+ * Mounting efivarfs filesystem ... [ ok ]
+ * Mounting bpf filesystem ... [ ok ]
+ * Starting udev ... [ ok ]
+ * Generating a rule to create a /dev/root symlink ... [ ok ]
+ * Populating /dev with existing devices through uevents ... [ ok ]
+ * Waiting for uevents to be processed ... [ !! ]
+ * ERROR: udev-settle failed to start
+ * Starting udev ... [ ok ]
+ * Waiting for uevents to be processed ... [ ok ]
+ * Loading modules ... [ ok ]
+ * Checking local filesystems  ... [ ok ]
+ * Remounting filesystems ... [ ok ]
+ * Mounting local filesystems ... [ ok ]
+ * Configuring kernel parameters ... [ ok ]
+ * Creating user login records ... [ ok ]
+ * Setting hostname to avalanche from /etc/hostname ... [ ok ]
+ * Loading nftables rules and starting firewall ... [ ok ]
+ * /run/dbus: creating directory
+ * /run/dbus: correcting owner
+ * Starting System Message Bus ... [ ok ]
+ * Starting networkmanager ... [ ok ]
+ * Starting avahi-daemon ... [ ok ]
+ * Starting Bluetooth ... [ ok ]
+ * Starting chronyd ... [ ok ]
+ * Starting CUPS ... [ ok ]
+ * Starting System login manager ... [ ok ]
+ * /run/lightdm: creating directory
+ * /run/lightdm: correcting owner
+ * Starting Display Manager ... [ ok ]
+ * Starting local ... [ ok ]
+
+
+Avalanche Linux Ridge avalanche (/dev/ttyS0)
+
+
+
+avalanche login: 
+qemu-system-x86_64: terminating on signal 15 from pid 29196 (python3)
+Traceback (most recent call last):
+  File "/workspace/work/avalanche-native/source-work/../daily-build/release-smoke.py", line 13, in <module>
+    execute(stream, """
+  File "test-features.py", line 146, in execute
+    raise RuntimeError(f"Guest command failed with status {result['exitcode']}")
+RuntimeError: Guest command failed with status 1

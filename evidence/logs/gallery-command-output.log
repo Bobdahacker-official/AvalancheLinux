@@ -1,0 +1,874 @@
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 sh -c '"'"'export HOME=/tmp/gallery-home GOMAXPROCS=2 RESTIC_PASSWORD=gallery-only; avalanche-backup backup /run/gallery-backup && avalanche-backup restore /run/gallery-backup --destination /run/gallery-restore'"'"''
+using parent snapshot ba26c5c5
+
+Files:           1 new,     0 changed,     0 unmodified
+Dirs:            0 new,     2 changed,     0 unmodified
+Added to the repository: 1.084 KiB (1015 B stored)
+
+processed 1 files, 29 B in 0:00
+snapshot 69e2f523 saved
+restoring snapshot 69e2f523 of [/tmp/gallery-home] at 2026-12-12 04:45:12.345423186 +0000 UTC by avalanche@avalanche to /run/gallery-restore
+Summary: Restored 3 files/dirs (29 B) in 0:00
+verifying files in /run/gallery-restore
+finished verifying 1 files in /run/gallery-restore (took 6ms)
+[exit 0]
+
+$ cat /etc/os-release
+NAME="Avalanche Linux"
+PRETTY_NAME="Avalanche Linux Ridge"
+ID=avalanche
+ID_LIKE=alpine
+VERSION_ID=2.0
+VERSION_CODENAME=ridge
+HOME_URL="https://github.com/Bobdahacker-official/AvalancheLinux"
+[exit 0]
+
+$ uname -a; cat /proc/cmdline
+Linux avalanche 7.3.8-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2026-12-07 20:36:12 x86_64 Linux
+BOOT_IMAGE=/boot/vmlinuz-lts rdinit=/init console=tty0 console=ttyS0,115200 initrd=/boot/initramfs.gz
+[exit 0]
+
+$ avalanche-console --text
+Session       temporary
+Boot media    /dev/sr0
+Firmware      BIOS
+Linux         7.3.8-0-lts
+Boot kernel   7.3.8-0-lts
+Memory        2,913 MiB
+Home free     1,451 MiB
+Workspace     Temporary mode selected at boot
+
+Network interfaces
+  eth0   up
+
+System services
+  networkmanager   running
+  nftables         running
+  chronyd          running
+  bluetooth        running
+  cupsd            running
+[exit 0]
+
+$ findmnt -o TARGET,SOURCE,FSTYPE /; findmnt -t squashfs,iso9660
+/bin/sh: line 0: findmnt: not found
+/bin/sh: line 0: findmnt: not found
+[exit 127]
+
+$ lsblk -o NAME,TYPE,SIZE,RO,FSTYPE,MOUNTPOINTS
+NAME  TYPE SIZE RO FSTYPE   MOUNTPOINTS
+loop0 loop 1.2G  1 squashfs /run/avalanche/base
+sr0   rom  1.3G  1 iso9660  /run/avalanche/medium
+[exit 0]
+
+$ cat /run/avalanche/mode /run/avalanche/boot-device /run/avalanche/workspace-status
+temporary
+/dev/sr0
+Temporary mode selected at boot
+[exit 0]
+
+$ avalanche-workspace
+Temporary mode selected at boot
+[exit 0]
+
+$ ip -br address; ip route
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             10.0.2.15/24 fec0::d01b:9cd0:d1c6:67f0/64 fec0::2ce0:af3a:5c5b:486/64 fe80::bc0d:3654:679f:38ea/64 
+default via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100 
+10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 metric 100
+[exit 0]
+
+$ nmcli general status; nmcli device status
+STATE      CONNECTIVITY  WIFI-HW  WIFI     WWAN-HW  WWAN     METERED      
+connected  full          missing  enabled  missing  enabled  no (guessed) 
+DEVICE  TYPE      STATE                   CONNECTION         
+eth0    ethernet  connected               Wired connection 1 
+lo      loopback  connected (externally)  lo
+[exit 0]
+
+$ nft list table inet avalanche
+table inet avalanche {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iifname "lo" accept
+		ct state established,related accept
+		udp sport 67 udp dport 68 accept
+		ip6 saddr fe80::/10 udp sport 547 udp dport 546 accept
+		ip daddr 224.0.0.251 udp dport 5353 accept
+		ip6 daddr ff02::fb udp dport 5353 accept
+		ip protocol icmp accept
+		meta l4proto ipv6-icmp accept
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+	}
+}
+[exit 0]
+
+$ lpstat -r; lpstat -v
+scheduler is running
+lpstat: No destinations added.
+[exit 1]
+
+$ rc-status default
+Runlevel: default
+ avalanche-session                                                 [  started  ]
+ dbus                                                              [  started  ]
+ networkmanager                                        [  started 00:03:36 (0) ]
+ avahi-daemon                                                      [  started  ]
+ bluetooth                                                         [  started  ]
+ chronyd                                                           [  started  ]
+ cupsd                                                             [  started  ]
+ elogind                                               [  started 00:03:34 (0) ]
+ lightdm                                               [  started 00:03:33 (0) ]
+ local                                                             [  started  ]
+[exit 0]
+
+$ free -m; df -h / /home
+               total        used        free      shared  buff/cache   available
+Mem:            2913         575        1399          17        1162        2337
+Swap:              0           0           0
+Filesystem                Size      Used Available Use% Mounted on
+overlay                   1.4G      4.6M      1.4G   0% /
+overlay                   1.4G      4.6M      1.4G   0% /
+[exit 0]
+
+$ lscpu | head -20
+/bin/sh: line 0: lscpu: not found
+[exit 0]
+
+$ lsmod | head -21
+Module                  Size  Used by
+af_packet              69632  2
+bnep                   36864  2
+bluetooth            1175552  9 bnep
+ecdh_generic           16384  1 bluetooth
+rfkill                 36864  3 bluetooth
+ecc                    53248  1 ecdh_generic
+crc16                  12288  1 bluetooth
+nft_ct                 32768  1
+nf_conntrack          204800  1 nft_ct
+nf_defrag_ipv6         24576  1 nf_conntrack
+nf_defrag_ipv4         12288  1 nf_conntrack
+nf_tables             393216  48 nft_ct
+uhid                   20480  0
+hid                   266240  1 uhid
+uinput                 24576  0
+snd_hda_codec_generic   118784  1
+kvm_amd               241664  0
+ccp                   196608  1 kvm_amd
+snd_hda_intel          65536  1
+iTCO_wdt               12288  1
+[exit 0]
+
+$ absolute /usr/local
+bin
+lib
+libexec
+sbin
+share
+[exit 0]
+
+$ absolute /etc/services; absolute /etc/services | wc -l
+# Network services, Internet style
+#
+# Updated from https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml .
+#
+# New ports will be added on request if they have been officially assigned
+# by IANA and used in the real-world or are needed by a debian package.
+# If you need a huge list of used numbers please install the nmap package.
+
+tcpmux		1/tcp				# TCP port service multiplexer
+echo		7/tcp
+10
+[exit 0]
+
+$ absolute etc/os-release; printf 'exit status %s\n' "$?"
+exit status 2
+Usage: absolute /path
+[exit 0]
+
+$ absolute /etc/../etc/os-release; printf 'exit status %s\n' "$?"
+exit status 2
+Usage: absolute /path
+[exit 0]
+
+$ absolute '/etc/*'; printf 'exit status %s\n' "$?"
+exit status 2
+Usage: absolute /path
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 sh -c '"'"'export HOME=/tmp/gallery-home GOMAXPROCS=2 RESTIC_PASSWORD=gallery-only; avalanche-backup backup /run/gallery-backup && avalanche-backup restore /run/gallery-backup --destination /run/gallery-restore'"'"''
+using parent snapshot 69e2f523
+
+Files:           0 new,     1 changed,     0 unmodified
+Dirs:            0 new,     2 changed,     0 unmodified
+Added to the repository: 1.056 KiB (905 B stored)
+
+processed 1 files, 29 B in 0:00
+snapshot 799a33d4 saved
+Avalanche Backup: The restore destination must be an existing empty folder
+[exit 1]
+
+$ cat /etc/os-release
+NAME="Avalanche Linux"
+PRETTY_NAME="Avalanche Linux Ridge"
+ID=avalanche
+ID_LIKE=alpine
+VERSION_ID=2.0
+VERSION_CODENAME=ridge
+HOME_URL="https://github.com/Bobdahacker-official/AvalancheLinux"
+[exit 0]
+
+$ uname -a; cat /proc/cmdline
+Linux avalanche 7.3.8-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2026-12-07 20:36:12 x86_64 Linux
+BOOT_IMAGE=/boot/vmlinuz-lts rdinit=/init console=tty0 console=ttyS0,115200 initrd=/boot/initramfs.gz
+[exit 0]
+
+$ avalanche-console --text
+Session       temporary
+Boot media    /dev/sr0
+Firmware      BIOS
+Linux         7.3.8-0-lts
+Boot kernel   7.3.8-0-lts
+Memory        2,913 MiB
+Home free     1,451 MiB
+Workspace     Temporary mode selected at boot
+
+Network interfaces
+  eth0   up
+
+System services
+  networkmanager   running
+  nftables         running
+  chronyd          running
+  bluetooth        running
+  cupsd            running
+[exit 0]
+
+$ findmnt -o TARGET,SOURCE,FSTYPE /; findmnt -t squashfs,iso9660
+/bin/sh: line 0: findmnt: not found
+/bin/sh: line 0: findmnt: not found
+[exit 127]
+
+$ lsblk -o NAME,TYPE,SIZE,RO,FSTYPE,MOUNTPOINTS
+NAME  TYPE SIZE RO FSTYPE   MOUNTPOINTS
+loop0 loop 1.2G  1 squashfs /run/avalanche/base
+sr0   rom  1.3G  1 iso9660  /run/avalanche/medium
+[exit 0]
+
+$ cat /run/avalanche/mode /run/avalanche/boot-device /run/avalanche/workspace-status
+temporary
+/dev/sr0
+Temporary mode selected at boot
+[exit 0]
+
+$ avalanche-workspace
+Temporary mode selected at boot
+[exit 0]
+
+$ ip -br address; ip route
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             10.0.2.15/24 fec0::d01b:9cd0:d1c6:67f0/64 fec0::2ce0:af3a:5c5b:486/64 fe80::bc0d:3654:679f:38ea/64 
+default via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100 
+10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 metric 100
+[exit 0]
+
+$ nmcli general status; nmcli device status
+STATE      CONNECTIVITY  WIFI-HW  WIFI     WWAN-HW  WWAN     METERED      
+connected  full          missing  enabled  missing  enabled  no (guessed) 
+DEVICE  TYPE      STATE                   CONNECTION         
+eth0    ethernet  connected               Wired connection 1 
+lo      loopback  connected (externally)  lo
+[exit 0]
+
+$ nft list table inet avalanche
+table inet avalanche {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iifname "lo" accept
+		ct state established,related accept
+		udp sport 67 udp dport 68 accept
+		ip6 saddr fe80::/10 udp sport 547 udp dport 546 accept
+		ip daddr 224.0.0.251 udp dport 5353 accept
+		ip6 daddr ff02::fb udp dport 5353 accept
+		ip protocol icmp accept
+		meta l4proto ipv6-icmp accept
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+	}
+}
+[exit 0]
+
+$ lpstat -r; lpstat -v
+scheduler is running
+lpstat: No destinations added.
+[exit 1]
+
+$ rc-status default
+Runlevel: default
+ avalanche-session                                                 [  started  ]
+ dbus                                                              [  started  ]
+ networkmanager                                        [  started 00:03:51 (0) ]
+ avahi-daemon                                                      [  started  ]
+ bluetooth                                                         [  started  ]
+ chronyd                                                           [  started  ]
+ cupsd                                                             [  started  ]
+ elogind                                               [  started 00:03:49 (0) ]
+ lightdm                                               [  started 00:03:48 (0) ]
+ local                                                             [  started  ]
+[exit 0]
+
+$ free -m; df -h / /home
+               total        used        free      shared  buff/cache   available
+Mem:            2913         579        1395          17        1162        2333
+Swap:              0           0           0
+Filesystem                Size      Used Available Use% Mounted on
+overlay                   1.4G      4.7M      1.4G   0% /
+overlay                   1.4G      4.7M      1.4G   0% /
+[exit 0]
+
+$ lscpu | head -20
+/bin/sh: line 0: lscpu: not found
+[exit 0]
+
+$ lsmod | head -21
+Module                  Size  Used by
+af_packet              69632  2
+bnep                   36864  2
+bluetooth            1175552  9 bnep
+ecdh_generic           16384  1 bluetooth
+rfkill                 36864  3 bluetooth
+ecc                    53248  1 ecdh_generic
+crc16                  12288  1 bluetooth
+nft_ct                 32768  1
+nf_conntrack          204800  1 nft_ct
+nf_defrag_ipv6         24576  1 nf_conntrack
+nf_defrag_ipv4         12288  1 nf_conntrack
+nf_tables             393216  48 nft_ct
+uhid                   20480  0
+hid                   266240  1 uhid
+uinput                 24576  0
+snd_hda_codec_generic   118784  1
+kvm_amd               241664  0
+ccp                   196608  1 kvm_amd
+snd_hda_intel          65536  1
+iTCO_wdt               12288  1
+[exit 0]
+
+$ absolute /usr/local
+bin
+lib
+libexec
+sbin
+share
+[exit 0]
+
+$ absolute /etc/services; absolute /etc/services | wc -l
+# Network services, Internet style
+#
+# Updated from https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml .
+#
+# New ports will be added on request if they have been officially assigned
+# by IANA and used in the real-world or are needed by a debian package.
+# If you need a huge list of used numbers please install the nmap package.
+
+tcpmux		1/tcp				# TCP port service multiplexer
+echo		7/tcp
+10
+[exit 0]
+
+$ absolute etc/os-release; printf 'exit status %s\n' "$?"
+exit status 2
+Usage: absolute /path
+[exit 0]
+
+$ absolute /etc/../etc/os-release; printf 'exit status %s\n' "$?"
+exit status 2
+Usage: absolute /path
+[exit 0]
+
+$ absolute '/etc/*'; printf 'exit status %s\n' "$?"
+exit status 2
+Usage: absolute /path
+[exit 0]
+
+$ absolute /ridge/gallery-file-does-not-exist; printf 'exit status %s\n' "$?"
+exit status 1
+absolute: expected a readable file or directory
+[exit 0]
+
+$ id avalanche; ls -l /usr/local/sbin/shnow; su -s /bin/sh avalanche -c '/usr/local/sbin/shnow /bin/true'
+uid=1000(avalanche) gid=1000(avalanche) groups=1000(avalanche),10(wheel),18(audio),23(input),27(video),28(netdev),29(render)
+-rwx------    1 root     root           392 Dec 11 22:43 /usr/local/sbin/shnow
+sh: line 0: /usr/local/sbin/shnow: Permission denied
+[exit 126]
+
+$ /usr/local/sbin/shnow /usr/bin/printf '%s\n' 'one argument'
+one argument
+[exit 0]
+
+$ avalanche-command-does-not-exist
+/bin/sh: line 0: avalanche-command-does-not-exist: not found
+[exit 127]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ apk info -e firefox-esr thunderbird libreoffice-writer libreoffice-calc libreoffice-impress
+
+firefox-esr
+thunderbird
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ apk info -e avahi bluez cups pipewire-pulse restic networkmanager-openvpn-gui
+
+avahi
+bluez
+cups
+pipewire-pulse
+restic
+networkmanager-openvpn-gui
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ apk info -e firefox-esr thunderbird libreoffice-writer libreoffice-calc libreoffice-impress
+
+firefox-esr
+thunderbird
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ apk info -e avahi bluez cups pipewire-pulse restic networkmanager-openvpn-gui
+
+avahi
+bluez
+cups
+pipewire-pulse
+restic
+networkmanager-openvpn-gui
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ apk info -v | grep -E '^(linux-lts|firefox-esr|libreoffice-writer|thunderbird|pipewire|restic)-' | head -20
+
+firefox-esr-153.8.0-r0
+libreoffice-writer-25.8.7.3-r5
+linux-lts-7.3.8-r0
+pipewire-1.6.12-r2
+pipewire-alsa-1.6.12-r2
+pipewire-libs-1.6.12-r2
+pipewire-openrc-1.6.12-r2
+pipewire-pulse-1.6.12-r2
+pipewire-pulse-openrc-1.6.12-r2
+pipewire-spa-bluez-1.6.12-r2
+pipewire-udev-1.6.12-r2
+restic-0.20.0-r0
+thunderbird-161.0-r0
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ pactl info; pactl list short sinks
+
+Server String: /run/user/1000/pulse/native
+Library Protocol Version: 35
+Server Protocol Version: 35
+Is Local: yes
+Client Index: 67
+Tile Size: 65472
+User Name: avalanche
+Host Name: avalanche
+Server Name: PulseAudio (on PipeWire 1.6.12)
+Server Version: 15.0.0
+Default Sample Specification: float32le 2ch 48000Hz
+Default Channel Map: front-left,front-right
+Default Sink: alsa_output.pci-0000_00_03.0.analog-stereo
+Default Source: alsa_input.pci-0000_00_03.0.analog-stereo
+Cookie: 5731:4c19
+49	alsa_output.pci-0000_00_03.0.analog-stereo	PipeWire	s16le 2ch 48000Hz	SUSPENDED
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ wpctl status | head -30
+
+PipeWire 'pipewire-0' [1.6.12, avalanche@avalanche, cookie:1462848537]
+ └─ Clients:
+        32. pipewire                            [1.6.12, avalanche@avalanche, pid:1946]
+        34. WirePlumber                         [1.6.12, avalanche@avalanche, pid:1945]
+        47. WirePlumber [client]                [1.6.12, avalanche@avalanche, pid:1945]
+        55. Blueman                             [1.6.12, avalanche@avalanche, pid:1925]
+        57. wpctl                               [1.6.12, avalanche@avalanche, pid:4455]
+
+Audio
+ ├─ Devices:
+ │      48. Built-in Audio                      [alsa]
+ │  
+ ├─ Sinks:
+ │  *   49. Built-in Audio Analog Stereo        [vol: 0.40]
+ │  
+ ├─ Sources:
+ │  *   50. Built-in Audio Analog Stereo        [vol: 1.00]
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Video
+ ├─ Devices:
+ │  
+ ├─ Sinks:
+ │  
+ ├─ Sources:
+ │  
+ ├─ Filters:
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ apk info -e firefox-esr thunderbird libreoffice-writer libreoffice-calc libreoffice-impress
+
+firefox-esr
+thunderbird
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ apk info -e avahi bluez cups pipewire-pulse restic networkmanager-openvpn-gui
+
+avahi
+bluez
+cups
+pipewire-pulse
+restic
+networkmanager-openvpn-gui
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ apk info -v | grep -E '^(linux-lts|firefox-esr|libreoffice-writer|thunderbird|pipewire|restic)-' | head -20
+
+firefox-esr-153.8.0-r0
+libreoffice-writer-25.8.7.3-r5
+linux-lts-7.3.8-r0
+pipewire-1.6.12-r2
+pipewire-alsa-1.6.12-r2
+pipewire-libs-1.6.12-r2
+pipewire-openrc-1.6.12-r2
+pipewire-pulse-1.6.12-r2
+pipewire-pulse-openrc-1.6.12-r2
+pipewire-spa-bluez-1.6.12-r2
+pipewire-udev-1.6.12-r2
+restic-0.20.0-r0
+thunderbird-161.0-r0
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ pactl info; pactl list short sinks
+
+Server String: /run/user/1000/pulse/native
+Library Protocol Version: 35
+Server Protocol Version: 35
+Is Local: yes
+Client Index: 70
+Tile Size: 65472
+User Name: avalanche
+Host Name: avalanche
+Server Name: PulseAudio (on PipeWire 1.6.12)
+Server Version: 15.0.0
+Default Sample Specification: float32le 2ch 48000Hz
+Default Channel Map: front-left,front-right
+Default Sink: alsa_output.pci-0000_00_03.0.analog-stereo
+Default Source: alsa_input.pci-0000_00_03.0.analog-stereo
+Cookie: 5731:4c19
+49	alsa_output.pci-0000_00_03.0.analog-stereo	PipeWire	s16le 2ch 48000Hz	SUSPENDED
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ wpctl status | head -30
+
+PipeWire 'pipewire-0' [1.6.12, avalanche@avalanche, cookie:1462848537]
+ └─ Clients:
+        32. pipewire                            [1.6.12, avalanche@avalanche, pid:1946]
+        34. WirePlumber                         [1.6.12, avalanche@avalanche, pid:1945]
+        47. WirePlumber [client]                [1.6.12, avalanche@avalanche, pid:1945]
+        55. Blueman                             [1.6.12, avalanche@avalanche, pid:1925]
+        57. wpctl                               [1.6.12, avalanche@avalanche, pid:4900]
+
+Audio
+ ├─ Devices:
+ │      48. Built-in Audio                      [alsa]
+ │  
+ ├─ Sinks:
+ │  *   49. Built-in Audio Analog Stereo        [vol: 0.40]
+ │  
+ ├─ Sources:
+ │  *   50. Built-in Audio Analog Stereo        [vol: 1.00]
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Video
+ ├─ Devices:
+ │  
+ ├─ Sinks:
+ │  
+ ├─ Sources:
+ │  
+ ├─ Filters:
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ xrandr | head -24
+
+Screen 0: minimum 320 x 200, current 1280 x 800, maximum 8192 x 8192
+Virtual-1 connected 1280x800+0+0 (normal left inverted right x axis y axis) 325mm x 203mm
+   1280x800      74.99*+
+   1920x1440     60.00  
+   2560x1080     50.00  
+   1856x1392     60.00  
+   1792x1344     60.00  
+   2048x1152     60.00  
+   1920x1200     59.88  
+   1920x1080     60.00    50.00  
+   1600x1200     60.00  
+   1680x1050     59.95  
+   1400x1050     59.98  
+   1280x1024     60.02  
+   1440x900      59.89  
+   1280x960      60.00  
+   1360x768      60.02  
+   1280x768      59.87  
+   1024x768      60.00  
+   800x600       60.32  
+   640x480       60.00    59.94
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ ps -ef | grep -E 'xfce4-session|xfce4-panel|xfdesktop|wireplumber' | head -16
+
+avalanc+  1702  1690  2 04:41 ?        00:00:10 xfce4-session
+avalanc+  1717     1  0 04:41 ?        00:00:00 /usr/bin/dbus-launch --sh-syntax --exit-with-session xfce4-session
+avalanc+  1794  1702  6 04:42 ?        00:00:20 xfce4-panel
+avalanc+  1859  1702  3 04:42 ?        00:00:12 xfdesktop
+avalanc+  1945  1918  1 04:42 ?        00:00:04 wireplumber
+avalanc+  5076  5074  0 04:47 ?        00:00:00 /bin/sh -c ps -ef | grep -E 'xfce4-session|xfce4-panel|xfdesktop|wireplumber' | head -16
+avalanc+  5078  5076  0 04:47 ?        00:00:00 grep -E xfce4-session|xfce4-panel|xfdesktop|wireplumber
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ xdg-mime query default x-scheme-handler/https; xdg-mime query default application/pdf; xdg-mime query default application/vnd.oasis.opendocument.text
+
+org.mozilla.firefox-esr.desktop
+atril.desktop
+libreoffice-writer.desktop
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ ls -l /usr/share/applications/avalanche*; ls -l /etc/xdg/autostart/avalanche*
+
+-rw-r--r--    1 root     root           217 Dec 12 04:15 /usr/share/applications/avalanche-backup.desktop
+-rw-r--r--    1 root     root           194 Dec 11 22:43 /usr/share/applications/avalanche-console.desktop
+-rw-r--r--    1 root     root           197 Dec 12 03:57 /usr/share/applications/avalanche-install.desktop
+-rw-r--r--    1 root     root           130 Dec 12 04:29 /etc/xdg/autostart/avalanche-audio.desktop
+-rw-r--r--    1 root     root           139 Dec 11 22:43 /etc/xdg/autostart/avalanche-session.desktop
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ avalanche-backup --help
+
+usage: avalanche-backup [-h] [--destination DESTINATION] [--snapshot SNAPSHOT]
+                        {init,backup,snapshots,check,restore} repository
+
+Encrypt, inspect and restore Ridge home backups using a local restic
+repository.
+
+positional arguments:
+  {init,backup,snapshots,check,restore}
+  repository
+
+options:
+  -h, --help            show this help message and exit
+  --destination DESTINATION
+  --snapshot SNAPSHOT
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ restic version
+
+restic 0.20.0 compiled with go1.27.4 on linux/amd64
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 env RESTIC_PASSWORD=gallery-only /bin/sh /tmp/ridge-terminal.sh'
+$ avalanche-backup check /run/gallery-backup
+
+using temporary cache in /tmp/restic-check-cache-4216900098
+create exclusive lock for repository
+load indexes
+check all packs
+check snapshots, trees and blobs
+[0:00] 100.00%  3 / 3 snapshots
+no errors were found
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 env RESTIC_PASSWORD=gallery-only /bin/sh /tmp/ridge-terminal.sh'
+$ avalanche-backup snapshots /run/gallery-backup
+
+ID        Time                 Host        Tags        Paths              Size
+------------------------------------------------------------------------------
+ba26c5c5  2026-12-12 04:43:18  avalanche               /tmp/gallery-home  0 B
+69e2f523  2026-12-12 04:45:12  avalanche               /tmp/gallery-home  29 B
+799a33d4  2026-12-12 04:45:28  avalanche               /tmp/gallery-home  29 B
+------------------------------------------------------------------------------
+Timestamps shown in UTC
+3 snapshots
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ cat /run/gallery-restore/tmp/gallery-home/proof.txt; sha256sum /tmp/gallery-home/proof.txt /run/gallery-restore/tmp/gallery-home/proof.txt
+
+Ridge Desktop restore sample
+8cc6e9e9833109a25a4f316367a1c11ac97aa4e4a9d0fbfd1047dd412f4d8020  /tmp/gallery-home/proof.txt
+8cc6e9e9833109a25a4f316367a1c11ac97aa4e4a9d0fbfd1047dd412f4d8020  /run/gallery-restore/tmp/gallery-home/proof.txt
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ /usr/local/sbin/avalanche-update --help
+
+usage: avalanche-update [-h] {check,upgrade,initialize}
+
+Check signed system updates and maintain the installed Ridge boot entries.
+
+positional arguments:
+  {check,upgrade,initialize}
+
+options:
+  -h, --help            show this help message and exit
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ /usr/local/sbin/avalanche-install --help
+
+usage: avalanche-install [-h] [--disk DISK] [--user USER]
+
+Install Ridge onto a blank disk from the running live session.
+
+options:
+  -h, --help   show this help message and exit
+  --disk DISK  Blank whole disk, for example /dev/vda
+  --user USER  Name of the installed administrator
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ avalanche-workspace --help
+
+usage: avalanche-workspace [-h] [--prepare]
+
+Find or label an existing ext4 workspace volume.
+
+options:
+  -h, --help  show this help message and exit
+  --prepare   Set the label on an existing volume
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ absolute; printf 'exit status %s\n' "$?"
+
+exit status 2
+Usage: absolute /path
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ absolute '/tmp/gallery files/field notes.txt'
+
+Ridge Desktop field notes
+
+Network, backup and audio checks
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ whoami; id; umask; stat -c '%a %n' /home/avalanche
+
+avalanche
+uid=1000(avalanche) gid=1000(avalanche) groups=10(wheel),18(audio),23(input),27(video),28(netdev),29(render),1000(avalanche)
+0077
+2755 /home/avalanche
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ date; locale
+
+Sat Dec 12 04:49:05 UTC 2026
+/bin/sh: line 0: locale: not found
+[exit 127]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ ls -lh '/tmp/gallery files'; file '/tmp/gallery files/'*
+
+total 28K    
+-rw-r--r--    1 avalanche avalanche   16.1K Dec 12 04:45 field notes.pdf
+-rw-r--r--    1 avalanche avalanche      60 Dec 12 04:43 field notes.txt
+-rw-r--r--    1 avalanche avalanche      32 Dec 12 04:43 inventory.csv
+/tmp/gallery files/field notes.pdf: PDF document, version 1.7, 1 page(s) (zip deflate encoded)
+/tmp/gallery files/field notes.txt: ASCII text
+/tmp/gallery files/inventory.csv:   CSV ASCII text
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ ip route get 10.0.2.2; cat /etc/resolv.conf
+
+10.0.2.2 dev eth0 src 10.0.2.15 uid 1000 
+    cache 
+# Generated by NetworkManager
+nameserver 10.0.2.3
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ firefox-esr --version
+
+Mozilla Firefox 153.8.0esr
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-txDzRsKebz,guid=bc5d6cbdc896e6f2a98a07966b1cd097 /bin/sh /tmp/ridge-terminal.sh'
+$ libreoffice --version
+
+LibreOffice 25.8.7.3 580(Build:3)
+[exit 0]
+
+$ cat /tmp/ridge-console-default.log
+
+[exit 0]
+
+$ cat /tmp/ridge-console-path.log
+/usr/local/bin/avalanche-console:49: PyGIWarning: Gdk was imported without specifying a version first. Use gi.require_version('Gdk', '4.0') before import to ensure that the right version gets loaded.
+  from gi.repository import Gdk, Gtk
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/site-packages/gi/importer.py", line 137, in create_module
+    introspection_module = get_introspection_module(namespace)
+  File "/usr/lib/python3.14/site-packages/gi/module.py", line 247, in get_introspection_module
+    module = IntrospectionModule(namespace, version)
+  File "/usr/lib/python3.14/site-packages/gi/module.py", line 107, in __init__
+    repository.require(namespace, version)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+gi.RepositoryError: Requiring namespace 'Gdk' version '3.0', but '4.0' is already loaded
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/bin/avalanche-console", line 105, in <module>
+    window()
+    ~~~~~~^^
+  File "/usr/local/bin/avalanche-console", line 49, in window
+    from gi.repository import Gdk, Gtk
+  File "/usr/lib/python3.14/site-packages/gi/importer.py", line 139, in create_module
+    raise ImportError(e) from e
+ImportError: Requiring namespace 'Gdk' version '3.0', but '4.0' is already loaded
+[exit 0]
+

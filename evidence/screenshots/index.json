@@ -1,0 +1,386 @@
+[
+  {
+    "image": "01-xfce-policykit-startup.png",
+    "title": "PolicyKit agent dialog during Xfce startup",
+    "view": "Xfce startup",
+    "pixels_sha256": "c40948835561b1643fde25aee5493cb29360e76add1cc511d4611795b6f6b4da"
+  },
+  {
+    "image": "02-system-release.png",
+    "title": "Operating system release",
+    "view": "Raw Linux console",
+    "pixels_sha256": "ba7d55437ff54a790af2127698e94a1f77b42ea29207c34a27dce33d71ceccc3"
+  },
+  {
+    "image": "03-kernel.png",
+    "title": "Kernel and boot arguments",
+    "view": "Raw Linux console",
+    "pixels_sha256": "93310d17e1bf112d253988a75d6ad489fa283f210a7283495f887a84605fb5d1"
+  },
+  {
+    "image": "04-console-report.png",
+    "title": "Avalanche Console text report",
+    "view": "Raw Linux console",
+    "pixels_sha256": "9f98345ce294d1eabaf0c16f68b3378979887e8da5bc3b2e9dd029730e3d4355"
+  },
+  {
+    "image": "05-root-mount.png",
+    "title": "Live root and ISO mounts",
+    "view": "Raw Linux console",
+    "pixels_sha256": "f02f14c82c9360e8cc834233f12a88e5b1c0d36dd02e1d37626a9094f2f862fa"
+  },
+  {
+    "image": "06-devices.png",
+    "title": "Detected block devices",
+    "view": "Raw Linux console",
+    "pixels_sha256": "c90f81fd697389c0d38a113dbf975d0ba365ca26b0d8d8862fcd83f5cc7d1c5f"
+  },
+  {
+    "image": "07-boot-state.png",
+    "title": "Actual boot mode and workspace selection",
+    "view": "Raw Linux console",
+    "pixels_sha256": "eb7b8b2077922467abf99d1760e888a61e9b0028e9db00d1c7bd8ee2d42929a1"
+  },
+  {
+    "image": "08-workspace-inventory.png",
+    "title": "Persistent workspace inventory",
+    "view": "Raw Linux console",
+    "pixels_sha256": "8798f4d5dc174612522919d933406c4b6b5f5fe12cd7a24e59c27e9201bc29b0"
+  },
+  {
+    "image": "09-ip-address.png",
+    "title": "Network interface addressing",
+    "view": "Raw Linux console",
+    "pixels_sha256": "902a208050ba1fb1c10c23a85ba96ede8c3a2ce21b0707fb7343181fd2dc8f15"
+  },
+  {
+    "image": "10-network-manager.png",
+    "title": "NetworkManager state",
+    "view": "Raw Linux console",
+    "pixels_sha256": "046c0485a78aa4f85174b3c85b5fc39a2814f4a9a3f580bed0cf5676f11992b5"
+  },
+  {
+    "image": "11-firewall.png",
+    "title": "Active nftables ruleset",
+    "view": "Raw Linux console",
+    "pixels_sha256": "a6bed20bcef0292492394205d9ae8522f0cd98f367b8e803af46ea378d2a3819"
+  },
+  {
+    "image": "12-printing.png",
+    "title": "CUPS scheduler and configured destinations",
+    "view": "Raw Linux console",
+    "pixels_sha256": "1dcab5b0767e0cabc5caba8ca64ad351ff92616196d2ead080e0225cf96fa2b7"
+  },
+  {
+    "image": "13-services.png",
+    "title": "OpenRC defaults",
+    "view": "Raw Linux console",
+    "pixels_sha256": "b5b56673cad54af4d80cc8c62534452b77e3b2c7b7385c1beb1270cd219134ba"
+  },
+  {
+    "image": "14-memory.png",
+    "title": "Memory and filesystem availability",
+    "view": "Raw Linux console",
+    "pixels_sha256": "2cfac67d8aa6cc8fa06569ac2340478bd104cb3b8a7d1dd87d4ea768142c1d82"
+  },
+  {
+    "image": "15-cpu.png",
+    "title": "CPU and logical processor inventory",
+    "view": "Raw Linux console",
+    "pixels_sha256": "bb005564447cb27bdb2b80e8544a71c61e38d22eb602acb904edb798858f0d84"
+  },
+  {
+    "image": "16-module-list.png",
+    "title": "Loaded Linux drivers",
+    "view": "Raw Linux console",
+    "pixels_sha256": "651a37f1668d75f9c046d1024e2263bd71ec58332518f9247eeffc0f39f97704"
+  },
+  {
+    "image": "17-absolute-directory.png",
+    "title": "Immediate directory listing with absolute",
+    "view": "Raw Linux console",
+    "pixels_sha256": "0b9e854bfdc039a1a76a9ce3c78f381c4ca2ee817bb12bc49c621aee814f41f0"
+  },
+  {
+    "image": "18-absolute-file.png",
+    "title": "Ten-line file limit with absolute",
+    "view": "Raw Linux console",
+    "pixels_sha256": "9c43f0b779fd730fdc3ad72b52e5d6001eeb0e20b387b889af299298268f1caf"
+  },
+  {
+    "image": "19-absolute-relative.png",
+    "title": "Relative path rejection",
+    "view": "Raw Linux console",
+    "pixels_sha256": "046da840b1f5b1e1386df6588606e6015504ee628380975caee0ed69662736ab"
+  },
+  {
+    "image": "20-absolute-traversal.png",
+    "title": "Parent traversal rejection",
+    "view": "Raw Linux console",
+    "pixels_sha256": "9414f449d5cf0ff6d25537af9d72bf28b20407f1a191b5325a668722232f90f2"
+  },
+  {
+    "image": "21-absolute-wildcard.png",
+    "title": "Wildcard rejection",
+    "view": "Raw Linux console",
+    "pixels_sha256": "bbfede6353131de337b6f7f7bc7e1467907bd7ac4cc780d96dc5a0e80c3b353a"
+  },
+  {
+    "image": "22-absolute-missing.png",
+    "title": "Missing file handling",
+    "view": "Raw Linux console",
+    "pixels_sha256": "80f91bebfca5ff3321fa83ffc497f32a8c495b903a9975272e030e11fb9c162a"
+  },
+  {
+    "image": "23-shnow-permissions.png",
+    "title": "Guest execution denial for root-only shnow",
+    "view": "Raw Linux console",
+    "pixels_sha256": "b8d192b55dc56ad7c31a5e4e2250881d41c22efa95a4d44ef0448d5012f3bb11"
+  },
+  {
+    "image": "24-shnow-root.png",
+    "title": "Root invoking shnow with preserved arguments",
+    "view": "Raw Linux console",
+    "pixels_sha256": "3d031cdc5f91b9d2f6a9112f1ad09ae413ece259c14e194c161b475959cf788b"
+  },
+  {
+    "image": "25-invalid-command.png",
+    "title": "Unknown command in the native shell",
+    "view": "Raw Linux console",
+    "pixels_sha256": "a591ff847a8dbb39a54511d0ef926d8a883939bfda73e614a00fdf0fe9a558ff"
+  },
+  {
+    "image": "26-app-packages.png",
+    "title": "Installed browser, mail and office packages",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "c464a40297994f2ee0f2208eea5e331c78f4631c216031d960e35fddb18a9cdf"
+  },
+  {
+    "image": "27-support-packages.png",
+    "title": "Desktop integration packages",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "f36b38a6fdb0ed9797075fb40407e6c0b5e262a0e1eb2d237f29a5d9dd366e31"
+  },
+  {
+    "image": "28-package-manifest.png",
+    "title": "Signed package versions on the guest",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "9001f5dc8bdd81c037392cf9b38d58943c66a88bacce1f3933d372b279733316"
+  },
+  {
+    "image": "29-audio-server.png",
+    "title": "PulseAudio compatibility and detected sound devices",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "a34371efbf8c556c44bb0eaf638abcd173708b445f2432a4af6c43bb8c48cbff"
+  },
+  {
+    "image": "30-wireplumber.png",
+    "title": "WirePlumber graph and default audio endpoints",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "80265ba3cfda1afe329682418c9714ab78f7c620809797e523c8485c3b007a22"
+  },
+  {
+    "image": "31-display.png",
+    "title": "Connected virtual display and video modes",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "73c38b361c33601a89dde67b896b475dbf9f5563a607eb0f37a262afd233ed6b"
+  },
+  {
+    "image": "32-desktop-processes.png",
+    "title": "Actual Xfce session processes",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "5b320a6a987bb6af635194aa8096a9d81d3f812eefa360c1b829903ad73cefed"
+  },
+  {
+    "image": "33-xdg-defaults.png",
+    "title": "Default browser, PDF viewer, and office application",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "d66c0dc350886b58188fb321301bdb32a1771778db138ceaeec59ad4a941fd4e"
+  },
+  {
+    "image": "34-desktop-applications.png",
+    "title": "Native Avalanche desktop entries",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "806cf3f888264646675e02b16aae47e21949c8945f08ef6fd17cd9e9a0e30720"
+  },
+  {
+    "image": "35-backup-cli.png",
+    "title": "Backup command interface",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "2d48831632f8263e7fc189a851def31c13fa3eb0137f3d7f1a5108c4f8eeaeee"
+  },
+  {
+    "image": "36-restic-version.png",
+    "title": "Encrypted backup engine version",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "f092adf537eeb7d9d78d33beae395278421447142565afbfac9a354b23c6b1d1"
+  },
+  {
+    "image": "37-backup-check.png",
+    "title": "Backup repository integrity check",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "844c2893bb8986b81f29bf2fb2eaadedad32bb78571e5655aa56508fb9351878"
+  },
+  {
+    "image": "38-backup-snapshots.png",
+    "title": "Real backup snapshot listing",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "362c8bacf30d35213246f3112af443ef82049985923639771d2937e17d1616bc"
+  },
+  {
+    "image": "39-backup-restore.png",
+    "title": "Restored file contents and SHA-256",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "b7d1d081234752a60d179e783a733923191e70d94c390306d6e4e5456a190ef3"
+  },
+  {
+    "image": "40-update-help.png",
+    "title": "Installed system maintenance commands",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "297947d38f5b011d7666e5d34e4b49b5ec9475f34d198c3fb4075e974bd9aa26"
+  },
+  {
+    "image": "41-install-help.png",
+    "title": "Disk installation command interface",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "c4196e80831e9d2361f0af6a8c7a4405834304afd10beb10d1aeb058dd477360"
+  },
+  {
+    "image": "42-workspace-help.png",
+    "title": "Workspace preparation command interface",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "091bc335068a61ff2f7e8a33848d7b0be42e9db87c2e9cd45b468dba43a02be4"
+  },
+  {
+    "image": "43-absolute-empty.png",
+    "title": "Missing argument handling in absolute",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "b63a6f4f17910385b6facc862efb56155853a3a368d929e45140442ff2a0f2cf"
+  },
+  {
+    "image": "44-absolute-spaces.png",
+    "title": "Absolute path with spaces",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "d4641877629469c256438f886ec8a8e81671db8abde9fe971b1c931cbb42233f"
+  },
+  {
+    "image": "45-root-check.png",
+    "title": "Current desktop account and groups",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "4078368b50fc2df80c28ede7f5b5cef3f6c366dd901a646fe9089df4122d8ee5"
+  },
+  {
+    "image": "46-time.png",
+    "title": "System time and configured locale",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "252dc879818e0e0b5efe15c258d8a69cd707ab418eabfa12441e3e457e85d4b4"
+  },
+  {
+    "image": "47-mime-and-files.png",
+    "title": "Generated demo documents and media types",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "b6c2f1c5848db13e8a02e32d1b542ada16481d0c114fe1d5dfe0a86d64a8532a"
+  },
+  {
+    "image": "48-route-query.png",
+    "title": "Kernel routing table lookup",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "28c8f0c8968777046c1c794bc5cdd51f793d1c9a3debf02d0c875e7d8047c17c"
+  },
+  {
+    "image": "49-firefox-version.png",
+    "title": "Firefox ESR version",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "c70908e5766460f3f8207a8cea3b66f47162a19e9a1f4b857e27d3d5a3df8f44"
+  },
+  {
+    "image": "50-libreoffice-version.png",
+    "title": "LibreOffice version",
+    "view": "Xfce Terminal",
+    "pixels_sha256": "ec481f167aa48c360495b7cd20271fbae7cc85da41d74de7adc737fa3382ba08"
+  },
+  {
+    "image": "51-avalanche-backups-gui.png",
+    "title": "Avalanche Backups folder chooser",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "d28cd1a2cb13303cceedbbe3fa667b76175f03fe8b3001f1627bb5aa486ee3b2"
+  },
+  {
+    "image": "52-thunar-home.png",
+    "title": "Thunar file manager at home",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "b7f6598fcd6ef0c3f78d2ddc6acc8fcaf589e6d7c1eee15461ab4ca50f030df7"
+  },
+  {
+    "image": "53-thunar-apps.png",
+    "title": "Thunar browsing installed desktop applications",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "b6c9994fc384afbed1bb085c19eab98dbf50fb10b595366aa1c12975ff83d87b"
+  },
+  {
+    "image": "54-keyboard-settings.png",
+    "title": "Xfce keyboard settings",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "b86bf27b9656ee64f1da533b8232fbf586536703a34fd46bbc460bda42139880"
+  },
+  {
+    "image": "55-display-settings.png",
+    "title": "Xfce display settings",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "ebf7b26f39513957c1c2569fb6d55ba6f691b95ceda8eecab94ed93b62245153"
+  },
+  {
+    "image": "56-appearance-settings.png",
+    "title": "Xfce appearance controls",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "d3fc988d2f3f82ed173688cfd0f521625dcec87c0f18154c2a4913712fba9e10"
+  },
+  {
+    "image": "57-mouse-settings.png",
+    "title": "Xfce mouse and touchpad settings",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "ff94307be987b57ce445629b22f47ed9aa90767ead1e9b46ee0f1bbcf7f88b28"
+  },
+  {
+    "image": "58-network-connections.png",
+    "title": "NetworkManager connection editor",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "7ea237dfe4bc405d0c3f85dcf76c31d09771c9f50ca5e6db221e6341da174caf"
+  },
+  {
+    "image": "59-audio-controls.png",
+    "title": "PipeWire audio settings through Pavucontrol",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "a70a866bee2e25b266be1d379d711970fb110c21a53662a5139f6cbb465ef9e5"
+  },
+  {
+    "image": "60-power-settings.png",
+    "title": "Xfce power management settings",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "084dafe30d4b421041a54b22391d87b6861f4785d2b650212037597829dc1d5d"
+  },
+  {
+    "image": "61-applications-finder.png",
+    "title": "Xfce application launcher",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "1a13d54cfd7e1513e154100eb116cbe9b805e20922f091d45533b92412670243"
+  },
+  {
+    "image": "62-text-editor.png",
+    "title": "Mousepad with an actual local document",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "ae346594e6071ff9bafd820a851b380409574c1402e522b57952f35333f10f5d"
+  },
+  {
+    "image": "63-pdf-reader.png",
+    "title": "Atril reading the generated Writer PDF",
+    "view": "Xfce graphical application",
+    "pixels_sha256": "13fb46c83a9d97ea5b4d3ba1219a8facc9794be979cfa5095f0883c6e45dc9b8"
+  },
+  {
+    "image": "64-live-desktop.png",
+    "title": "Live Xfce desktop and Avalanche wallpaper",
+    "view": "Xfce desktop",
+    "pixels_sha256": "fceff0c86db701f7a2d746a8d9f01bc27d5a15093b497469e9af8dcb09737f8a"
+  }
+]

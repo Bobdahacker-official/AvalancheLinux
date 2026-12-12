@@ -1,0 +1,10 @@
+{
+  "total": 64,
+  "groups": {
+    "Xfce startup": 1,
+    "Raw Linux console": 24,
+    "Xfce Terminal": 25,
+    "Xfce graphical application": 13,
+    "Xfce desktop": 1
+  }
+}

@@ -18,3 +18,13 @@ sha256sum ../ridge-desktop-release.iso
 - [Encrypted backup, restore and LibreOffice PDF export output](logs/backup-proof.log)
 - [PipeWire and ALSA device output](logs/audio-repair.log)
 - [Release image SHA-256](logs/DESKTOP-SHA256SUMS)
+
+## QEMU evidence
+
+- [Original screenshot gallery](screenshots/README.md)
+- [Exact guest commands and their output](logs/gallery-command-output.log)
+- [Gallery guest serial console](logs/gallery-guest-serial.log)
+- [Verified capture counts and groups](logs/gallery-verification.json)
+- [Final UEFI live smoke output](logs/final-uefi-live-smoke.log)
+
+The UEFI live smoke run reached Xfce, brought up networking and printing, and timed out waiting for the audio session. The separate BIOS gallery run shows PipeWire and the emulated ALSA sink. The first gallery frame records the PolicyKit dialog observed during startup.
