@@ -1,10 +1,14 @@
 {
-  "total": 64,
+  "total": 70,
   "groups": {
     "Xfce startup": 1,
     "Raw Linux console": 24,
     "Xfce Terminal": 25,
     "Xfce graphical application": 13,
-    "Xfce desktop": 1
+    "Xfce desktop": 1,
+    "Web browsing and downloads": 1,
+    "File management": 2,
+    "Documents, spreadsheets and slides": 2,
+    "Desktop applications": 1
   }
 }

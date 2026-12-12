@@ -382,5 +382,41 @@
     "title": "Live Xfce desktop and Avalanche wallpaper",
     "view": "Xfce desktop",
     "pixels_sha256": "fceff0c86db701f7a2d746a8d9f01bc27d5a15093b497469e9af8dcb09737f8a"
+  },
+  {
+    "image": "65-browser-workshop.png",
+    "title": "Firefox ESR loads the host-served workshop page over HTTP",
+    "view": "Web browsing and downloads",
+    "pixels_sha256": "7658caf05c3871ec32fcce43fc2bc19e8b988b0a8d67907d7f694d61e004b66e"
+  },
+  {
+    "image": "66-files.png",
+    "title": "Thunar browses the workshop documents and media",
+    "view": "File management",
+    "pixels_sha256": "53a537edb66b14f3c567def909215f9b2f7a87c12296ded4e01854d148ed5c26"
+  },
+  {
+    "image": "67-files-copy.png",
+    "title": "Thunar shows the copied and renamed notes in Archive",
+    "view": "File management",
+    "pixels_sha256": "923846800889d47ee332756162f9836fa42ac1d35eec179974945cb651606661"
+  },
+  {
+    "image": "68-calc.png",
+    "title": "Calc opens the XLSX budget and evaluates totals",
+    "view": "Documents, spreadsheets and slides",
+    "pixels_sha256": "935c3d042d32246136b6f9dd395cf523229c9d0b6c536c4c0e78689f29f73a29"
+  },
+  {
+    "image": "69-pdf-export.png",
+    "title": "Atril opens the PDF exported from the workshop DOCX",
+    "view": "Documents, spreadsheets and slides",
+    "pixels_sha256": "73668b3d1c765a477533a6f869183f215a1a8172851de4a15d2657a4f352ca6a"
+  },
+  {
+    "image": "70-mousepad.png",
+    "title": "Mousepad opens the copied workshop notes",
+    "view": "Desktop applications",
+    "pixels_sha256": "c507d92ef58922d45a7ad8b0c1f1d8299963e69db0182d25710f61d103ad2fab"
   }
 ]

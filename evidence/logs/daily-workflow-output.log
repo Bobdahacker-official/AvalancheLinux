@@ -1,0 +1,158 @@
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-jlj4vkmRxI,guid=c93d6e7afb64278c09e48f6a6b1cd48e sh -c '"'"'
+set -eu
+mkdir -p /home/avalanche/Documents/Workshop /home/avalanche/Downloads /home/avalanche/.ridge-proof-firefox
+cat > /home/avalanche/.ridge-proof-firefox/user.js <<'"'"'"'"'"'"'"'"'END'"'"'"'"'"'"'"'"'
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.startup.homepage_override.mstone", "ignore");
+user_pref("browser.tabs.warnOnClose", false);
+user_pref("media.autoplay.default", 0);
+user_pref("browser.download.folderList", 2);
+user_pref("browser.download.dir", "/home/avalanche/Downloads");
+END
+curl -fsS --max-time 10 http://10.0.2.2:18773/ | head -5
+for file in workshop-plan.docx workshop-budget.xlsx workshop-briefing.pptx workshop-notes.txt workshop-message.eml playback-test.mp4; do
+    curl -fsS --max-time 20 http://10.0.2.2:18773/$file -o /home/avalanche/Documents/Workshop/$file
+done
+ls -lh /home/avalanche/Documents/Workshop
+'"'"''
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop files | Ridge desktop demo</title>
+total 3M     
+-rw-------    1 avalanche avalanche    3.1M Dec 12 05:00 playback-test.mp4
+-rw-------    1 avalanche avalanche   28.5K Dec 12 05:00 workshop-briefing.pptx
+-rw-------    1 avalanche avalanche    5.1K Dec 12 05:00 workshop-budget.xlsx
+-rw-------    1 avalanche avalanche     401 Dec 12 05:00 workshop-message.eml
+-rw-------    1 avalanche avalanche      87 Dec 12 05:00 workshop-notes.txt
+-rw-------    1 avalanche avalanche   36.0K Dec 12 05:00 workshop-plan.docx
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-jlj4vkmRxI,guid=c93d6e7afb64278c09e48f6a6b1cd48e curl -fsSL --connect-timeout 5 --max-time 10 https://example.com/ | head -4'
+curl: (7) Failed to connect to example.com:443 after 518 ms: Could not connect to server
+[exit 0]
+
+$ cat /tmp/ridge-proof-browser-public.log 2>/dev/null
+
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-jlj4vkmRxI,guid=c93d6e7afb64278c09e48f6a6b1cd48e wpctl status | head -40'
+PipeWire 'pipewire-0' [1.6.12, avalanche@avalanche, cookie:352652684]
+ └─ Clients:
+        32. pipewire                            [1.6.12, avalanche@avalanche, pid:2001]
+        34. WirePlumber                         [1.6.12, avalanche@avalanche, pid:2000]
+        47. WirePlumber [client]                [1.6.12, avalanche@avalanche, pid:2000]
+        55. Blueman                             [1.6.12, avalanche@avalanche, pid:1976]
+        56. wpctl                               [1.6.12, avalanche@avalanche, pid:3130]
+
+Audio
+ ├─ Devices:
+ │      48. Built-in Audio                      [alsa]
+ │  
+ ├─ Sinks:
+ │  *   49. Built-in Audio Analog Stereo        [vol: 0.40]
+ │  
+ ├─ Sources:
+ │  *   50. Built-in Audio Analog Stereo        [vol: 1.00]
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Video
+ ├─ Devices:
+ │  
+ ├─ Sinks:
+ │  
+ ├─ Sources:
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Settings
+ └─ Default Configured Devices:
+[exit 0]
+
+$ cat /tmp/ridge-proof-browser-download.log 2>/dev/null
+
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-jlj4vkmRxI,guid=c93d6e7afb64278c09e48f6a6b1cd48e ls -lh /home/avalanche/Downloads; test ! -f /home/avalanche/Downloads/workshop-plan.docx || cmp /home/avalanche/Downloads/workshop-plan.docx /home/avalanche/Documents/Workshop/workshop-plan.docx'
+total 36K    
+-rw-------    1 avalanche avalanche   36.0K Dec 12 05:01 0ImiHBDX.docx.part
+-rw-------    1 avalanche avalanche       0 Dec 12 05:01 workshop-plan.docx
+cmp: EOF on /home/avalanche/Downloads/workshop-plan.docx
+[exit 1]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-jlj4vkmRxI,guid=c93d6e7afb64278c09e48f6a6b1cd48e mkdir -p /home/avalanche/Documents/Workshop/Archive; cp /home/avalanche/Documents/Workshop/workshop-notes.txt /home/avalanche/Documents/Workshop/Archive/meeting-notes.txt; cmp /home/avalanche/Documents/Workshop/workshop-notes.txt /home/avalanche/Documents/Workshop/Archive/meeting-notes.txt; ls -lh /home/avalanche/Documents/Workshop/Archive'
+total 4K     
+-rw-------    1 avalanche avalanche      87 Dec 12 05:01 meeting-notes.txt
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-jlj4vkmRxI,guid=c93d6e7afb64278c09e48f6a6b1cd48e sh -c '"'"'timeout -k 3 35 libreoffice -env:UserInstallation=file:///tmp/ridge-proof-conversion --headless --convert-to pdf --outdir /home/avalanche/Documents/Workshop /home/avalanche/Documents/Workshop/workshop-plan.docx; ls -lh /home/avalanche/Documents/Workshop/workshop-plan.pdf'"'"''
+convert /home/avalanche/Documents/Workshop/workshop-plan.docx as a Writer document -> /home/avalanche/Documents/Workshop/workshop-plan.pdf using filter : writer_pdf_Export
+-rw-------    1 avalanche avalanche   34.2K Dec 12 05:04 /home/avalanche/Documents/Workshop/workshop-plan.pdf
+[exit 0]
+
+$ cat /tmp/ridge-proof-mail.log 2>/dev/null
+
+[exit 0]
+
+$ cat /tmp/ridge-proof-video.log 2>/dev/null
+Unknown option --loop-file
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-jlj4vkmRxI,guid=c93d6e7afb64278c09e48f6a6b1cd48e sh -c '"'"'
+mkdir -p /home/avalanche/.ridge-proof-public
+cat > /home/avalanche/.ridge-proof-public/user.js <<'"'"'"'"'"'"'"'"'END'"'"'"'"'"'"'"'"'
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.startup.homepage_override.mstone", "ignore");
+user_pref("network.proxy.type", 1);
+user_pref("network.proxy.http", "10.0.2.2");
+user_pref("network.proxy.http_port", 18774);
+user_pref("network.proxy.no_proxies_on", "localhost,127.0.0.1,10.0.2.2");
+user_pref("dom.security.https_only_mode", false);
+user_pref("dom.security.https_first", false);
+END
+curl -fsS --max-time 15 --proxy http://10.0.2.2:18774 http://example.com/ -o /tmp/ridge-public-example.html
+grep -o '"'"'"'"'"'"'"'"'<title>[^<]*</title>'"'"'"'"'"'"'"'"' /tmp/ridge-public-example.html
+'"'"''
+<title>Example Domain</title>
+[exit 0]
+
+$ cat /tmp/ridge-proof-proxied-public.log 2>/dev/null
+[GFX1-]: Calling WaitFlushedEvent::Run: is delayed: 4819
+[exit 0]
+
+$ su -s /bin/sh avalanche -c 'env XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:0 XAUTHORITY=/home/avalanche/.Xauthority DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-FJ7hmBXdSS,guid=57d938ca734d8991d4b30fc76b1d42d4 sh -c '"'"'set -eu
+mkdir -p /home/avalanche/Documents/Workshop
+for file in workshop-plan.docx workshop-briefing.pptx desktop-playback.mp4; do
+    curl -fsS --max-time 12 http://10.0.2.2:18773/$file -o /home/avalanche/Documents/Workshop/$file
+done
+ls -lh /home/avalanche/Documents/Workshop
+'"'"''
+total 1M     
+-rw-------    1 avalanche avalanche    1.4M Dec 12 12:49 desktop-playback.mp4
+-rw-------    1 avalanche avalanche   28.5K Dec 12 12:49 workshop-briefing.pptx
+-rw-------    1 avalanche avalanche   36.0K Dec 12 12:49 workshop-plan.docx
+[exit 0]
+
+$ cat /tmp/ridge-proof-native-playback.log
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+
+(io.github.celluloid_player.Celluloid:1817): celluloid-WARNING **: 12:50:00.135: Failed to open script options directory: /home/avalanche/.config/celluloid/script-opts
+[exit 0]
+
+$ cat /tmp/ridge-proof-native-office.log
+
+[exit 0]
+
+$ cat /tmp/ridge-proof-native-office.log
+
+[exit 0]
+

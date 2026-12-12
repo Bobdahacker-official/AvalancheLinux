@@ -1,9 +1,9 @@
 # Avalanche Linux Ridge Desktop screenshot gallery
 
-64 original framebuffer captures from the published x86-64 ISO in QEMU.
+70 original framebuffer captures from the published x86-64 ISO in QEMU.
 The captions name the view or command being shown.
 
-[Build logs and command output](../README.md)
+[Daily desktop workflows](DAILY.md) · [Build logs and command output](../README.md)
 
 ## Xfce startup
 
@@ -200,5 +200,43 @@ The captions name the view or command being shown.
 <table>
 <tr>
 <td width="33%"><a href="64-live-desktop.png"><img src="64-live-desktop.png" alt="Live Xfce desktop and Avalanche wallpaper"></a><br>Live Xfce desktop and Avalanche wallpaper</td>
+</tr>
+</table>
+
+
+## Web browsing and downloads
+
+<table>
+<tr>
+<td width="33%"><a href="65-browser-workshop.png"><img src="65-browser-workshop.png" alt="Firefox ESR loads the host-served workshop page over HTTP"></a><br>Firefox ESR loads the host-served workshop page over HTTP</td>
+</tr>
+</table>
+
+
+## File management
+
+<table>
+<tr>
+<td width="33%"><a href="66-files.png"><img src="66-files.png" alt="Thunar browses the workshop documents and media"></a><br>Thunar browses the workshop documents and media</td>
+<td width="33%"><a href="67-files-copy.png"><img src="67-files-copy.png" alt="Thunar shows the copied and renamed notes in Archive"></a><br>Thunar shows the copied and renamed notes in Archive</td>
+</tr>
+</table>
+
+
+## Documents, spreadsheets and slides
+
+<table>
+<tr>
+<td width="33%"><a href="68-calc.png"><img src="68-calc.png" alt="Calc opens the XLSX budget and evaluates totals"></a><br>Calc opens the XLSX budget and evaluates totals</td>
+<td width="33%"><a href="69-pdf-export.png"><img src="69-pdf-export.png" alt="Atril opens the PDF exported from the workshop DOCX"></a><br>Atril opens the PDF exported from the workshop DOCX</td>
+</tr>
+</table>
+
+
+## Desktop applications
+
+<table>
+<tr>
+<td width="33%"><a href="70-mousepad.png"><img src="70-mousepad.png" alt="Mousepad opens the copied workshop notes"></a><br>Mousepad opens the copied workshop notes</td>
 </tr>
 </table>

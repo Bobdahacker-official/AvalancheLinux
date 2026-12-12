@@ -1,0 +1,25 @@
+127.0.0.1 - - [12/Dec/2026 05:05:43] "GET http://example.com/ HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 05:06:52] code 403, message Forbidden
+127.0.0.1 - - [12/Dec/2026 05:06:52] "GET http://detectportal.firefox.com/canonical.html HTTP/1.1" 403 -
+127.0.0.1 - - [12/Dec/2026 05:07:50] code 403, message Forbidden
+127.0.0.1 - - [12/Dec/2026 05:07:50] "GET http://detectportal.firefox.com/canonical.html HTTP/1.1" 403 -
+127.0.0.1 - - [12/Dec/2026 05:09:06] "GET http://example.com/ HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 05:09:36] "GET http://example.com/s.js HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 05:10:55] code 501, message Unsupported method ('CONNECT')
+127.0.0.1 - - [12/Dec/2026 05:10:55] "CONNECT push.services.mozilla.com:443 HTTP/1.1" 501 -
+127.0.0.1 - - [12/Dec/2026 05:11:03] code 501, message Unsupported method ('CONNECT')
+127.0.0.1 - - [12/Dec/2026 05:11:03] "CONNECT push.services.mozilla.com:443 HTTP/1.1" 501 -
+127.0.0.1 - - [12/Dec/2026 05:11:07] code 501, message Unsupported method ('CONNECT')
+127.0.0.1 - - [12/Dec/2026 05:11:07] "CONNECT push.services.mozilla.com:443 HTTP/1.1" 501 -
+127.0.0.1 - - [12/Dec/2026 05:11:13] code 403, message Forbidden
+127.0.0.1 - - [12/Dec/2026 05:11:13] "GET http://detectportal.firefox.com/success.txt?ipv4 HTTP/1.1" 403 -
+127.0.0.1 - - [12/Dec/2026 05:11:13] code 403, message Forbidden
+127.0.0.1 - - [12/Dec/2026 05:11:13] "GET http://detectportal.firefox.com/success.txt?ipv6 HTTP/1.1" 403 -
+127.0.0.1 - - [12/Dec/2026 05:11:28] code 501, message Unsupported method ('CONNECT')
+127.0.0.1 - - [12/Dec/2026 05:11:28] "CONNECT push.services.mozilla.com:443 HTTP/1.1" 501 -
+127.0.0.1 - - [12/Dec/2026 05:12:08] code 501, message Unsupported method ('CONNECT')
+127.0.0.1 - - [12/Dec/2026 05:12:08] "CONNECT push.services.mozilla.com:443 HTTP/1.1" 501 -
+127.0.0.1 - - [12/Dec/2026 05:13:28] code 501, message Unsupported method ('CONNECT')
+127.0.0.1 - - [12/Dec/2026 05:13:28] "CONNECT push.services.mozilla.com:443 HTTP/1.1" 501 -
+127.0.0.1 - - [12/Dec/2026 05:16:09] code 501, message Unsupported method ('CONNECT')
+127.0.0.1 - - [12/Dec/2026 05:16:09] "CONNECT push.services.mozilla.com:443 HTTP/1.1" 501 -

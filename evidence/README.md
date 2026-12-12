@@ -28,3 +28,9 @@ sha256sum ../ridge-desktop-release.iso
 - [Final UEFI live smoke output](logs/final-uefi-live-smoke.log)
 
 The UEFI live smoke run reached Xfce, brought up networking and printing, and timed out waiting for the audio session. The separate BIOS gallery run shows PipeWire and the emulated ALSA sink. The first gallery frame records the PolicyKit dialog observed during startup.
+
+## Daily desktop workflows
+
+- [6 browser, file, and app captures](screenshots/DAILY.md)
+- [Exact guest workflow command output](logs/daily-workflow-output.log)
+- [HTTP requests recorded by the QEMU host](logs/daily-workflow-http.log)
