@@ -117,6 +117,10 @@ def boot(folder, *, installed=False, workspace=False, uefi=None):
             raise RuntimeError("Guest agent did not start")
         with peer, stream:
             yield stream
+            if not workspace:
+                stream.write(b'{"execute":"guest-shutdown","arguments":{"mode":"powerdown"}}\n')
+                stream.flush()
+                vm.wait(timeout=55)
     except Exception:
         if serial_log.exists():
             print(serial_log.read_text(errors="replace")[-6000:], flush=True)

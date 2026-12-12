@@ -15,6 +15,7 @@ xorg-server
 xf86-input-libinput
 mesa-dri-gallium
 xfce4
+xfce-polkit
 xfce4-terminal
 lightdm
 lightdm-gtk-greeter
@@ -72,6 +73,8 @@ blueman
 cups
 cups-openrc
 cups-filters
+avahi
+avahi-tools
 avahi-openrc
 system-config-printer
 udisks2
@@ -79,7 +82,7 @@ upower
 gvfs-mtp
 gvfs-smb
 gvfs-fuse
-networkmanager-openvpn
+networkmanager-openvpn-gui
 chrony
 chrony-openrc
 nftables

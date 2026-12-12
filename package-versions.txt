@@ -20,9 +20,11 @@ argon2-libs 20190702-r5
 at-spi2-core 2.62.2-r0
 at-spi2-core-libs 2.62.2-r0
 atril 1.28.0-r3
+avahi 0.9_rc5-r1
 avahi-glib 0.9_rc5-r1
 avahi-libs 0.9_rc5-r1
 avahi-openrc 0.9_rc5-r1
+avahi-tools 0.9_rc5-r1
 bash 5.3.9-r2
 bc 1.08.2-r1
 blkid 2.42.4-r3
@@ -251,6 +253,7 @@ libcolord 1.4.8-r4
 libcom_err 1.47.4-r0
 libcrypto3 3.5.10-r0
 libcurl 8.23.0-r0
+libdaemon 0.14-r6
 libdav1d 1.5.5-r0
 libdbusmenu-glib 16.04.0-r6
 libdbusmenu-gtk3 16.04.0-r6
@@ -714,6 +717,7 @@ xdg-utils 1.2.1-r1
 xf86-input-libinput 1.5.0-r0
 xf86-video-fbdev 0.5.0-r6
 xf86-video-vesa 2.6.0-r4
+xfce-polkit 0.3-r2
 xfce4 4.20-r0
 xfce4-appfinder 4.20.0-r0
 xfce4-panel 4.20.8-r0

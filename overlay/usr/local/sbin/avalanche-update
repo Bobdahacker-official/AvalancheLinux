@@ -53,6 +53,8 @@ def grub_entry(version, title, uuid):
 
 def activate(version, previous, uuid):
     """Write complete boot artifacts before switching the GRUB menu."""
+    if version == previous:
+        return
     slot = BOOT / version
     if not slot.exists():
         with tempfile.TemporaryDirectory(prefix=".stage-", dir=BOOT) as name:
@@ -65,17 +67,19 @@ def activate(version, previous, uuid):
                         with firmware.open("rb") as data:
                             shutil.copyfileobj(data, output)
                 run(MAKER, "/", version, stdout=output)
-            menu = "set default=0\nset timeout=5\n"
-            menu += grub_entry(version, "Avalanche Linux Ridge", uuid)
-            if previous and previous != version:
-                menu += grub_entry(previous, "Previous Linux kernel", uuid)
-            (staging / "grub.cfg").write_text(menu)
             os.sync()
             staging.rename(slot)
+    menu = "set default=0\nset timeout=5\n"
+    menu += grub_entry(version, "Avalanche Linux Ridge", uuid)
+    if previous:
+        menu += grub_entry(previous, "Previous Linux kernel", uuid)
     with tempfile.TemporaryDirectory(prefix=".switch-", dir=BOOT) as name:
-        link = Path(name) / "active"
-        link.symlink_to(version)
-        link.replace(ACTIVE)
+        pending = Path(name)
+        (pending / "grub.cfg").write_text(menu)
+        (pending / "grub.cfg").replace(slot / "grub.cfg")
+        os.sync()
+        (pending / "active").symlink_to(version)
+        (pending / "active").replace(ACTIVE)
     os.sync()
 
 
@@ -92,29 +96,36 @@ def initialize(uuid):
 
 def upgrade():
     previous = os.readlink(ACTIVE)
-    version = packaged_kernel()
     pkg_modules = MODULES / previous
-    previous_kernel_booted = os.uname().release == previous
-    if not previous_kernel_booted:
+    if os.uname().release != previous:
         raise RuntimeError("Reboot into the default kernel before updating")
+    saved = BOOT / f".saved-modules-{previous}"
+    if not pkg_modules.exists() and saved.is_dir():
+        saved.rename(pkg_modules)
     if shutil.disk_usage(BOOT).free < 1024**3:
         raise RuntimeError("System updates need at least 1 GiB free on the system disk")
     uuid = UUID.read_text().strip()
-    if version != previous and (BOOT / ".saved-modules").is_dir() and not pkg_modules.exists():
-        (BOOT / ".saved-modules").rename(pkg_modules)
-    saved = BOOT / ".saved-modules"
     if saved.exists():
         shutil.rmtree(saved)
     shutil.copytree(pkg_modules, saved, symlinks=True, copy_function=os.link)
+    os.sync()
     try:
         run("apk", "upgrade")
-        version = packaged_kernel()
-        activate(version, previous, uuid)
     finally:
         if not pkg_modules.exists():
             saved.rename(pkg_modules)
-        elif saved.exists():
+        else:
             shutil.rmtree(saved)
+        os.sync()
+    version = packaged_kernel()
+    activate(version, previous, uuid)
+    if version != previous:
+        for slot in BOOT.iterdir():
+            if slot.name not in (version, previous) and (slot / "grub.cfg").is_file():
+                shutil.rmtree(slot)
+                modules = MODULES / slot.name
+                if modules.is_dir():
+                    shutil.rmtree(modules)
     print("Updated system packages. Reboot to use the selected kernel.", flush=True)
 
 

@@ -40,6 +40,7 @@ done < <(find "$here/overlay" -type f -printf '%P\0')
 mkdir -p "$tree/usr/share/backgrounds/avalanche"
 python3 "$here/artwork.py" "$tree/usr/share/backgrounds/avalanche/ridge.png"
 as_root /usr/bin/update-desktop-database /usr/share/applications
+sed -i "s/^X-XFCE-Binaries=/X-XFCE-Binaries=firefox-esr;/" "$tree/usr/share/xfce4/helpers/firefox.desktop"
 chmod 0700 "$tree/usr/local/sbin/shnow"
 chmod 0440 "$tree/etc/sudoers.d/80-avalanche-live"
 mkdir -p "$tree"/{dev,proc,sys,run,home,tmp,etc/local.d}
@@ -58,7 +59,7 @@ AGENT
 chmod 0755 "$tree/etc/local.d/qemu-agent.start"
 for spec in 'sysinit devfs dmesg udev udev-trigger udev-settle' \
             'boot modules hostname localmount bootmisc sysctl nftables' \
-            'default loopback dbus elogind avalanche-session networkmanager chronyd bluetooth avahi-daemon cupsd lightdm local'; do
+            'default dbus elogind avalanche-session networkmanager chronyd bluetooth avahi-daemon cupsd lightdm local'; do
     read -ra services <<< "$spec"
     level=${services[0]}
     mkdir -p "$tree/etc/runlevels/$level"
