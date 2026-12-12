@@ -1,0 +1,11 @@
+#!/bin/sh
+# Start the same supervised user services for every SDDM Wayland session.
+if [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+    /sbin/rc-service -U --ifnotstarted dbus start || :
+    if [ -S "$XDG_RUNTIME_DIR/bus" ]; then
+        export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+    fi
+    /sbin/rc-service -U --ifnotstarted pipewire start || :
+    /sbin/rc-service -U --ifnotstarted pipewire-pulse start || :
+fi
+exec /usr/share/sddm/scripts/wayland-session "$@"
