@@ -1,0 +1,134 @@
+1737
+drwx------    4 avalanche avalanche        80 Dec 12 04:32 /run/user/1000
+1691 /bin/sh -ec  for attempt in $(seq 1 45); do     pgrep -x xfce4-session && break     sleep 1 done ls -ld /run/user/1000 pgrep -a -f 'pipewire|wireplumber' || true tail -n 25 /home/avalanche/.xsession-errors || true 
+Server Name: PulseAudio (on PipeWire 1.6.12)
+Server Name: PulseAudio (on PipeWire 1.6.12)
+Server Name: PulseAudio (on PipeWire 1.6.12)
+53	alsa_output.pci-0000_00_03.0.analog-stereo	PipeWire	s16le 2ch 48000Hz	SUSPENDED
+rce: Switched to clocksource tsc
+[    3.421464] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    3.434443] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0
+[    3.504416] gre: GRE over IPv4 demultiplexer driver
+[    3.513158] NET: Registered PF_INET6 protocol family
+[    3.554569] Segment Routing with IPv6
+[    3.556995] In-situ OAM (IOAM) with IPv6
+[    3.557097] Freeing initrd memory: 21024K
+[    3.626889] can: controller area network core
+[    3.626889] NET: Registered PF_CAN protocol family
+[    3.643888] Key type dns_resolver registered
+[    3.656289] IPI shorthand broadcast: enabled
+[    3.816530] sched_clock: Marking stable (3838023318, -22279704)->(5820837729, -2005094115)
+[    3.859646] registered taskstats version 1
+[    3.897145] Loading compiled-in X.509 certificates
+[    4.016330] Loaded X.509 cert 'alpinelinux.org: Alpine Linux kernel key: d76a695f66ad9cd28f5c22a8508f36e91f521f7a'
+[    4.127361] Demotion targets for Node 0: null
+[    4.133641] Key type .fscrypt registered
+[    4.133825] Key type fscrypt-provisioning registered
+[    4.199604] clk: Disabling unused clocks
+[    4.200633] PM: genpd: Disabling unused power domains
+[    4.544940] Freeing unused kernel image (initmem) memory: 3988K
+[    4.558953] Write protecting the kernel read-only data: 30720k
+[    4.610221] Freeing unused kernel image (text/rodata gap) memory: 1316K
+[    4.612671] Freeing unused kernel image (rodata/data gap) memory: 44K
+[    4.613734] Run /init as init process
+[    5.731507] loop: module loaded
+[    6.207354] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    7.051057] SCSI subsystem initialized
+[    8.142122] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[    8.213613] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[    8.213904] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[    8.214130] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[    8.238642] scsi host0: ahci
+[    8.252859] scsi host1: ahci
+[    8.255007] scsi host2: ahci
+[    8.264455] scsi host3: ahci
+[    8.303497] scsi host4: ahci
+[    8.309810] scsi host5: ahci
+[    8.316032] ata1: SATA max UDMA/133 abar m4096@0xfebd7000 port 0xfebd7100 irq 24 lpm-pol 1
+[    8.316357] ata2: SATA max UDMA/133 abar m4096@0xfebd7000 port 0xfebd7180 irq 24 lpm-pol 1
+[    8.317232] ata3: SATA max UDMA/133 abar m4096@0xfebd7000 port 0xfebd7200 irq 24 lpm-pol 1
+[    8.317611] ata4: SATA max UDMA/133 abar m4096@0xfebd7000 port 0xfebd7280 irq 24 lpm-pol 1
+[    8.317779] ata5: SATA max UDMA/133 abar m4096@0xfebd7000 port 0xfebd7300 irq 24 lpm-pol 1
+[    8.317903] ata6: SATA max UDMA/133 abar m4096@0xfebd7000 port 0xfebd7380 irq 24 lpm-pol 1
+[    8.658983] ata2: SATA link down (SStatus 0 SControl 300)
+[    8.666024] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[    8.715555] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    8.715991] ata3.00: applying bridge limits
+[    8.717913] ata5: SATA link down (SStatus 0 SControl 300)
+[    8.721958] ata6: SATA link down (SStatus 0 SControl 300)
+[    8.722208] ata1: SATA link down (SStatus 0 SControl 300)
+[    8.725347] ata4: SATA link down (SStatus 0 SControl 300)
+[    8.728736] ata3.00: configured for UDMA/100
+[    8.753929] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    8.805553] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    8.849517] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    9.412600] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    9.420664] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[    9.427190] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+[    9.596137] virtio_blk virtio2: 2/0/0 default/read/poll queues
+[    9.613620] virtio_blk virtio2: [vda] 1048576 512-byte logical blocks (537 MB/512 MiB)
+[   10.139611] ACPI: bus type USB registered
+[   10.141048] usbcore: registered new interface driver usbfs
+[   10.141479] usbcore: registered new interface driver hub
+[   10.143324] usbcore: registered new device driver usb
+[   10.254867] usbcore: registered new interface driver usb-storage
+[   10.358091] usbcore: registered new interface driver uas
+[   12.258089] megasas: 07.734.00.00-rc1
+[   12.741153] mpt3sas version 54.100.00.00 loaded
+[   12.812455] VMware PVSCSI driver - version 1.0.7.0-k
+[   13.317159] loop0: detected capacity change from 0 to 2585832
+
+   OpenRC 0.64.3 is starting up Linux 7.3.8-0-lts (x86_64)
+
+ * /proc is already mounted
+ * /run/lock: creating directory
+ * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Remounting devtmpfs on /dev ... [ ok ]
+ * Mounting /dev/mqueue ... [ ok ]
+ * Mounting /dev/pts ... [ ok ]
+ * Mounting /dev/shm ... [ ok ]
+ * Mounting security filesystem ... [ ok ]
+ * Mounting debug filesystem ... [ ok ]
+ * Mounting trace filesystem ... [ ok ]
+ * Mounting persistent storage (pstore) filesystem ... [ ok ]
+ * Mounting bpf filesystem ... [ ok ]
+ * Starting udev ... [ ok ]
+ * Generating a rule to create a /dev/root symlink ... [ ok ]
+ * Populating /dev with existing devices through uevents ... [ ok ]
+ * Waiting for uevents to be processed ... [ ok ]
+ * Loading modules ... [ ok ]
+ * Checking local filesystems  ... [ ok ]
+ * Remounting filesystems ... [ ok ]
+ * Mounting local filesystems ... [ ok ]
+ * Configuring kernel parameters ... [ ok ]
+ * Creating user login records ... [ ok ]
+ * Setting hostname to avalanche from /etc/hostname ... [ ok ]
+ * Loading nftables rules and starting firewall ... [ ok ]
+ * /run/dbus: creating directory
+ * /run/dbus: correcting owner
+ * Starting System Message Bus ... [ ok ]
+ * Starting networkmanager ... [ ok ]
+ * Starting avahi-daemon ... [ ok ]
+ * Starting Bluetooth ... [ ok ]
+ * Starting chronyd ... [ ok ]
+ * Starting CUPS ... [ ok ]
+ * Starting System login manager ... [ ok ]
+ * /run/lightdm: creating directory
+ * /run/lightdm: correcting owner
+ * Starting Display Manager ... [ ok ]
+ * Starting local ... [ ok ]
+
+
+Avalanche Linux Ridge avalanche (/dev/ttyS0)
+
+
+
+avalanche login: 
+qemu-system-x86_64: terminating on signal 15 from pid 28141 (python3)
+Traceback (most recent call last):
+  File "/workspace/work/avalanche-native/source-work/../daily-build/validate-audio.py", line 46, in <module>
+    execute(stream, """
+  File "test-features.py", line 149, in execute
+    raise TimeoutError("Guest command timed out")
+TimeoutError: Guest command timed out

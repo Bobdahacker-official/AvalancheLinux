@@ -1,0 +1,188 @@
+Write a new partition table to /dev/vda (16384 MiB).
+Type the target device path to confirm: Creating the BIOS, EFI and Linux partitions
+Checking that no-one is using this disk right now ... OK
+
+Disk /dev/vda: 16 GiB, 17179869184 bytes, 33554432 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+
+>>> Script header accepted.
+>>> Created a new GPT disklabel (GUID: 31D35DB1-5F53-436F-81BD-8B8CAD944DDE).
+/dev/vda1: Created a new partition 1 of type 'BIOS boot' and of size 2 MiB.
+/dev/vda2: Created a new partition 2 of type 'EFI System' and of size 256 MiB.
+/dev/vda3: Created a new partition 3 of type 'Linux filesystem' and of size 15.7 GiB.
+/dev/vda4: Done.
+
+New situation:
+Disklabel type: gpt
+Disk identifier: 31D35DB1-5F53-436F-81BD-8B8CAD944DDE
+
+Device      Start      End  Sectors  Size Type
+/dev/vda1    2048     6143     4096    2M BIOS boot
+/dev/vda2    6144   530431   524288  256M EFI System
+/dev/vda3  530432 33552383 33021952 15.7G Linux filesystem
+
+The partition table has been altered.
+Calling ioctl() to re-read partition table.
+Syncing disks.
+mkfs.fat 4.2 (2021-01-31)
+Discarding device blocks:       0/4127744               done                            
+Creating filesystem with 4127744 4k blocks and 1032192 inodes
+Filesystem UUID: 63740f3c-91f1-472b-a86e-07eeb0027e52
+Superblock backups stored on blocks: 
+	32768, 98304, 163840, 229376, 294912, 819200, 884736, 1605632, 2654208, 
+	4096000
+
+Allocating group tables:   0/126       done                            
+Writing inode tables:   0/126       done                            
+Creating journal (16384 blocks): done
+Writing superblocks and filesystem accounting information:   0/126       done
+
+Parallel unsquashfs: Using 2 processors
+42431 inodes (53523 blocks) to write
+
+
+created 35544 files
+created 4619 directories
+created 6631 symlinks
+created 0 devices
+created 0 fifos
+created 0 sockets
+created 256 hardlinks
+Installing the BIOS and UEFI bootloaders
+Installation complete. Boot from the target disk.
+/usr/lib/python3.14/getpass.py:99: GetPassWarning: Can not control echo on the terminal.
+  passwd = fallback_getpass(prompt, stream)
+Warning: Password input may be echoed.
+Administrator password: 
+Warning: Password input may be echoed.
+Confirm password: 
+mke2fs 1.47.4 (6-Mar-2025)
+Installing for i386-pc platform.
+Installation finished. No error reported.
+Installing for x86_64-efi platform.
+Installation finished. No error reported.
+qemu-system-x86_64: terminating on signal 15 from pid 28368 (/bin/bash)
+source 5 [io  0x0d00-0xffff window]
+[    1.163403] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    1.163433] pci_bus 0000:00: resource 7 [mem 0xa0000000-0xdfffffff window]
+[    1.163457] pci_bus 0000:00: resource 8 [mem 0xf0000000-0xfebfffff window]
+[    1.163481] pci_bus 0000:00: resource 9 [mem 0xc000000000-0xc7ffffffff window]
+[    1.166507] PCI: CLS 0 bytes, default 64
+[    1.178277] Initialise system trusted keyrings
+[    1.186442] workingset: timestamp_bits=40 (anon: 35) max_order=20 bucket_order=0 (anon: 0)
+[    1.186264] Trying to unpack rootfs image as initramfs...
+[    1.195354] rootfs image is not initramfs (invalid magic at start of compressed archive); looks like an initrd
+[    1.198779] NET: Registered PF_ALG protocol family
+[    1.199113] Key type asymmetric registered
+[    1.199217] Asymmetric key parser 'x509' registered
+[    1.200141] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 245)
+[    1.201744] io scheduler mq-deadline registered
+[    1.201858] io scheduler kyber registered
+[    1.202768] io scheduler bfq registered
+[    1.264678] ERST DBG: ERST support is disabled.
+[    1.284346] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    1.340176] 00:03: ttyS0 I/O:0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    1.441742] ACPI: bus type drm_connector registered
+[    1.639924] brd: module loaded
+[    1.649207] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    1.665155] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    1.665606] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    1.675093] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0
+[    1.682715] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    1.695242] rtc_cmos PNP0B00:00: registered as rtc0
+[    1.700485] rtc_cmos PNP0B00:00: setting system clock to 2026-12-12T04:32:24 UTC (1797049944)
+[    1.741617] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram
+[    1.772696] [drm] Initialized simpledrm 1.0.0 for simple-framebuffer.0 on minor 0
+[    1.883273] Console: switching to colour frame buffer device 160x50
+[    1.896337] Freeing initrd memory: 21000K
+[    1.971165] simple-framebuffer simple-framebuffer.0: [drm] fb0: simpledrmdrmfb frame buffer device
+[    1.980659] gre: GRE over IPv4 demultiplexer driver
+[    1.983781] NET: Registered PF_INET6 protocol family
+[    2.003291] Segment Routing with IPv6
+[    2.003291] In-situ OAM (IOAM) with IPv6
+[    2.040904] can: controller area network core
+[    2.041790] NET: Registered PF_CAN protocol family
+[    2.043619] Key type dns_resolver registered
+[    2.052682] IPI shorthand broadcast: enabled
+[    2.053049] clocksource: Watchdog remote CPU 1 read timed out
+[    2.149442] sched_clock: Marking stable (2167084450, -17779129)->(2962786419, -813481098)
+[    2.165925] registered taskstats version 1
+[    2.170988] Loading compiled-in X.509 certificates
+[    2.193431] tsc: Refined TSC clocksource calibration: 2300.087 MHz
+[    2.194038] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2127873feb1, max_idle_ns: 440795233935 ns
+[    2.201737] Loaded X.509 cert 'alpinelinux.org: Alpine Linux kernel key: d76a695f66ad9cd28f5c22a8508f36e91f521f7a'
+[    2.207399] clocksource: Switched to clocksource tsc
+[    2.257028] Demotion targets for Node 0: null
+[    2.258467] Key type .fscrypt registered
+[    2.259939] Key type fscrypt-provisioning registered
+[    2.269997] clk: Disabling unused clocks
+[    2.270914] PM: genpd: Disabling unused power domains
+[    2.281364] check access for rdinit=/init failed: -2, ignoring
+[    2.281686] md: Skipping autodetection of RAID arrays. (raid=autodetect will force)
+[    2.292521] RAMDISK: Couldn't find valid RAM disk image starting at 0.
+[    2.355048] List of all partitions:
+[    2.361897] 0100            4096 ram0 
+[    2.362048]  (driver?)
+[    2.373349] 0101            4096 ram1 
+[    2.373375]  (driver?)
+[    2.387049] 0102            4096 ram2 
+[    2.387077]  (driver?)
+[    2.393266] 0103            4096 ram3 
+[    2.393290]  (driver?)
+[    2.440694] 0104            4096 ram4 
+[    2.440712]  (driver?)
+[    2.454373] 0105            4096 ram5 
+[    2.454398]  (driver?)
+[    2.467085] 0106            4096 ram6 
+[    2.467111]  (driver?)
+[    2.474722] 0107            4096 ram7 
+[    2.474747]  (driver?)
+[    2.488228] 0108            4096 ram8 
+[    2.488255]  (driver?)
+[    2.495367] 0109            4096 ram9 
+[    2.495392]  (driver?)
+[    2.505757] 010a            4096 ram10 
+[    2.505775]  (driver?)
+[    2.508714] 010b            4096 ram11 
+[    2.508727]  (driver?)
+[    2.551862] 010c            4096 ram12 
+[    2.551886]  (driver?)
+[    2.560142] 010d            4096 ram13 
+[    2.560167]  (driver?)
+[    2.569507] 010e            4096 ram14 
+[    2.569617]  (driver?)
+[    2.578898] 010f            4096 ram15 
+[    2.578924]  (driver?)
+[    2.591017] No filesystem could mount root, tried: 
+[    2.591752] 
+[    2.603902] Kernel panic - not syncing: VFS: Unable to mount root fs on "" or unknown-block(0,0)
+[    2.605737] CPU: 1 UID: 0 PID: 1 Comm: swapper/0 Not tainted 7.3.8-0-lts #1-Alpine PREEMPT(lazy) 
+[    2.605987] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 2025.02-8+deb13u1 11/08/2025
+[    2.606831] Call Trace:
+[    2.606953]  <TASK>
+[    2.607943]  dump_stack_lvl+0x5d/0x90
+[    2.640660]  vpanic+0x12b/0x320
+[    2.640714]  panic+0x6b/0x70
+[    2.640759]  mount_root_generic+0x4a7/0x4d0
+[    2.640825]  prepare_namespace+0x3ff/0x4f0
+[    2.640876]  ? __pfx_kernel_init+0x10/0x10
+[    2.640937]  kernel_init+0x1f/0x140
+[    2.640979]  ret_from_fork+0x2c7/0x350
+[    2.641028]  ? __pfx_kernel_init+0x10/0x10
+[    2.641125]  ret_from_fork_asm+0x1a/0x30
+[    2.641210]  </TASK>
+[    2.669408] Kernel Offset: 0x27000000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+[    2.672513] ---[ end Kernel panic - not syncing: VFS: Unable to mount root fs on "" or unknown-block(0,0) ]---
+
+Traceback (most recent call last):
+  File "/workspace/work/avalanche-native/source-work/../daily-build/installed.py", line 27, in <module>
+    with boot(Path(directory), installed=True, uefi=firmware) as stream:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "test-features.py", line 117, in boot
+    raise RuntimeError("Guest agent did not start")
+RuntimeError: Guest agent did not start

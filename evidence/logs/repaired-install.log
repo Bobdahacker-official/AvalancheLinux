@@ -1,0 +1,43 @@
+Installed early firmware and compressed initramfs validated
+uid=1000(daily) gid=1000(daily) groups=1000(daily),10(wheel),18(audio),23(input),27(video),28(netdev),29(render),102(lpadmin)
+ * status: started
+Session       installed
+Boot media    /dev/vda3
+Firmware      UEFI
+Linux         7.3.8-0-lts
+Boot kernel   7.3.8-0-lts
+Memory        1,462 MiB
+Home free     12,005 MiB
+Workspace     Available from the live ISO
+
+Network interfaces
+  eth0   up
+
+System services
+  networkmanager   running
+  nftables         running
+  chronyd          running
+  bluetooth        running
+  cupsd            running
+Independent installed UEFI boot passed
+uid=1000(daily) gid=1000(daily) groups=1000(daily),10(wheel),18(audio),23(input),27(video),28(netdev),29(render),102(lpadmin)
+ * status: started
+Session       installed
+Boot media    /dev/vda3
+Firmware      BIOS
+Linux         7.3.8-0-lts
+Boot kernel   7.3.8-0-lts
+Memory        1,468 MiB
+Home free     12,003 MiB
+Workspace     Available from the live ISO
+
+Network interfaces
+  eth0   up
+
+System services
+  networkmanager   running
+  nftables         running
+  chronyd          running
+  bluetooth        running
+  cupsd            running
+Independent installed BIOS boot passed

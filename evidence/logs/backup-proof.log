@@ -1,0 +1,34 @@
+restic 0.20.0 compiled with go1.27.4 on linux/amd64
+printf "Avalanche encrypted backup\n" > "$HOME/proof.txt"
+avalanche-backup init /run/backup-repo
+created restic repository 875ab2b1ef at /run/backup-repo
+
+Please note that knowledge of your password is required to access
+the repository. Losing your password means that your data is
+irrecoverably lost.
+avalanche-backup backup /run/backup-repo
+no parent snapshot found, will read all files
+
+Files:           1 new,     0 changed,     0 unmodified
+Dirs:            2 new,     0 changed,     0 unmodified
+Added to the repository: 1.081 KiB (989 B stored)
+
+processed 1 files, 27 B in 0:00
+snapshot c7932b38 saved
+avalanche-backup check /run/backup-repo
+using temporary cache in /tmp/restic-check-cache-2889635259
+create exclusive lock for repository
+load indexes
+check all packs
+check snapshots, trees and blobs
+[0:00] 100.00%  1 / 1 snapshots
+no errors were found
+avalanche-backup restore /run/backup-repo --destination /run/backup-restore
+restoring snapshot c7932b38 of [/run/backup-home] at 2026-12-12 04:36:43.673281805 +0000 UTC by avalanche@avalanche to /run/backup-restore
+Summary: Restored 3 files/dirs (27 B) in 0:00
+verifying files in /run/backup-restore
+finished verifying 1 files in /run/backup-restore (took 22ms)
+cmp "$HOME/proof.txt" /run/backup-restore/run/backup-home/proof.txt
+Encrypted backup and verified restore passed
+convert /run/backup-home/proof.txt as a Writer document -> /tmp/tmp.CCIOjA/proof.pdf using filter : writer_pdf_Export
+LibreOffice PDF export passed
