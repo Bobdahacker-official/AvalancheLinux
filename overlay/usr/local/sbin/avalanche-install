@@ -186,6 +186,7 @@ def populate(disk, user, password, devices, system, layout, *, coexist, import_h
             (target / name).mkdir(exist_ok=True)
         mount(target / "boot", "-t", "ext4", devices["boot"])
         mount(target / "home", "-t", "btrfs", "-o", "subvol=home,compress=zstd:1", system)
+        os.chmod(target / "home", 0o755)
         (target / "boot/efi").mkdir(exist_ok=True)
         mount(target / "boot/efi", "-t", "vfat", devices["esp"])
         for name in ("dev", "proc", "sys", "run"):
@@ -204,12 +205,12 @@ def populate(disk, user, password, devices, system, layout, *, coexist, import_h
         for group in ("wheel", "video", "audio", "input", "netdev", "render", "lpadmin"):
             inside("addgroup", user, group)
         inside("chpasswd", text=f"{user}:{password}\n")
+        destination = target / "home" / user
         if import_home:
-            destination = target / "home" / user
             print("Importing files into the new home", flush=True)
             run("rsync", "-aHAX", "--safe-links", "--no-devices", "--no-specials",
                 "--chown=1000:1000", "--", f"{import_home}/", f"{destination}/")
-            os.chmod(destination, 0o700)
+        os.chmod(destination, 0o700)
         for name in ("subuid", "subgid"):
             (target / "etc" / name).write_text(f"{user}:100000:65536\n")
         (target / "etc/fstab").write_text(fstab(layout, "a"))
