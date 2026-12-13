@@ -2,10 +2,13 @@
 destroy table inet avalanche
 
 table inet avalanche {
+    set home_links { type ifname; }
     chain input {
         type filter hook input priority filter; policy drop;
         iifname "lo" accept
         ct state established,related accept
+        iifname @home_links tcp dport 1714-1764 accept
+        iifname @home_links udp dport 1714-1764 accept
         udp sport 67 udp dport 68 accept
         ip6 saddr fe80::/10 udp sport 547 udp dport 546 accept
         ip daddr 224.0.0.251 udp dport 5353 accept

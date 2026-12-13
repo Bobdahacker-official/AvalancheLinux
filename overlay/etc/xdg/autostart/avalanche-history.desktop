@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Avalanche File History
+Exec=/usr/local/bin/avalanche-history --watch
+NoDisplay=true

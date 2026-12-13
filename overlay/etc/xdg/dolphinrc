@@ -1,0 +1,7 @@
+[General]
+ShowFullPath=false
+ShowStatusBar=FullWidth
+ShowZoomSlider=true
+
+[PreviewSettings]
+Plugins=imagethumbnail,jpegthumbnail,svgthumbnail,ffmpegthumbs,directorythumbnail,exrthumbnail

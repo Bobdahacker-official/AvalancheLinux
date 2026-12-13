@@ -1,0 +1,15 @@
+#!/bin/sh
+# Only allow peer discovery on connections explicitly marked home.
+set -eu
+case "$1" in ''|*[!A-Za-z0-9_.:-]*) exit 0;; esac
+case "$2" in
+    up|dhcp4-change|dhcp6-change|reapply)
+        zone=$(nmcli -g connection.zone connection show uuid "$CONNECTION_UUID") || exit 1
+        if [ "$zone" = home ]; then
+            nft "add element inet avalanche home_links { \"$1\" }"
+            exit 0
+        fi;;
+    down|pre-down) ;;
+    *) exit 0;;
+esac
+nft "delete element inet avalanche home_links { \"$1\" }" 2>/dev/null || :

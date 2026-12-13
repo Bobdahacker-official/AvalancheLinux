@@ -1,0 +1,33 @@
+#!/sbin/openrc-run
+description="Adaptive compressed swap for Avalanche desktops"
+depend() {
+    need modules
+    after sysctl
+    before sddm
+}
+start() {
+    if [ -w /sys/kernel/mm/lru_gen/enabled ]; then
+        echo 7 > /sys/kernel/mm/lru_gen/enabled
+    fi
+    modprobe zram || return 1
+    dev=/sys/block/zram0
+    [ "$(cat "$dev/disksize")" = 0 ] || return 0
+    mib=$(awk '/^MemTotal:/ {m=int($2/2048); print (m>8192 ? 8192 : m)}' /proc/meminfo)
+    [ -n "$mib" ] || return 1
+    if grep -qw lz4 "$dev/comp_algorithm"; then
+        echo lz4 > "$dev/comp_algorithm" || return 1
+    fi
+    echo "${mib}M" > "$dev/disksize" || return 1
+    if mkswap /dev/zram0 && swapon -p 100 /dev/zram0; then
+        touch /run/avalanche/zram
+    else
+        echo 1 > "$dev/reset"
+        return 1
+    fi
+}
+stop() {
+    [ -f /run/avalanche/zram ] || return 0
+    swapoff /dev/zram0 || return 1
+    echo 1 > /sys/block/zram0/reset || return 1
+    rm -f /run/avalanche/zram
+}

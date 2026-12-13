@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+set --
+while IFS=: read -r id kind device; do
+    case "$kind" in 802-11-wireless|802-3-ethernet|wifi|ethernet) ;; *) continue;; esac
+    name=$(nmcli -g connection.id connection show uuid "$id")
+    set -- "$@" "$id" "$name ($device)"
+done <<LINKS
+$(nmcli -t -f UUID,TYPE,DEVICE connection show --active)
+LINKS
+if [ "$#" -eq 0 ]; then
+    kdialog --msgbox "Connect to Wi-Fi or Ethernet first."
+    exit 0
+fi
+id=$(kdialog --title "Phone sharing" --menu "Choose a network" "$@") || exit 0
+dev=$(nmcli -g GENERAL.DEVICES connection show uuid "$id" | head -n1)
+zone=$(nmcli -g connection.zone connection show uuid "$id")
+case "$zone" in
+    home)
+        kdialog --yesno "Turn off phone discovery on this network?" || exit 0
+        zone="";;
+    ""|--)
+        kdialog --yesno "Trust this network for KDE Connect? Nearby devices can request pairing whenever you connect here." || exit 0
+        zone=home;;
+    *) kdialog --error "This connection already has a custom firewall zone."; exit 1;;
+esac
+if ! nmcli connection modify uuid "$id" connection.zone "$zone"; then
+    kdialog --error "NetworkManager could not change this connection."
+    exit 1
+fi
+nmcli device reapply "$dev" || kdialog --msgbox "Reconnect to apply the new setting."
+if [ "$zone" = home ]; then
+    exec kdeconnect-app
+fi

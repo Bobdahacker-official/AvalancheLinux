@@ -1,0 +1,229 @@
+#!/usr/bin/python3
+import os
+from pathlib import Path
+import subprocess
+import gi
+gi.require_version('Gtk','3.0')
+from gi.repository import Gtk, Gdk, Gio, GLib, GioUnix
+
+GLib.set_prgname("avalanche-start")
+GLib.set_application_name("Avalanche Start")
+wall = Path('/usr/share/backgrounds/avalanche')
+style = Gtk.CssProvider()
+style.load_from_data(b"""
+#landing { background:#171623; color:#f5f3ff; }
+#rail { background:#201f30; padding:16px 12px; }
+#brand { font-size:16px; font-weight:700; color:#fff; }
+#landing label { color:#f4f1fc; }
+#landing button { border:0; box-shadow:none; background:none; border-radius:10px; padding:10px; }
+#rail button { padding:11px 15px; }
+#rail button.active {background:#453b69;}
+#landing button:hover {background:#383451;}
+#landing button:focus {outline-color:#bbadff;}
+#landing #card { background:#262538; padding:14px 6px; }
+#landing #card:hover {background:#3c3857;}
+#landing entry {background:#29283a; color:white; border:1px solid #403d55; border-radius:12px; padding:7px 14px; box-shadow:none;}
+#landing entry:focus {border-color:#aa95f4;}
+#hero {background:url('file:///usr/share/backgrounds/avalanche/Horizon.jpg') center 39%;background-size:cover;border-radius:15px;}
+#hero label {font-size:25px; font-weight:800; text-shadow:0 1px 5px #171326;}
+#landing #caption {color:#bbb3d6; font-size:12px;}
+#landing #heading {font-size:18px; font-weight:700;}
+#landing #notice {color:#ffc499;}
+""")
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(),style,700)
+items = {
+    "Essentials": ["org.mozilla.firefox-esr","org.kde.dolphin","libreoffice-writer","thunderbird",
+                   "org.kde.discover","avalanche-phone","systemsettings","avalanche-install"],
+    "Work": ["libreoffice-writer","libreoffice-calc","libreoffice-impress","libreoffice-draw",
+             "org.kde.okular","org.kde.kate","org.gnome.SimpleScan","org.kde.kcalc","org.keepassxc.KeePassXC","org.kde.kclock","thunderbird","org.kde.kcharselect"],
+    "Create": ["org.inkscape.Inkscape","org.kde.kolourpaint","org.kde.gwenview","org.kde.kamoso",
+               "org.kde.spectacle","org.kde.kcolorchooser","libreoffice-draw","org.kde.kate"],
+    "Play": ["org.kde.elisa","org.kde.kasts","io.github.celluloid_player.Celluloid","org.kde.kpat"],
+    "Devices": ["avalanche-phone","org.kde.kdeconnect.app","org.gnome.SimpleScan","org.kde.kamoso",
+                "org.kde.dolphin","systemsettings","org.kde.discover","avalanche-compatibility"],
+    "Appearance": [], "All apps": []
+}
+names = {'org.mozilla.firefox-esr':'Firefox','avalanche-install':'Install Ridge','org.kde.dolphin':'Files',
+         'avalanche-compatibility':'Debian Apps','org.gnome.SimpleScan':'Scan documents',
+         'org.kde.discover':'Get apps','org.kde.kdeconnect.app':'KDE Connect','systemsettings':'Settings',
+         'io.github.celluloid_player.Celluloid':'Videos','org.kde.kclock':'Clock','org.kde.kpat':'Solitaire'}
+for name in ['writer','impress','draw','calc']:
+    names['libreoffice-'+name]=name.title()
+apps = {a.get_id()[:-8]:a for a in Gio.AppInfo.get_all() if isinstance(a,GioUnix.DesktopAppInfo) and a.get_id() and a.get_id().endswith('.desktop') and a.should_show()}
+for ids in items.values():
+    for key in ids:
+        if not Path("/usr/share/applications",key+".desktop").is_file():continue
+        app=GioUnix.DesktopAppInfo.new(key+'.desktop')
+        if app:
+            apps[key]=app
+if 'avalanche-install' not in apps:
+    items['Essentials'][-1]='org.kde.kate'
+items['All apps']=sorted(apps,key=lambda k:apps[k].get_name().casefold())
+
+def label(text,style='',align=0):
+    l=Gtk.Label(label=text,xalign=align)
+    if style:l.set_name(style)
+    return l
+
+def row(gap=8):
+    return Gtk.Box(spacing=gap)
+
+def col(gap=8):
+    return Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=gap)
+
+class Start(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id='org.avalanche.Start')
+        self.window=None
+        self.page='Essentials'
+    def do_activate(self):
+        if self.window:
+            self.window.present()
+            return
+        w=self.window=Gtk.ApplicationWindow(application=self,title="Avalanche Start")
+        w.set_name('landing')
+        w.set_default_size(850,554)
+        w.set_position(Gtk.WindowPosition.CENTER)
+        w.set_icon_name("avalanche-start")
+        w.connect("key-press-event",self.key)
+        layout=row(0)
+        w.add(layout)
+        rail=col(3)
+        rail.set_name('rail')
+        rail.set_size_request(172,-1)
+        layout.add(rail)
+        brand=row(10)
+        brand.set_margin_bottom(20)
+        brand.set_margin_start(10)
+        brand.add(Gtk.Image.new_from_icon_name("avalanche-start",Gtk.IconSize.DND))
+        brand.add(label("Avalanche","brand"))
+        rail.add(brand)
+        self.nav={}
+        for page,icon in zip(items,['go-home','folder-documents','draw-freehand','media-playback-start','computer','preferences-desktop-wallpaper','view-grid']):
+            btn=Gtk.Button()
+            line=row(12)
+            line.add(Gtk.Image.new_from_icon_name(icon,Gtk.IconSize.MENU))
+            line.add(label(page))
+            btn.add(line)
+            btn.connect("clicked",lambda b,p=page:self.change(p))
+            rail.add(btn)
+            self.nav[page]=btn
+        rail.pack_end(label('Ridge  3.3   ·   Plasma','caption',.5),False,False,5)
+        body=col(14)
+        body.set_margin_start(22)
+        body.set_margin_end(22)
+        body.set_margin_top(18)
+        body.set_margin_bottom(12)
+        layout.pack_start(body,True,True,0)
+        self.search=Gtk.SearchEntry(placeholder_text='Find an app or task')
+        self.search.connect("search-changed",lambda *_:self.render())
+        self.search.connect("activate",lambda *_:self.buttons and self.buttons[0].clicked())
+        body.add(self.search)
+        self.scroller=Gtk.ScrolledWindow()
+        self.scroller.set_policy(Gtk.PolicyType.NEVER,Gtk.PolicyType.AUTOMATIC)
+        body.pack_start(self.scroller,True,True,0)
+        self.content=col(14)
+        self.scroller.add(self.content)
+        self.message=label('Enter opens the first result   ·   Esc closes Start','caption')
+        self.message.set_ellipsize(3)
+        body.add(self.message)
+        self.render()
+        w.show_all()
+        self.search.grab_focus()
+    def key(self,w,e):
+        if e.keyval==Gdk.KEY_Escape:
+            if self.search.get_text():self.search.set_text('')
+            else:w.close()
+            return True
+        return False
+    def change(self,page):
+        self.page=page
+        self.search.set_text('')
+        self.render()
+    def launch(self,k):
+        try:
+            if k=='avalanche-install':
+                subprocess.Popen(['konsole','--hold','-e','sudo','/usr/local/sbin/avalanche-install'])
+            else:
+                apps[k].launch([],Gdk.Display.get_default().get_app_launch_context())
+            self.window.close()
+        except (GLib.Error,OSError) as err:
+            self.message.set_text(str(err))
+    def apply(self,cmd):
+        try:
+            subprocess.run(cmd,check=True,timeout=12)
+            self.message.set_text('Applied to your desktop')
+        except (OSError,subprocess.SubprocessError) as err:
+            self.message.set_text(str(err))
+    def render(self):
+        for child in self.content.get_children():child.destroy()
+        q=self.search.get_text().strip().casefold()
+        for page,b in self.nav.items():
+            ctx=b.get_style_context()
+            if page==self.page and not q:ctx.add_class('active')
+            else:ctx.remove_class('active')
+        self.buttons=[]
+        self.scroller.get_vadjustment().set_value(0)
+        if not q and self.page=='Appearance':
+            self.content.add(label('Wallpaper','heading'))
+            previews=row(10)
+            for name in ['Horizon','Fjord','Dune']:
+                b=Gtk.Button()
+                b.set_name('card')
+                inner=col()
+                from gi.repository import GdkPixbuf
+                path=str(wall/(name+'.jpg'))
+                inner.add(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(path,158,99,True)))
+                inner.add(label(name,'',.5))
+                b.add(inner)
+                b.connect('clicked',lambda _,p=path:self.apply(['plasma-apply-wallpaperimage',p]))
+                previews.pack_start(b,True,True,0)
+            self.content.add(previews)
+            self.content.add(label('Window colors','heading'))
+            choices=row(10)
+            for scheme,title in [('Horizon','Midnight violet'),('BreezeLight','Daylight'),('BreezeDark','Graphite')]:
+                b=Gtk.Button(label=title)
+                b.set_name('card')
+                b.connect('clicked',lambda _,s=scheme:self.apply(['plasma-apply-colorscheme',s]))
+                choices.pack_start(b,True,True,0)
+            self.content.add(choices)
+            self.content.add(label('Desktop shortcuts','heading'))
+            self.content.add(label('Meta + W    Overview       Alt + Space    Search       Meta + E    Files','caption'))
+        else:
+            if self.page=='Essentials' and not q:
+                hero=col(0)
+                hero.set_name('hero')
+                hero.set_size_request(-1,132)
+                text=label('Welcome to Ridge')
+                text.set_margin_start(22)
+                hero.pack_start(text,True,True,0)
+                self.content.add(hero)
+            keys=items['All apps'] if q else items[self.page]
+            result=[]
+            for k in keys:
+                if k not in apps:continue
+                app=apps[k]
+                haystack=' '.join([k,names.get(k,''),app.get_name(),app.get_description() or '',*(app.get_keywords() or [])]).casefold()
+                if not q or all(word in haystack for word in q.split()):result.append(k)
+            self.content.add(label((f'{len(result)} results' if result else 'No matching apps') if q else self.page,'heading'))
+            grid=Gtk.Grid(column_spacing=10,row_spacing=10,column_homogeneous=True)
+            self.content.add(grid)
+            for i,k in enumerate(result):
+                a=apps[k]
+                b=Gtk.Button()
+                b.set_name('card')
+                content=col(8)
+                icon=Gtk.Image.new_from_gicon(a.get_icon() or Gio.ThemedIcon.new('application-x-executable'),Gtk.IconSize.DIALOG)
+                icon.set_pixel_size(40)
+                content.add(icon)
+                caption=label(names.get(k,a.get_name()),'',.5)
+                caption.set_ellipsize(3)
+                caption.set_max_width_chars(14)
+                content.add(caption)
+                b.add(content)
+                b.set_tooltip_text(a.get_description() or a.get_name())
+                b.connect('clicked',lambda _,key=k:self.launch(key))
+                grid.attach(b,i%4,i//4,1,1)
+                self.buttons.append(b)
+        self.content.show_all()
+Start().run()

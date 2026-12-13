@@ -41,6 +41,8 @@ done < <(find "$here/overlay" -type f -printf '%P\0')
 mkdir -p "$tree/usr/share/backgrounds/avalanche"
 python3 "$here/artwork.py" "$tree/usr/share/backgrounds/avalanche/ridge.png"
 as_root /usr/bin/update-desktop-database /usr/share/applications
+chmod 4755 "$tree/usr/bin/fusermount3"
+grep -q "^scanner:" "$tree/etc/group" || as_root /usr/sbin/addgroup -S scanner
 chmod 0700 "$tree/usr/local/sbin/shnow"
 chmod 0440 "$tree/etc/sudoers.d/80-avalanche-live"
 mkdir -p "$tree"/{dev,proc,sys,run,home,tmp,etc/local.d}
@@ -58,7 +60,7 @@ fi
 AGENT
 chmod 0755 "$tree/etc/local.d/qemu-agent.start"
 for spec in 'sysinit devfs dmesg udev udev-trigger udev-settle' \
-            'boot modules hostname localmount bootmisc sysctl nftables' \
+            'boot modules avalanche-memory hostname localmount bootmisc sysctl nftables' \
             'default dbus elogind avalanche-session networkmanager chronyd bluetooth avahi-daemon cupsd fwupd sddm local'; do
     read -ra services <<< "$spec"
     level=${services[0]}

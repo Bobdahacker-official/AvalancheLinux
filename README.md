@@ -2,6 +2,23 @@
 
 Ridge is an x86-64 desktop assembled from signed Alpine packages. Avalanche supplies early boot, workspace handling, installation, A/B system boot management, and the Console and Backup applications. Linux, musl, OpenRC, KDE Plasma, and the bundled desktop applications come from their upstream projects through Alpine.
 
+## Horizon desktop
+
+Open **Avalanche Start** from the dock or application menu. Type part of an app name or task and press Enter. Choose **Appearance** to switch between Horizon, Fjord and Dune or change window colors. Press **Meta + W** for the window overview, **Meta + E** for files, or **Alt + Space** for Plasma search.
+
+| What you want to do | Where to start |
+| --- | --- |
+| Write, present or annotate a PDF | LibreOffice Writer, Calc, Impress, Draw and Okular |
+| Draw, edit pictures or import photographs | Inkscape, KolourPaint, Gwenview and Kamera |
+| Listen, watch or play | Elisa, Kasts, Celluloid and KPatience |
+| Get online and organize accounts | Firefox ESR, Thunderbird and KeePassXC |
+| Edit source files or work remotely | Kate, Konsole, OpenSSH and SSHFS |
+| Pair a phone | Choose Phone Sharing on a trusted network and pair in KDE Connect |
+| Connect a printer or scan documents | Plasma printer settings and Document Scanner with AirScan |
+| Add software or review app access | Discover and the Flatpak permissions page in System Settings |
+
+The live session opens Start on first login. A fresh installation creates its own profile. Appearance choices persist on installed systems and persistent home volumes. File History automatically keeps local versions of visible files under Documents, Desktop and Pictures. Use its checkbox to pause capture. The store is limited to 1 GiB and 10,000 versions, with a 128 MiB cap per file. Use Avalanche Backups for a separate encrypted copy.
+
 ## Start
 
 [Download the Ridge ISO and launcher](https://github.com/Bobdahacker-official/AvalancheLinux/releases/latest).

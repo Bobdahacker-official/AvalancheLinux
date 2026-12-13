@@ -1,0 +1,245 @@
+#!/usr/bin/python3
+"""Per-user version store for Ridge."""
+import argparse
+import fcntl
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import stat
+import subprocess
+import sys
+import time
+import uuid
+
+os.umask(0o077)
+home = Path.home()
+store = home / ".local/share/avalanche/history"
+helper = Path(__file__).resolve().parents[1] / "libexec/ridge-history"
+limit = 1024 ** 3
+roots = [home / name for name in ("Documents", "Desktop", "Pictures")]
+config = home / ".config/user-dirs.dirs"
+if config.is_file():
+    for line in config.read_text().splitlines():
+        key, _, value = line.partition("=")
+        for i, name in enumerate(("DOCUMENTS", "DESKTOP", "PICTURES")):
+            if key == f"XDG_{name}_DIR":
+                p = Path(value.strip('"').replace("$HOME", str(home))).resolve()
+                if p != home and p.is_relative_to(home) and not p.is_relative_to(store):
+                    roots[i] = p
+store.mkdir(parents=True, exist_ok=True, mode=0o700)
+db = sqlite3.connect(store / "index.sqlite", timeout=30)
+db.execute("PRAGMA journal_mode=WAL")
+db.execute("""CREATE TABLE IF NOT EXISTS versions(
+    id INTEGER PRIMARY KEY AUTOINCREMENT, path TEXT, stamp INTEGER, size INTEGER,
+    captured INTEGER, object TEXT UNIQUE)""")
+db.execute("CREATE INDEX IF NOT EXISTS timeline ON versions(path,id DESC)")
+db.execute("CREATE TABLE IF NOT EXISTS seen(path TEXT PRIMARY KEY, stamp INTEGER, size INTEGER)")
+db.commit()
+
+
+def files():
+    for root in roots:
+        if root.is_symlink() or not root.is_dir():
+            continue
+        for base, dirs, names in os.walk(root):
+            dirs[:] = [s for s in dirs if not s.startswith(".") and
+                       not os.path.ismount(Path(base) / s)]
+            for name in names:
+                if not name.startswith(".") and not name.endswith(("~", ".part", ".tmp")):
+                    yield Path(base) / name
+
+
+def clone(src, dest):
+    result = subprocess.run([helper, "copy", src, dest], stderr=subprocess.PIPE)
+    if result.returncode:
+        raise OSError(result.stderr.decode(errors="replace").strip())
+
+
+def capture():
+    with (store / "capture.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        known = {obj for obj, in db.execute("SELECT object FROM versions")}
+        for obj in store.glob("*.rev*"):
+            if obj.name not in known:
+                obj.unlink(missing_ok=True)
+        total, count = db.execute("SELECT coalesce(sum(size),0),count(*) FROM versions").fetchone()
+        added = 0
+        for path in files():
+            try:
+                st = path.lstat()
+                if not stat.S_ISREG(st.st_mode) or st.st_size > 128 * 1024**2:
+                    continue
+                rel = str(path.relative_to(home))
+                rel.encode("utf8")
+                row = db.execute("SELECT stamp,size FROM seen WHERE path=?",
+                                 (rel,)).fetchone()
+                if row == (st.st_ctime_ns, st.st_size):
+                    continue
+                if shutil.disk_usage(store).free < 256 * 1024**2 + st.st_size:
+                    print("Low disk space, skipping remaining files", file=sys.stderr)
+                    break
+                obj = uuid.uuid4().hex + ".rev"
+                clone(path, store / obj)
+                stale = []
+                with db:
+                    db.execute("INSERT INTO versions VALUES(NULL,?,?,?,?,?)",
+                               (rel, st.st_ctime_ns, st.st_size, time.time_ns(), obj))
+                    db.execute("INSERT OR REPLACE INTO seen VALUES(?,?,?)", (rel, st.st_ctime_ns, st.st_size))
+                    total += st.st_size
+                    count += 1
+                    while total > limit or count > 10000:
+                        old, size = db.execute("SELECT object,size FROM versions ORDER BY id LIMIT 1").fetchone()
+                        db.execute("DELETE FROM versions WHERE object=?", (old,))
+                        stale.append(old)
+                        total -= size
+                        count -= 1
+                for old in stale:
+                    (store / old).unlink(missing_ok=True)
+                added += 1
+            except (OSError, UnicodeError) as exc:
+                print(path, exc, file=sys.stderr)
+        print(f"{added} saved, {count} versions, {total} bytes", flush=True)
+
+
+def watch():
+    with (store / "watch.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+        for root in roots:
+            root.mkdir(exist_ok=True, parents=True)
+        os.nice(10)
+        with subprocess.Popen([helper, "watch", *roots], stdout=subprocess.PIPE) as worker:
+            try:
+                for _ in worker.stdout:
+                    if not (store / "paused").exists():
+                        capture()
+            finally:
+                worker.terminate()
+
+
+def versions():
+    for number, path, captured, size in db.execute("SELECT id,path,captured,size FROM versions ORDER BY id DESC"):
+        yield number, path, time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(captured / 1e9)), size
+
+
+def restore(number, target):
+    row = db.execute("SELECT object FROM versions WHERE id=?", (number,)).fetchone()
+    if not row:
+        raise ValueError("Version has expired")
+    clone(store / row[0], target)
+
+
+def window(selected):
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk, GLib
+    win = Gtk.Window(title="File History")
+    win.set_default_size(780, 480)
+    win.connect("destroy", Gtk.main_quit)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=18)
+    win.add(box)
+    bar = Gtk.Box(spacing=8)
+    box.pack_start(bar, False, False, 0)
+    search = Gtk.SearchEntry(placeholder_text="Search files, including deleted items")
+    if selected:
+        search.set_text(os.path.relpath(selected, home))
+    bar.pack_start(search, True, True, 0)
+    save = Gtk.Button(label="Save now")
+    bar.add(save)
+    paused = store / "paused"
+    auto = Gtk.CheckButton(label="Automatic history")
+    auto.set_active(not paused.exists())
+    auto.connect("toggled", lambda b: paused.unlink(missing_ok=True) if b.get_active() else paused.touch())
+    bar.add(auto)
+    model = Gtk.ListStore(int, str, str, str)
+    table = Gtk.TreeView(model=model)
+    for idx, title in enumerate(("File", "Saved", "Size"), 1):
+        cell = Gtk.CellRendererText()
+        col = Gtk.TreeViewColumn(title, cell, text=idx)
+        if idx == 1:
+            col.set_expand(True)
+            cell.set_property("ellipsize", 2)
+        table.append_column(col)
+    scroll = Gtk.ScrolledWindow()
+    scroll.add(table)
+    box.pack_start(scroll, True, True, 0)
+    status = Gtk.Label(xalign=0, wrap=True)
+    box.add(status)
+    actions = Gtk.Box(spacing=12)
+    box.add(actions)
+    actions.pack_start(Gtk.Label(label="Local history  ·  1 GiB  ·  128 MiB per file", xalign=0), True, True, 0)
+    recover = Gtk.Button(label="Restore a copy…")
+    actions.add(recover)
+    recover.set_sensitive(False)
+    table.get_selection().connect("changed", lambda s: recover.set_sensitive(bool(s.count_selected_rows())))
+
+    def refresh(*_):
+        model.clear()
+        query = search.get_text().casefold()
+        for n, path, date, size in versions():
+            if query in path.casefold():
+                model.append((n, path, date, GLib.format_size(size)))
+        status.set_text(f"{len(model)} versions  ·  " + "  ·  ".join(str(p.relative_to(home)) for p in roots))
+
+    def snapshot(*_):
+        save.set_sensitive(False)
+        status.set_text("Saving changes…")
+        proc = subprocess.Popen([sys.executable, __file__, "--save"], stdout=subprocess.DEVNULL)
+        def done():
+            if proc.poll() is None:
+                return True
+            save.set_sensitive(True)
+            refresh()
+            if proc.returncode:
+                status.set_text("Could not complete this save.")
+            return False
+        GLib.timeout_add(200, done)
+
+    def recover_copy(*_):
+        _, item = table.get_selection().get_selected()
+        if item is None:
+            return
+        n, path, _, _ = model[item]
+        dialog = Gtk.FileChooserNative.new("Restore a new copy", win, Gtk.FileChooserAction.SAVE, "Restore", "Cancel")
+        dialog.set_current_name("Recovered " + Path(path).name)
+        if dialog.run() == Gtk.ResponseType.ACCEPT:
+            try:
+                restore(n, dialog.get_filename())
+                status.set_text("Restored " + dialog.get_filename())
+            except (OSError, ValueError) as exc:
+                status.set_text(str(exc))
+        dialog.destroy()
+
+    search.connect("search-changed", refresh)
+    save.connect("clicked", snapshot)
+    recover.connect("clicked", recover_copy)
+    table.connect("row-activated", recover_copy)
+    refresh()
+    win.show_all()
+    Gtk.main()
+
+
+parser = argparse.ArgumentParser()
+group = parser.add_mutually_exclusive_group()
+for action in ("watch", "save", "list"):
+    group.add_argument("--" + action, action="store_true")
+group.add_argument("--restore", nargs=2, metavar=("ID", "NEW_FILE"))
+parser.add_argument("path", nargs="?")
+args = parser.parse_args()
+try:
+    if args.watch:
+        watch()
+    elif args.save:
+        capture()
+    elif args.list:
+        for entry in versions():
+            print(*entry, sep="\t")
+    elif args.restore:
+        restore(int(args.restore[0]), args.restore[1])
+    else:
+        window(args.path)
+except (ValueError, OSError, sqlite3.Error) as exc:
+    sys.exit(str(exc))

@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Id": "org.avalanche.ridge",
+    "Name": "Avalanche Horizon",
+    "Description": "A compact status bar and a floating application dock",
+    "Version": "3.3",
+    "License": "MIT",
+    "Authors": [{"Name": "Avalanche Linux"}]
+  }
+}

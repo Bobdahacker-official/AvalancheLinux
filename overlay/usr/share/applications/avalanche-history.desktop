@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=File History
+Comment=Find deleted files and recover earlier versions
+Icon=document-open-recent
+Exec=/usr/local/bin/avalanche-history
+Categories=Utility;Filesystem;

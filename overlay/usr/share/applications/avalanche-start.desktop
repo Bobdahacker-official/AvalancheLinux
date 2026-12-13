@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Avalanche Start
+GenericName=Application launcher
+Comment=Find apps, personalize your workspace and connect devices
+Icon=avalanche-start
+Exec=/usr/local/bin/avalanche-start
+Categories=Utility;
+StartupWMClass=avalanche-start

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Phone Sharing
+Type=Application
+Comment=Manage KDE Connect discovery by network
+Exec=/usr/local/bin/avalanche-phone
+Icon=kdeconnect
+Categories=Network;Settings;

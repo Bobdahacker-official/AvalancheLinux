@@ -202,7 +202,7 @@ def populate(disk, user, password, devices, system, layout, *, coexist, import_h
         wheel.write_text("%wheel ALL=(ALL:ALL) ALL\n")
         wheel.chmod(0o440)
         inside("adduser", "-D", "-u", "1000", "-s", "/bin/ash", user)
-        for group in ("wheel", "video", "audio", "input", "netdev", "render", "lpadmin"):
+        for group in ("wheel", "video", "audio", "input", "netdev", "render", "lpadmin", "scanner"):
             inside("addgroup", user, group)
         inside("chpasswd", text=f"{user}:{password}\n")
         destination = target / "home" / user

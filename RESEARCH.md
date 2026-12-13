@@ -27,3 +27,11 @@ The research ran 50 targeted web searches across package bootstrap and trust, bo
 
 - Existing EFI installations receive a distinct loader path and a new entry at the end of BootOrder. Owner-signed unified kernel images put the initramfs and command line inside the signed image. UEFI BootNext selects the trial. [UEFI boot manager](https://uefi.org/specs/UEFI/2.10/03_Boot_Manager.html) · [Unified Kernel Image specification](https://uapi-group.org/specifications/specs/unified_kernel_image/)
 - Distrobox uses rootless Podman with subordinate ID mappings for the desktop account. KDE can request hardware power profiles and discover firmware through their D-Bus services. [Podman rootless setup](https://github.com/containers/podman/blob/main/docs/tutorials/rootless_tutorial.md) · [Distrobox](https://distrobox.it/) · [fwupd](https://fwupd.org/)
+
+## Ridge 3.3 desktop
+
+[Ubuntu 26.04 LTS](https://documentation.ubuntu.com/release-notes/26.04/summary-for-lts-users/) highlights desktop application integration and permissions. Ridge pairs Discover with the Flatpak permissions module and supplies KDE and GTK desktop portals.
+
+[Plasma 6.8](https://kde.org/announcements/plasma/6/6.8.0/) supplies Wayland, Spectacle and the workspace. Horizon uses the [Plasma scripting API](https://develop.kde.org/docs/plasma/scripting/api/) for separate status and application panels. The app browser uses the installed desktop entries, including their names, keywords and icons. [KolourPaint](https://apps.kde.org/kolourpaint/) handles quick edits alongside Inkscape for vector projects.
+
+The file menu follows [Dolphin's service conventions](https://develop.kde.org/docs/apps/dolphin/service-menus/). The memory service selects a compressor advertised by [zram](https://docs.kernel.org/admin-guide/blockdev/zram.html) and enables [multi-generation LRU](https://docs.kernel.org/admin-guide/mm/multigen_lru.html) when exposed by the kernel.

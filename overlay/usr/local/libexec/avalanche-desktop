@@ -1,7 +1,11 @@
 #!/bin/sh
 set -eu
 state="${XDG_STATE_HOME:-$HOME/.local/state}/avalanche"
-test ! -f "$state/plasma-wallpaper" || exit 0
-/usr/bin/plasma-apply-wallpaperimage /usr/share/backgrounds/avalanche/ridge.png
 mkdir -p "$state"
-touch "$state/plasma-wallpaper"
+if [ ! -e "$state/plasma-wallpaper" ]; then
+    plasma-apply-wallpaperimage /usr/share/backgrounds/avalanche/Horizon.jpg && touch "$state/plasma-wallpaper"
+fi
+if [ ! -e "$state/first-launch" ]; then
+    touch "$state/first-launch"
+    exec /usr/local/bin/avalanche-start
+fi
