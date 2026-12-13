@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Fetch Ridge 3.5.1 or join previously downloaded parts in this directory."""
+"""Fetch Ridge 3.5.2 or join previously downloaded parts in this directory."""
 import hashlib
 from pathlib import Path
 from urllib.request import urlopen
 
 BASE = ("https://media.githubusercontent.com/media/Bobdahacker-official/"
-        "AvalancheLinux/74c25cf0a60727e08e7066c53cbea99b0c2ae2c6/downloads/3.5.1/")
+        "AvalancheLinux/fa4d60ca4fa14203227f9ee642baba75e63923c1/downloads/3.5.2/")
 ISO = Path("avalanche-ridge-desktop-amd64.iso")
-SHA256 = "b20cc1e763a31dab57bcbf22c9867c59ab023842cbaea15580e09e6ec33aa52c"
+SHA256 = "007228ca4e77153495c37a9fdcde36559656a76a2c5cb4b719c400acb7c0bd9e"
 PARTS = (
-    "bf22cbca0d0599b5c8fd1712f1dd24b20974aec589d621b714c6aa7fddd89839",
-    "2479cceae4168044c3fa4e6d84b4c7db26b625986599761b945085541d37d5ae",
+    "a5b556ac3abeb09a4461e4251af6c423e5632fa2f9fd099198403e522a2988df",
+    "5b60aabc5245a46571fd318988b78f325eef6209a44f58f909ab5277cf53ad5b",
 )
 
 
