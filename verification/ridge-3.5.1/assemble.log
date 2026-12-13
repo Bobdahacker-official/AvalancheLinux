@@ -1,0 +1,83 @@
+Parallel unsquashfs: Using 2 processors
+3542 inodes (4374 blocks) to write
+
+
+created 3541 files
+created 297 directories
+created 1 symlink
+created 0 devices
+created 0 fifos
+created 0 sockets
+created 0 hardlinks
+Parallel unsquashfs: Using 2 processors
+1959 inodes (2700 blocks) to write
+
+
+created 1951 files
+created 29 directories
+created 8 symlinks
+created 0 devices
+created 0 fifos
+created 0 sockets
+created 0 hardlinks
+Parallel mksquashfs: Using 3 processors
+Creating 4.0 filesystem on /dev/shm/.avalanche-build.gqqHs5Sr/iso/system.squashfs, block size 1048576.
+
+Exportable Squashfs 4.0 filesystem, zstd compressed, data block size 1048576
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 2328551.10 Kbytes (2273.98 Mbytes)
+	40.53% of uncompressed filesystem size (5744622.21 Kbytes)
+Inode table size 1009013 bytes (985.36 Kbytes)
+	23.78% of uncompressed inode table size (4242647 bytes)
+Directory table size 1183457 bytes (1155.72 Kbytes)
+	35.00% of uncompressed directory table size (3381520 bytes)
+Number of duplicate files found 7579
+Number of inodes 116423
+Number of files 74977
+Number of fragments 2457
+Number of symbolic links 34138
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 7308
+Number of hard-links 268
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)
+avalanche-ridge-desktop-amd64.iso: OK
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev 'stdio:/workspace/work/avalanche-native/.avalanche-iso.cMYDM4lL'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 2687m free
+Added to ISO image: directory '/'='/dev/shm/.avalanche-build.gqqHs5Sr/iso'
+xorriso : UPDATE :      15 files added in 1 seconds
+xorriso : UPDATE :      15 files added in 1 seconds
+xorriso : NOTE : Copying to System Area: 432 bytes from file '/workspace/work/brute/hostroot/usr/lib/ISOLINUX/isohdpfx.bin'
+libisofs: NOTE : Automatically adjusted MBR geometry to 1022/147/32
+libisofs: NOTE : Aligned image size to cylinder size by 441 blocks
+xorriso : UPDATE :  0.95% done
+xorriso : UPDATE :  10.38% done
+xorriso : UPDATE :  17.40% done, estimate finish Sun Dec 13 19:31:07 2026
+xorriso : UPDATE :  23.76% done, estimate finish Sun Dec 13 19:31:08 2026
+xorriso : UPDATE :  31.03% done, estimate finish Sun Dec 13 19:31:08 2026
+xorriso : UPDATE :  37.06% done, estimate finish Sun Dec 13 19:31:08 2026
+xorriso : UPDATE :  43.31% done, estimate finish Sun Dec 13 19:31:09 2026
+xorriso : UPDATE :  49.58% done, estimate finish Sun Dec 13 19:31:09 2026
+xorriso : UPDATE :  55.83% done, estimate finish Sun Dec 13 19:31:09 2026
+xorriso : UPDATE :  61.84% done, estimate finish Sun Dec 13 19:31:09 2026
+xorriso : UPDATE :  68.18% done, estimate finish Sun Dec 13 19:31:09 2026
+xorriso : UPDATE :  74.22% done, estimate finish Sun Dec 13 19:31:09 2026
+xorriso : UPDATE :  80.97% done, estimate finish Sun Dec 13 19:31:09 2026
+xorriso : UPDATE :  87.42% done
+xorriso : UPDATE :  93.24% done
+xorriso : UPDATE :  98.89% done
+ISO image produced: 1201872 sectors
+Written to medium : 1201872 sectors at LBA 0
+Writing to 'stdio:/workspace/work/avalanche-native/.avalanche-iso.cMYDM4lL' completed successfully.
+
