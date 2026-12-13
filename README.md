@@ -4,6 +4,8 @@ Ridge is an x86-64 desktop assembled from signed Alpine packages. Avalanche supp
 
 ## Ridge 3.4 · App Bridge
 
+Run `python3 download-ridge.py` from this checkout to download and verify the ISO. Then run `./run-qemu.sh`. The [release page](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.4.0) also provides both parts for manual download.
+
 Open **App Bridge** in Avalanche Start or from Dolphin. Choose a Windows, Android, Linux, DOS or experimental macOS application. Bridge selects compatible launch paths and lets you pin programs to Plasma. Windows guests use QEMU, and RemoteApp can connect to a configured Windows server.
 
 [App Bridge screenshots](gallery/bridge/) · [Runtime guide and first-use downloads](APP-BRIDGE.md) · [Package inventory](package-versions.txt) · [Design references](RESEARCH.md#ridge-34-compatibility-research)
