@@ -4,7 +4,7 @@ Choose **Avalanche Desktop** in Start. Each section controls one part of your de
 
 ## Update the launcher on Ridge 3.5
 
-For the desktop UI alone, download [avalanche-desktop-3.5.1.tar.gz](https://github.com/Bobdahacker-official/AvalancheLinux/releases/download/ridge-desktop-v3.5.1/avalanche-desktop-3.5.1.tar.gz). Close Avalanche Desktop and run these commands as your regular user from the download folder.
+For the desktop UI alone, download [avalanche-desktop-3.5.1.tar.gz](https://raw.githubusercontent.com/Bobdahacker-official/AvalancheLinux/66e4ac7b28184fa90bff766458ee66a3de20a1ce/downloads/3.5.1/avalanche-desktop-3.5.1.tar.gz). Close Avalanche Desktop and run these commands as your regular user from the download folder.
 
 ```sh
 tar -xzf avalanche-desktop-3.5.1.tar.gz
