@@ -184,7 +184,7 @@ def window(selected):
     box.add(status)
     actions = Gtk.Box(spacing=12)
     box.add(actions)
-    actions.pack_start(Gtk.Label(label="Local history  ·  1 GiB  ·  128 MiB per file", xalign=0), True, True, 0)
+    actions.pack_start(Gtk.Label(label="History keeps up to 1 GiB locally, with a limit of 128 MiB per file.", xalign=0), True, True, 0)
     recover = Gtk.Button(label="Restore a copy…")
     actions.add(recover)
     recover.set_sensitive(False)
@@ -198,7 +198,9 @@ def window(selected):
                 model.append((n, path, date, GLib.format_size(size)))
         empty.set_text("No matching files" if query else "Save a version to see it here.")
         empty.set_visible(not len(model))
-        status.set_text(f"{len(model)} versions  ·  " + "  ·  ".join(str(p.relative_to(home)) for p in roots))
+        folders = ", ".join(str(p.relative_to(home)) for p in roots)
+        count = "1 saved version" if len(model) == 1 else f"{len(model)} saved versions"
+        status.set_text(f"{count} in {folders}")
 
     def snapshot(*_):
         save.set_sensitive(False)

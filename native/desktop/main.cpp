@@ -68,7 +68,7 @@ static QString gpuLabel(QString slot){
     auto path="/sys/bus/pci/devices/"+slot+"/";
     auto vendor=read(path+"vendor");
     auto brand=QMap<QString,QString>{{"0x10de","NVIDIA"},{"0x1002","AMD"},{"0x8086","Intel"}}.value(vendor,vendor);
-    return brand+"  "+read(path+"device")+"   ·   "+QFileInfo(path+"driver").canonicalFilePath().section('/',-1)+"   ·   "+slot;
+    return brand+"  "+read(path+"device")+" / "+QFileInfo(path+"driver").canonicalFilePath().section('/',-1)+" / "+slot;
 }
 static void startProfile(QString id){
     QSettings s;
@@ -196,7 +196,7 @@ class Studio final: public QWidget {
     }
     void deskPage(){
         section("Desks","preferences-desktop-virtual","Saved layouts","Windows & tiling");
-        text("Save apps and their positions on this desktop. Restore reuses open windows and launches missing apps once. Save documents separately.");
+        text("Save your documents before you switch desks. Restoring a layout moves open windows back into place and starts any missing apps.");
         page->addWidget(layouts);
         action("Save this desk","document-save",[this]{
             auto name=nameFor("Save desk");
@@ -312,13 +312,13 @@ class Studio final: public QWidget {
         });
         groupTitle("Camera");
         action("Phone camera","camera-web",[]{terminal({"scrcpy","--select-usb","--video-source=camera","--camera-facing=back","--no-audio"});});
-        text("For video calls, select Webcam in the phone’s USB settings on UVC-capable phones. Choose that camera in your meeting app.");
+        text("If your phone offers Webcam under USB settings, turn it on and choose the phone as your camera in the meeting app.");
         action("Open webcam preview","camera-photo",[]{launch("kamoso");});
         page->addStretch();
     }
     void migrate(){
         section("Import","folder-download","Import personal files","Folders & browser");
-        text("Mount your old drive in Dolphin, then select your former home or Windows user folder. Existing files are skipped. Links are excluded.");
+        text("Open your old drive in Dolphin, then choose your Linux home folder or Windows user folder here. Ridge skips links and files you already have.");
         auto folders=new QListWidget;
         for(auto folder:{"Desktop","Documents","Pictures","Videos","Music","Downloads","Favorites","OneDrive"}){
             auto item=new QListWidgetItem(folder,folders);
@@ -367,7 +367,7 @@ class Studio final: public QWidget {
     }
     void storage(){
         section("Storage","drive-harddisk","Manage downloads","Cleanup & disk space");
-        text("Move older downloads to Trash for review. Folders, links, hidden files and partial downloads stay in place.");
+        text("You can review older downloads before moving them to Trash. The list skips folders, links, hidden files and unfinished downloads.");
         groupTitle("Minimum age in days");
         auto days=new QComboBox;
         days->addItems({"30","60","90","180"});
@@ -408,7 +408,7 @@ class Studio final: public QWidget {
     }
     void pins(){
         section("Shelf","folder-favorites","File shelf","Pinned files");
-        text("Pin files from Dolphin or choose them here. Removing a pin keeps the file.");
+        text("Pin files here or in Dolphin for quick access. Unpinning a file leaves it where it is.");
         page->addWidget(shelf);
         auto reload=[this]{shelf->clear();shelf->addItems(QSettings().value("shelf").toStringList());};
         reload();
@@ -433,7 +433,7 @@ public:
         buildHorizon(this,nav,panes);
         deskPage(); graphics(); web(); phone(); migrate(); cloud(); storage(); pins();
         section("Captions","audio-input-microphone","Live English captions","Desktop audio");
-        text("Transcribe the default audio output on this computer in four-second chunks. No microphone, recording or network connection is needed. Close the caption window to stop.");
+        text("Captions follow the sound playing on your computer, even offline. Ridge processes four seconds at a time without saving audio or using your microphone. To stop, close the caption window.");
         groupTitle("Local transcription");
         action("Show captions","media-playback-start",[this]{
             if(!captions) captions=new Captions;

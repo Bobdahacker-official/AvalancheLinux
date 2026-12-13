@@ -29,24 +29,24 @@ routes={"windows":["wine","proton"],"msi":["msi","proton"],"android":["android"]
         "app":["darling"],"dmg":["dmg"],"dos":["dos"]}
 titles={
  "wine":("Wine","Run an EXE in its own Windows profile."),
- "msi":("Windows Installer","Install with Wine. Browse the profile afterwards to pin an installed program."),
- "winecfg":("Wine settings","Configure the Windows version, drives and libraries for the selected profile."),
- "proton":("GE-Proton","UMU runs the game in the Faugus Flatpak runtime. First launch downloads the runtime and GE-Proton."),
- "android":("Android","Waydroid downloads its Android images on first use. Requires Wayland and administrator approval. Use x86 or universal APKs."),
+ "msi":("Windows Installer","After Wine finishes installing the app, you can pin it from its Windows profile."),
+ "winecfg":("Wine settings","Choose which Windows version, drives and libraries this profile uses."),
+ "proton":("GE-Proton","The first time you play, UMU downloads GE-Proton and the Faugus Flatpak runtime for your game."),
+ "android":("Android","To run an x86 or universal APK, sign in to Wayland. Waydroid needs administrator approval to download and set up Android the first time."),
  "deb":("Debian","Install with APT in Debian and export application shortcuts to Plasma."),
  "rpm":("Fedora","Install with DNF in Fedora and export application shortcuts to Plasma."),
  "appimage":("AppImage","Run a modern extract-and-run AppImage in the Debian environment."),
- "darling":("Darling preview","Install the verified Darling packages in an Ubuntu container. macOS command-line support is experimental. Graphical apps may fail."),
- "dmg":("Extract disk image","Unpack a supported DMG into a new folder in Downloads. Select an extracted .app through Open bundle."),
- "vm":("Windows VM","Use your Windows ISO to install into a private 96 GiB sparse disk. Needs 4 GiB guest memory. Start without media after installation."),
- "remote":("RemoteApp","Connect to a Windows RDP server. Enter a published RemoteApp alias or leave blank for the desktop. Local VM forwarding uses 127.0.0.1:3390."),
+ "darling":("Darling preview","Try macOS command-line tools in an Ubuntu container. Darling is still experimental, so graphical apps may fail to open."),
+ "dmg":("Extract disk image","After the disk image unpacks into Downloads, use Open bundle to select the extracted .app folder."),
+ "vm":("Windows VM","Install Windows from an ISO with 4 GiB of memory and a virtual disk that grows up to 96 GiB. Once Windows is installed, start it without the ISO."),
+ "remote":("RemoteApp","Enter the app alias from your Windows server, or leave it blank to open the full desktop. For a local VM with RDP forwarding, use 127.0.0.1:3390."),
  "dos":("DOSBox Staging","Open a DOS session or run a DOS program from its folder."),
- "debian":("Debian shell","Open the shared Debian environment. First run pulls its image."),
- "fedora":("Fedora shell","Open a Fedora environment. First run pulls its image."),
+ "debian":("Debian shell","The first time you open this shared shell, Ridge downloads the Debian image."),
+ "fedora":("Fedora shell","Ridge downloads the Fedora image when you first open the shell."),
  "flatpak":("Flatpak","Install this application bundle for your account."),
  "flatpakref":("Flatpak reference","Install the application and dependencies referenced by this file."),
- "steam":("Steam","Install or launch Steam from Flathub for your account."),
- "bottles":("Bottles","Manage Windows applications and dependencies with Bottles from Flathub."),
+ "steam":("Steam","Open Steam or install it from Flathub if you don’t have it yet."),
+ "bottles":("Bottles","Use Bottles from Flathub to manage each Windows app and the libraries it needs."),
  "faugus":("Faugus","Manage games, Wine versions and Proton runners with Faugus from Flathub.")}
 suggestions=[("notepad++|npp\\.|vscode|vs_code","Kate","org.kde.kate"),
              ("firefox|chrome|brave","Firefox","org.mozilla.firefox-esr"),
@@ -106,8 +106,8 @@ class Window(Gtk.Window):
             terms=" ".join(titles[m][0] for m in modes)
             self.pages.page(title,icon,terms,scroll)
             pane.add(ui.label(title,"heading"))
-            self.line(pane,{"Windows":"Open an EXE or MSI above, or select a Windows installation ISO.",
-                            "Games":"Choose GE-Proton when opening a Windows game. DOS games open in DOSBox.",
+            self.line(pane,{"Windows":"Choose Open file for an EXE or MSI, or use Windows VM to install Windows from an ISO.",
+                            "Games":"Use GE-Proton for Windows games and DOSBox for DOS games.",
                             "Android & Mac":"Open an APK, Mach-O binary, .app folder or DMG image.",
                             "Linux":"Open a DEB, RPM, AppImage, Flatpak bundle or Flatpak reference."}[title])
             rows=ui.style(ui.column(0),"surface")
@@ -173,7 +173,7 @@ class Window(Gtk.Window):
     def refresh(self):
         for child in self.library.get_children():child.destroy()
         self.library.add(ui.label("Pinned applications","heading"))
-        self.line(self.library,"Pinned applications also appear in the Plasma menu.")
+        self.line(self.library,"You can also open pinned apps from the Plasma menu.")
         for item in sorted(pins.glob("*.json")):
             try:
                 mode,path,profile,title=json.loads(item.read_text())
@@ -181,7 +181,7 @@ class Window(Gtk.Window):
             except (OSError,TypeError,ValueError):continue
             row=Gtk.Box(spacing=12)
             self.library.add(row)
-            self.line(row,f"{title}   ·   {titles[mode][0]}")
+            self.line(row,f"{title} ({titles[mode][0]})")
             self.button(row,"Open",lambda _,p=path,s=(mode,profile):self.open(p,s))
             ui.style(self.button(row,"Unpin",lambda _,f=item:self.remove(f)),"destructive-action")
         self.library.show_all()
@@ -235,7 +235,7 @@ class Window(Gtk.Window):
                     if re.search(pattern,p.name,re.I) and (Path("/usr/share/applications")/(key+".desktop")).exists():
                         dialog.add_button("Open "+title+" instead",21)
                         break
-            self.line(area,"Continue only if you trust the publisher. Apps can access your files.")
+            self.line(area,"This app can access your files, so only continue if you trust the publisher.")
         dialog.show_all()
         response=dialog.run()
         mode=combo.get_active_id()

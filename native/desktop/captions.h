@@ -43,7 +43,7 @@ class Captions final : public QWidget {
 public:
     Captions(): QWidget(nullptr,Qt::Window|Qt::WindowStaysOnTopHint){
         setAttribute(Qt::WA_DeleteOnClose);
-        setWindowTitle("Live captions · English");
+        setWindowTitle("Live captions in English");
         resize(770,138);
         auto box=new QVBoxLayout(this);
         line->setWordWrap(true);
