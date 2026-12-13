@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=File Shelf
+Icon=folder-favorites
+Exec=ridge-desktop 7
+Categories=Utility;

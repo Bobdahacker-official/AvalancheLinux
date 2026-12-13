@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Import My Files
+Icon=folder-download
+Exec=ridge-desktop 4
+Categories=Utility;

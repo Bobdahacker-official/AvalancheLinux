@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Live Captions
+Icon=audio-input-microphone
+Exec=ridge-desktop --captions
+Categories=Utility;

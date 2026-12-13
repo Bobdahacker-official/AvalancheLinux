@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+/usr/lib/qt6/libexec/moc desks.h -o moc_desks.cpp
+g++ -std=c++20 -Wall -Wextra -Werror -O2 -pipe -fPIC -o ridge-desktop main.cpp moc_desks.cpp $(pkgconf --cflags --libs Qt6Widgets Qt6DBus Qt6Concurrent) -lwhisper -lggml

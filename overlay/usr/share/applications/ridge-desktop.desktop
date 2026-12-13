@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Avalanche Desktop
+Icon=preferences-desktop
+Exec=ridge-desktop
+Categories=Utility;

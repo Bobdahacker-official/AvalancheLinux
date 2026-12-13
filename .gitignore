@@ -5,3 +5,5 @@ __pycache__/
 /native/avalanche-unlock
 /native/ridge-history
 /native/ridge-identify
+/native/desktop/ridge-desktop
+/native/desktop/moc_desks.cpp

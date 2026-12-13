@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Service
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+X-KDE-Protocols=file
+MimeType=all/all;
+Actions=pin;
+
+[Desktop Action pin]
+Name=Pin to File Shelf
+Exec=ridge-desktop --pin %F

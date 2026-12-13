@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Ridge Downloads Policy
+OnlyShowIn=KDE;
+Exec=ridge-desktop --cleanup
+NoDisplay=true

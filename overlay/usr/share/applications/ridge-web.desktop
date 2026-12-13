@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Install Web Apps
+Icon=internet-web-browser
+Exec=ridge-desktop 2
+Categories=Utility;

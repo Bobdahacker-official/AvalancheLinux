@@ -2,9 +2,17 @@
 
 Ridge is an x86-64 desktop assembled from signed Alpine packages. Avalanche supplies early boot, workspace handling, installation, A/B system boot management, and the Console and Backup applications. Linux, musl, OpenRC, KDE Plasma, and the bundled desktop applications come from their upstream projects through Alpine.
 
-## Ridge 3.4 · App Bridge
+## Ridge 3.5 · Peak
 
-Run `python3 download-ridge.py` from this checkout to download and verify the ISO. Then run `./run-qemu.sh`. The [release page](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.4.0) also provides both parts for manual download.
+Run `python3 download-ridge.py` from this checkout to download and verify the ISO. Then run `./run-qemu.sh`. The [release page](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.5.0) also provides both parts for manual download.
+
+Open **Avalanche Desktop** for saved desks, per-app GPU selection, Gamescope, website profiles, phone control, file import, cloud copies, storage, pinned files and offline captions. Use **Meta + Shift + T** for automatic tiling. NVIDIA support uses Nouveau, NVIDIA firmware and Mesa NVK.
+
+[Desktop guide](PEAK.md) · [Nine desktop app screenshots](gallery/peak/)
+
+[![Ridge graphics profiles](gallery/peak/ridge-1.png)](gallery/peak/)
+
+## App Bridge
 
 Open **App Bridge** in Avalanche Start or from Dolphin. Choose a Windows, Android, Linux, DOS or experimental macOS application. Bridge selects compatible launch paths and lets you pin programs to Plasma. Windows guests use QEMU, and RemoteApp can connect to a configured Windows server.
 
@@ -150,7 +158,7 @@ Use an amd64 Linux host with a static-capable C compiler, make, binutils, Bash, 
 ./assemble.sh build/root avalanche-ridge-desktop-amd64.iso
 ```
 
-The bootstrap extracts only the signing keys from a checksum-pinned upstream key carrier. APK verifies the packages and populates the empty root. The assembler uses Avalanche's initramfs, the selected Linux storage modules, a SquashFS system image, and separate BIOS and UEFI boot entries. The [research notes](RESEARCH.md) document the design.
+The bootstrap extracts only the signing keys from a checksum-pinned upstream key carrier. APK verifies the packages and populates the empty root. A separate Alpine SDK compiles the Qt 6 desktop with C++20 and links against whisper.cpp. The English model is verified against its SHA-256 digest. The assembler uses Avalanche's initramfs, the selected Linux storage modules, a SquashFS system image, and separate BIOS and UEFI boot entries. The [research notes](RESEARCH.md) document the design.
 
 Run `python3 smoke.py avalanche-ridge-desktop-amd64.iso` to test the live desktop in QEMU. Add `--uefi --usb` to test the raw USB layout with OVMF.
 

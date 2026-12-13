@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+X-KDE-Protocols=file
+MimeType=application/pdf;
+Actions=rotate;
+X-KDE-RequiredNumberOfUrls=1
+
+[Desktop Action rotate]
+Name=Rotate PDF clockwise
+Exec=/usr/local/libexec/ridge-files rotate %f

@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+app=com.valvesoftware.Steam
+if ! flatpak info --user "$app" >/dev/null 2>&1; then
+    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    flatpak install --user flathub "$app"
+fi
+exec flatpak run --user "$app" -gamepadui

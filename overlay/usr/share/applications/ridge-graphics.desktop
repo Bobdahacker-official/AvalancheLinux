@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=GPU and Game Profiles
+Icon=video-display
+Exec=ridge-desktop 1
+Categories=Utility;

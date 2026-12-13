@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Service
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+X-KDE-Protocols=file
+MimeType=image/png;image/jpeg;image/tiff;
+Actions=images;ocr;
+
+[Desktop Action images]
+Name=Make PDF from images
+Exec=/usr/local/libexec/ridge-files images %F
+
+[Desktop Action ocr]
+Name=Extract English text
+Exec=/usr/local/libexec/ridge-files ocr %F

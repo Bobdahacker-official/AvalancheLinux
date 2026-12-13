@@ -32,14 +32,14 @@ style.load_from_data(b"""
 """)
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(),style,700)
 items = {
-    "Essentials": ["org.mozilla.firefox-esr","org.kde.dolphin","libreoffice-writer","thunderbird",
+    "Essentials": ["ridge-desktop","org.mozilla.firefox-esr","org.kde.dolphin","libreoffice-writer","thunderbird",
                    "org.kde.discover","avalanche-bridge","systemsettings","avalanche-install"],
-    "Work": ["libreoffice-writer","libreoffice-calc","libreoffice-impress","libreoffice-draw",
+    "Work": ["ridge-captions","ridge-shelf","libreoffice-writer","libreoffice-calc","libreoffice-impress","libreoffice-draw",
              "org.kde.okular","org.kde.kate","org.gnome.SimpleScan","org.kde.kcalc","org.keepassxc.KeePassXC","org.kde.kclock","thunderbird","org.kde.kcharselect"],
     "Create": ["org.inkscape.Inkscape","org.kde.kolourpaint","org.kde.gwenview","org.kde.kamoso",
                "org.kde.spectacle","org.kde.kcolorchooser","libreoffice-draw","org.kde.kate"],
-    "Play": ["avalanche-bridge","org.kde.elisa","org.kde.kasts","io.github.celluloid_player.Celluloid","org.kde.kpat"],
-    "Devices": ["avalanche-phone","org.kde.kdeconnect.app","org.gnome.SimpleScan","org.kde.kamoso",
+    "Play": ["ridge-couch","avalanche-bridge","org.kde.elisa","org.kde.kasts","io.github.celluloid_player.Celluloid","org.kde.kpat"],
+    "Devices": ["ridge-phone","avalanche-phone","org.kde.kdeconnect.app","org.gnome.SimpleScan","org.kde.kamoso",
                 "org.kde.dolphin","systemsettings","org.kde.discover","avalanche-compatibility"],
     "Appearance": [], "All apps": []
 }
@@ -108,7 +108,7 @@ class Start(Gtk.Application):
             btn.connect("clicked",lambda b,p=page:self.change(p))
             rail.add(btn)
             self.nav[page]=btn
-        rail.pack_end(label('Ridge  3.4   ·   Plasma','caption',.5),False,False,5)
+        rail.pack_end(label('Ridge  3.5   ·   Plasma','caption',.5),False,False,5)
         body=col(14)
         body.set_margin_start(22)
         body.set_margin_end(22)

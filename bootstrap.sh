@@ -40,3 +40,4 @@ for name in "${packages[@]}"; do
     grep -Fxq "P:$name" "$root/lib/apk/db/installed"
 done
 "$here/prepare-root.sh" "$root"
+"$here/build-desktop.sh" "$root" "$apk"

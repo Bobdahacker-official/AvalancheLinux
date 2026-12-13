@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Steam Big Picture
+Icon=applications-games
+Exec=konsole -e /usr/local/libexec/ridge-couch
+Categories=Utility;

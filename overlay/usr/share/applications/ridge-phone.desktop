@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Phone Display and Camera
+Icon=smartphone
+Exec=ridge-desktop 3
+Categories=Utility;

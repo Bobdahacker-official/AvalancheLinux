@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+mode=$1
+shift
+[ "$#" -gt 0 ] || exit 1
+case "$mode" in
+    merge|images) ext=pdf;;
+    ocr) ext=txt;;
+    rotate) ext=pdf;;
+    *) exit 2;;
+esac
+out=$(kdialog --getsavefilename "$HOME/Documents/Selection.$ext" "*.$ext") || exit 0
+[ -n "$out" ] || exit 0
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+convert_files(){
+    case "$mode" in
+        merge) qpdf --empty --pages "$@" -- "$tmp/out";;
+        images) img2pdf --output "$tmp/out" "$@";;
+        rotate) qpdf "$1" --rotate=+90 "$tmp/out";;
+        ocr) for image do
+            tesseract "$image" stdout -l eng || return 1
+            printf '\n'
+        done >"$tmp/out";;
+    esac
+}
+if ! convert_files 2>"$tmp/error"; then
+    kdialog --error "$(head -c 700 "$tmp/error")"
+    exit 1
+fi
+if ! (set -C; cat "$tmp/out" >"$out"); then
+    kdialog --error 'Choose a new writable filename. Existing files are kept.'
+    exit 1
+fi
+exec_notify=$(basename "$out")
+notify-send 'Saved' "$exec_notify"

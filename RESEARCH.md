@@ -48,3 +48,19 @@ The file menu follows [Dolphin's service conventions](https://develop.kde.org/do
 | [Waydroid](https://docs.waydro.id/usage/install-and-run-android-applications) and [Alpine kernel configuration](https://github.com/alpinelinux/aports/blob/3.25-stable/main/linux-lts/lts.x86_64.config) | Uses built-in Binder IPC and binderfs, OpenRC and explicit DNS, DHCP and forwarding rules for the Android interface. |
 | [Darling packages](https://github.com/darlinghq/darling/releases/tag/v0.1.20260608) and [Darling architecture](https://docs.darlinghq.org/internals/basics/containerization.html) | Checks the upstream package archive digest before installation into Ubuntu. Treats nested namespace and GUI support as experimental. |
 | [WinApps](https://github.com/winapps-org/winapps) | Provides a local QEMU VM and a separate FreeRDP client for published applications. The Windows side stays under the user's control. |
+
+## Ridge 3.5 desktop research
+
+| Reference | Ridge implementation |
+| --- | --- |
+| [Mesa NVK](https://docs.mesa3d.org/drivers/nvk.html) and [Mesa environment variables](https://docs.mesa3d.org/envvars.html) | Nouveau kernel driver, NVIDIA firmware, NVK and a Mesa PCI selector per launcher. |
+| [ChromeOS desks](https://support.google.com/chromebook/answer/9594869?hl=en) and [PowerToys Workspaces](https://learn.microsoft.com/en-us/windows/powertoys/workspaces) | Restore app IDs and screen-relative rectangles through KWin. |
+| [System76 COSMIC](https://system76.com/support/pop-basics/) | Automatic tiling choices per output and desktop with an individual floating override. |
+| [Windows Live Captions](https://support.microsoft.com/en-us/accessibility/windows/use-live-captions-to-better-understand-audio) | Local inference using the [Whisper model](https://huggingface.co/ggerganov/whisper.cpp) on the default output monitor. |
+| [Zorin Web Apps](https://blog.zorin.com/2025/10/14/zorin-os-18-has-arrived/) | Firefox profiles with independent Plasma launchers. |
+| [Bazzite handheld controls](https://docs.bazzite.gg/Handheld_and_HTPC_edition/Handheld_Wiki/) | User-installed Steam Big Picture and Gamescope launcher options under Plasma. |
+| [ChromeOS Phone Hub](https://support.google.com/chromebook/answer/10480029?hl=en) and [Continuity Camera](https://support.apple.com/en-us/102546) | USB Android control, app displays and camera preview through [scrcpy](https://github.com/Genymobile/scrcpy), plus the kernel UVC driver for compatible phones. |
+| [Migration Assistant](https://support.apple.com/en-us/102565) | Selective copy of personal folders from a mounted profile. |
+| [iCloud Drive](https://support.apple.com/en-euro/guide/mac-help/mchl1a02d711/mac) | Dolphin cloud browsing and local copies through rclone. |
+| [Storage Sense](https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/manage-drive-space-with-storage-sense) | Opt-in aged-download cleanup to Trash. |
+| [Finder Quick Actions](https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-on-mac-mchl97ff9142/mac) | Dolphin service menus for PDF transformations, English OCR and file pins. |

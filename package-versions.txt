@@ -65,6 +65,27 @@ alpine-release 3.25.0-r0
 alsa-lib 1.2.16.1-r0
 alsa-ucm-conf 1.2.16.1-r1
 amd-ucode 20261124-r0
+android-tools 37.0.0_p1-r0
+android-tools-adb 37.0.0_p1-r0
+android-tools-append2simg 37.0.0_p1-r0
+android-tools-avbtool 37.0.0_p1-r0
+android-tools-e2fsdroid 37.0.0_p1-r0
+android-tools-ext2simg 37.0.0_p1-r0
+android-tools-fastboot 37.0.0_p1-r0
+android-tools-img2simg 37.0.0_p1-r0
+android-tools-lpadd 37.0.0_p1-r0
+android-tools-lpdump 37.0.0_p1-r0
+android-tools-lpflash 37.0.0_p1-r0
+android-tools-lpmake 37.0.0_p1-r0
+android-tools-lpunpack 37.0.0_p1-r0
+android-tools-make_f2fs 37.0.0_p1-r0
+android-tools-mkbootimg 37.0.0_p1-r0
+android-tools-mkdtboimg 37.0.0_p1-r0
+android-tools-mke2fs.android 37.0.0_p1-r0
+android-tools-repack_bootimg 37.0.0_p1-r0
+android-tools-simg2img 37.0.0_p1-r0
+android-tools-sload_f2fs 37.0.0_p1-r0
+android-tools-unpack_bootimg 37.0.0_p1-r0
 aom-libs 3.15.3-r0
 apk-tools 3.0.12-r0
 appstream 1.2.3-r0
@@ -218,6 +239,7 @@ exiv2-libs 0.28.9-r0
 faac 1.31.1-r0
 faad2-libs 2.11.2-r0
 fdk-aac 2.0.2-r4
+ffmpeg 9.1-r0
 ffmpeg-libavcodec 9.1-r0
 ffmpeg-libavdevice 9.1-r0
 ffmpeg-libavfilter 9.1-r0
@@ -242,6 +264,7 @@ flatpak-libs 1.18.6-r0
 flatpak-polkit 1.18.6-r0
 flite 2.2-r7
 fluidsynth-libs 2.6.3-r0
+fmt 12.2.1-r0
 font-alias 1.0.6-r0
 font-carlito 20130920-r1
 font-cursor-misc 1.0.4-r1
@@ -276,6 +299,7 @@ fwupd-efi 1.9-r0
 fwupd-grub 2.1.10-r0
 fwupd-openrc 2.1.10-r0
 fwupd-polkit 2.1.10-r0
+gamescope 3.17.0-r0
 gbinder-python 1.3.1-r1
 gc 8.2.12-r0
 gcompat 1.1.0-r5
@@ -391,6 +415,7 @@ jbig2dec 0.20-r0
 json-c 0.19-r1
 json-glib 1.10.8-r0
 kaccounts-integration 26.08.3-r0
+kaccounts-providers 26.08.3-r0
 kactivitymanagerd 6.8.4-r0
 kamera 26.08.3-r0
 kamoso 26.08.3-r0
@@ -404,6 +429,7 @@ kauth5 5.116.0-r0
 kbookmarks 6.32.0-r0
 kbookmarks5 5.116.0-r0
 kcalc 26.08.3-r0
+kcalendarcore 6.32.0-r0
 kcharselect 26.08.3-r0
 kclock 26.08.3-r0
 kcmutils 6.32.0-r0
@@ -461,6 +487,7 @@ kimageformats 6.32.0-r0
 kio 6.32.0-r0
 kio-extras 26.08.3-r0
 kio-fuse 5.1.1-r2
+kio-gdrive 26.08.3-r0
 kio-kwallet 6.32.0-r0
 kio-zeroconf 26.08.3-r0
 kio5 5.116.0-r0
@@ -577,6 +604,7 @@ libdbusmenu-glib 16.04.0-r6
 libdbusmenu-gtk3 16.04.0-r6
 libdc1394 2.2.7-r0
 libde265 1.1.3-r0
+libdecor 0.2.5-r0
 libdeflate 1.26-r0
 libdisplay-info 0.3.0-r1
 libdmtx-libs 0.7.8-r0
@@ -619,6 +647,10 @@ libfyaml 0.9.6-r1
 libgbinder 1.1.56-r0
 libgcc 15.2.0-r9
 libgcrypt 1.12.4-r0
+libgfortran 15.2.0-r9
+libggml 1.1.1-r0
+libggml-cpu 1.1.1-r0
+libggml-vulkan 1.1.1-r0
 libglibutil 1.0.83-r0
 libglycin 2.2.6-r0
 libgnome-desktop-3 51.0-r0
@@ -662,6 +694,7 @@ libjxl 0.12.0-r1
 libkdcraw 26.08.3-r0
 libkdegames 26.08.3-r0
 libkexiv2 26.08.3-r0
+libkgapi 26.08.3-r0
 libksane 26.08.3-r0
 libksba 1.7.0-r0
 libkscreen 6.8.4-r0
@@ -729,6 +762,7 @@ libqca-qt6 2.3.10-r0
 libqmi 1.38.0_git20261115-r0
 libqrencode 4.1.1-r3
 libqrtr-glib 1.4.0-r0
+libquadmath 15.2.0-r9
 libqxp 0.0.3-r0
 libraw 0.22.2-r0
 libraw1394 2.1.2-r5
@@ -746,6 +780,7 @@ librsvg 2.63.4-r0
 librtmp 2.4_git20190330-r5
 libsamplerate 0.2.2-r3
 libsasl 2.1.28-r9
+libseat 0.9.3-r1
 libseccomp 2.6.2-r0
 libsecret 0.21.7-r0
 libsharpyuv 1.6.0-r0
@@ -828,6 +863,7 @@ libxpm 3.5.20-r0
 libxpresent 1.0.2-r0
 libxrandr 1.5.5-r0
 libxrender 0.9.13-r0
+libxres 1.2.3-r0
 libxscrnsaver 1.2.5-r0
 libxshmfence 1.3.3-r0
 libxslt 1.1.43-r4
@@ -856,6 +892,7 @@ linux-firmware-i915 20261124-r0
 linux-firmware-intel 20261124-r0
 linux-firmware-lenovo 20261124-r0
 linux-firmware-mediatek 20261124-r0
+linux-firmware-nvidia 20261124-r0
 linux-firmware-rtl_nic 20261124-r0
 linux-firmware-rtlwifi 20261124-r0
 linux-firmware-rtw88 20261124-r0
@@ -892,6 +929,7 @@ mesa-gl 26.3.1-r0
 mesa-gles 26.3.1-r0
 mesa-vulkan-ati 26.3.1-r0
 mesa-vulkan-intel 26.3.1-r0
+mesa-vulkan-nouveau 26.3.1-r0
 mesa-vulkan-swrast 26.3.1-r0
 mesa-vulkan-virtio 26.3.1-r0
 milou 6.8.4-r0
@@ -944,6 +982,7 @@ okular 26.08.3-r0
 okular-common 26.08.3-r0
 onetbb 2023.2.0-r0
 openal-soft-libs 1.25.2-r2
+openblas 0.3.30-r2
 opencl 2026.05.29-r0
 openconnect 9.21-r0
 openconnect-openrc 9.21-r0
@@ -996,6 +1035,7 @@ pipewire-pulse 1.6.12-r2
 pipewire-pulse-openrc 1.6.12-r2
 pipewire-spa-bluez 1.6.12-r2
 pipewire-spa-libcamera 1.6.12-r2
+pipewire-tools 1.6.12-r2
 pipewire-udev 1.6.12-r2
 pixman 0.46.4-r0
 pkcs11-helper 1.31.0-r0
@@ -1051,16 +1091,28 @@ py3-cupshelpers 1.5.18-r10
 py3-cupshelpers-pyc 1.5.18-r10
 py3-dbus 1.4.0-r1
 py3-dbus-pyc 1.4.0-r1
+py3-deprecated 1.3.1-r1
+py3-deprecated-pyc 1.3.1-r1
 py3-gobject3 3.58.1-r0
 py3-gobject3-atspi 2.62.2-r0
 py3-gobject3-atspi-pyc 2.62.2-r0
 py3-gobject3-pyc 3.58.1-r0
 py3-idna 3.20-r0
 py3-idna-pyc 3.20-r0
+py3-img2pdf 0.6.3-r1
+py3-img2pdf-pyc 0.6.3-r1
 py3-lxml 6.2.1-r0
 py3-lxml-pyc 6.2.1-r0
+py3-packaging 26.3-r0
+py3-packaging-pyc 26.3-r0
+py3-parsing 3.3.3-r0
+py3-parsing-pyc 3.3.3-r0
 py3-pefile 2024.8.26-r2
 py3-pefile-pyc 2024.8.26-r2
+py3-pikepdf 10.1.0-r1
+py3-pikepdf-pyc 10.1.0-r1
+py3-pillow 13.0.0-r0
+py3-pillow-pyc 13.0.0-r0
 py3-pyclip 0.7.0-r3
 py3-pyclip-pyc 0.7.0-r3
 py3-pycups 2.0.4-r1
@@ -1068,6 +1120,8 @@ py3-requests 2.34.2-r0
 py3-requests-pyc 2.34.2-r0
 py3-urllib3 2.8.0-r0
 py3-urllib3-pyc 2.8.0-r0
+py3-wrapt 2.2.1-r0
+py3-wrapt-pyc 2.2.1-r0
 pyc 3.14.11-r0
 python3 3.14.11-r0
 python3-pyc 3.14.11-r0
@@ -1083,6 +1137,7 @@ qemu-img 11.1.4-r0
 qemu-system-x86_64 11.1.4-r0
 qemu-ui-gtk 11.1.4-r0
 qemu-ui-opengl 11.1.4-r0
+qpdf 12.4.2-r0
 qpdf-libs 12.4.2-r0
 qqc2-breeze-style 6.8.4-r0
 qqc2-desktop-style 6.32.0-r0
@@ -1122,6 +1177,7 @@ qtkeychain 0.16.0-r1
 raptor2 2.0.16-r1
 rasqal 0.9.33-r3
 rav1e-libs 0.8.1-r0
+rclone 1.76.0-r0
 readline 8.3.3-r1
 redland 1.0.17-r3
 rest1 0.9.1-r1
@@ -1146,6 +1202,7 @@ sane-utils 1.4.0-r4
 sbc 2.1-r0
 sbsigntool 0.9.5-r3
 scanelf 1.3.11-r0
+scrcpy 5.0.1-r1
 scudo-malloc 23.1.6-r0
 sddm 0.21.0-r10
 sddm-breeze 6.8.4-r0
@@ -1164,6 +1221,7 @@ shadow 4.20.4-r1
 shadow-libs 4.20.4-r1
 shadow-subids 4.20.4-r1
 shared-mime-info 2.4-r7
+signon-plugin-oauth2 0.25_git20231124-r0
 signon-ui 0.18_git20231016-r1
 signond 8.62_git20231124-r0
 simdutf 9.4.0-r0
@@ -1234,6 +1292,7 @@ upower-udev 1.91.0-r2
 util-linux-misc 2.42.4-r3
 util-macros 1.20.2-r0
 utmps-libs 0.1.3.4-r1
+v4l-utils 1.32.0-r1
 v4l-utils-libs 1.32.0-r1
 vde2-libs 2.3.3-r7
 vidstab 1.1.2-r0
@@ -1250,6 +1309,7 @@ vpnc-openrc 0.5.3-r10
 vte3 0.85.0-r1
 vte3-profile 0.85.0-r1
 vulkan-loader 1.4.360-r0
+vulkan-tools 1.4.360-r0
 wavpack-libs 5.9.0-r0
 waydroid 1.6.3-r0
 waydroid-nftrules 1.6.3-r0
@@ -1261,6 +1321,8 @@ wayland-libs-egl 1.26.0-r0
 wayland-libs-server 1.26.0-r0
 webkit2gtk-4.1 2.54.2-r2
 webkit2gtk-6.0 2.54.2-r2
+whisper.cpp 1.9.6-r0
+whisper.cpp-libs 1.9.6-r0
 wine 11.21-r0
 wipefs 2.42.4-r3
 wireless-regdb 2025.10.07-r0
