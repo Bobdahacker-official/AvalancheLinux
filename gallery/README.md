@@ -1,4 +1,12 @@
-# Avalanche Linux Ridge 3.3
+# Avalanche Linux Ridge 3.5.2
+
+Select a preview to open its gallery. The 17 app captures show the running Qt and GTK interfaces on headless displays.
+
+| [Desktop · 9 views](peak/) | [App Bridge · 5 views](bridge/) | [System tools · 3 views](tools/) |
+| --- | --- | --- |
+| [![Graphics profiles](peak/ridge-1.png)](peak/) | [![Windows tools](bridge/Windows.png)](bridge/) | [![System console](tools/console.png)](tools/) |
+
+## Earlier release · Ridge 3.3 in QEMU
 
 15 screenshots from the live ISO in QEMU at 1280 × 800. Select a screenshot for the full image.
 Captured on the Horizon live build before packaging the final launcher adjustments. KPatience is shown opening directly to Klondike and Clock uses software rendering, the defaults now supplied by the menu entries.
