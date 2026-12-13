@@ -1,6 +1,18 @@
-# Ridge 3.5 · Peak
+# Ridge 3.5.1 · Peak
 
 Choose **Avalanche Desktop** in Start. Each section controls one part of your desktop. Launch **Live Captions**, **File Shelf** or **GPU and Game Profiles** directly from Plasma search.
+
+## Update the launcher on Ridge 3.5
+
+For the desktop UI alone, download [avalanche-desktop-3.5.1.tar.gz](https://github.com/Bobdahacker-official/AvalancheLinux/releases/download/ridge-desktop-v3.5.1/avalanche-desktop-3.5.1.tar.gz). Close Avalanche Desktop and run these commands as your regular user from the download folder.
+
+```sh
+tar -xzf avalanche-desktop-3.5.1.tar.gz
+cd avalanche-desktop-3.5.1
+sha256sum -c SHA256SUMS && ./install-user.sh
+```
+
+Open **Avalanche Desktop** from Start. The update installs a per-user launcher and binary. It keeps the system copy, saved profiles and Plasma settings. The [3.5.1 ISO](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.5.1) includes the new UI system-wide.
 
 ## NVIDIA and hybrid laptops
 
@@ -33,7 +45,7 @@ Turn tiling off before restoring a custom layout. **Forget layout** removes the 
 
 ## Phone
 
-Use **Set up phone sharing** for KDE Connect. For USB control, enable Android USB debugging, connect one device and approve the computer on the phone. Choose **Control phone** or open a separate Android display with an app package such as `com.android.settings`. Use **View Android camera** for the scrcpy camera feed on Android 12 and later. To use the phone in a video conference, select Webcam in the phone's USB settings on phones supporting USB video class, then select that camera in the meeting application.
+Use **Pair phone** for KDE Connect. For USB control, enable Android USB debugging, connect one device and approve the computer on the phone. Choose **USB control** or open a separate Android display with an app package such as `com.android.settings`. Use **Phone camera** for the scrcpy camera feed on Android 12 and later. To use the phone in a video conference, select Webcam in the phone's USB settings on phones supporting USB video class, then select that camera in the meeting application.
 
 ## Moving files
 

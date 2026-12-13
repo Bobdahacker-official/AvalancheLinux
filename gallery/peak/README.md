@@ -1,6 +1,6 @@
-# Avalanche Desktop · Ridge 3.5
+# Avalanche Desktop · Ridge 3.5.1
 
-The compiled native Qt interface captured with the Alpine SDK’s offscreen display. This display has no physical GPU. See the [desktop guide](../../PEAK.md) for setup.
+These nine captures show Avalanche Desktop running on Alpine with Qt’s offscreen display. See the [desktop guide](../../PEAK.md) for setup.
 
 ## Saved desks
 
