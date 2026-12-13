@@ -1,19 +1,20 @@
-# App Bridge in Ridge 3.4
+# App Bridge · Ridge 3.5.2
 
-These captures show the running GTK launcher and its setup dialogs on a headless Debian display. The [Horizon gallery](../) shows the Ridge 3.3 desktop running in QEMU.
+Use **Find a tool** to narrow the sidebar by platform or runtime. Open a file or bundle from the toolbar, or drop one on the window. The five views below show the running GTK app on a headless Debian display.
 
-## Windows programs and profiles
-![Windows options](Windows.png)
-![Choosing how to run the 7-Zip installer](Windows-install.png)
-![Connecting to RemoteApp](RemoteApp.png)
+## Windows
+![Windows profiles, Wine settings and virtual machines](Windows.png)
 
 ## Games
-![Game launchers and DOSBox](Games.png)
+![Games and DOSBox](Games.png)
 
-## Android and macOS
+## Android and Mac
 ![Android and Mac options](Android-and-Mac.png)
-![Setting up Android](Android.png)
-![Darling preview](Darling.png)
 
-## Linux packages
-![Linux options](Linux.png)
+## Linux
+![Linux environments](Linux.png)
+
+## Pinned
+![Pinned applications](Pinned.png)
+
+[Desktop settings](../peak/) · [System tools](../tools/) · [App Bridge guide](../../APP-BRIDGE.md)

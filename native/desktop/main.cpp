@@ -113,7 +113,7 @@ public:
         QListWidget::paintEvent(event);
         if(count()) return;
         QPainter p(viewport());
-        p.setPen(QColor("#c6bfde"));
+        p.setPen(QColor("#bcbcc6"));
         p.drawText(viewport()->rect().adjusted(12,6,-12,-6),Qt::AlignCenter|Qt::TextWordWrap,empty);
     }
 };
@@ -134,8 +134,12 @@ class Studio final: public QWidget {
     QListWidget *shelf=new StudioList("Choose Pin files to build your shelf.");
     QPointer<Captions> captions;
 
-    void section(QString name,QString icon,QString title){
-        nav->addItem(new QListWidgetItem(horizonIcon(icon,18),name));
+    void section(QString name,QString icon,QString title,QString summary){
+        auto entry=new QListWidgetItem(horizonIcon(icon,22),name);
+        entry->setData(Qt::UserRole,summary);
+        entry->setData(Qt::AccessibleDescriptionRole,summary);
+        entry->setToolTip(title);
+        nav->addItem(entry);
         auto scroll=new QScrollArea;
         scroll->setWidgetResizable(true);
         auto view=new QWidget;
@@ -143,12 +147,21 @@ class Studio final: public QWidget {
         scroll->setWidget(view);
         panes->addWidget(scroll);
         page=new QVBoxLayout(view);
-        page->setContentsMargins(22,18,22,18);
+        page->setContentsMargins(30,26,30,24);
         page->setSpacing(11);
-        page->addWidget(new HorizonBanner(title));
+        auto heading=new QLabel(title);
+        heading->setObjectName("heading");
+        heading->setWordWrap(true);
+        page->addWidget(heading);
+    }
+    void groupTitle(QString name){
+        auto title=new QLabel(name);
+        title->setObjectName("subhead");
+        page->addWidget(title);
     }
     void text(QString s){
         auto l=new QLabel(s);
+        l->setObjectName("detail");
         l->setWordWrap(true);
         page->addWidget(l);
     }
@@ -160,10 +173,12 @@ class Studio final: public QWidget {
             page->addLayout(group);
         }
         auto b=new QToolButton;
-        b->setIcon(horizonIcon(icon,32));
-        b->setIconSize(QSize(32,32));
+        b->setIcon(horizonIcon(icon,18));
+        b->setIconSize(QSize(18,18));
         b->setText(name);
-        b->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+        b->setProperty("primary",icon=="document-save" || icon=="media-playback-start" || icon=="list-add" || icon=="kdeconnect" || icon=="edit-find");
+        b->setProperty("danger",icon=="edit-delete" || icon=="list-remove" || icon=="user-trash");
+        b->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
         b->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
         group->addWidget(b,1);
         connect(b,&QToolButton::clicked,this,fn);
@@ -180,7 +195,7 @@ class Studio final: public QWidget {
         status->setText(desks.run("restore",name,saved));
     }
     void deskPage(){
-        section("Desks","preferences-desktop-virtual","Pick up a project");
+        section("Desks","preferences-desktop-virtual","Saved layouts","Windows & tiling");
         text("Save apps and their positions on this desktop. Restore reuses open windows and launches missing apps once. Save documents separately.");
         page->addWidget(layouts);
         action("Save this desk","document-save",[this]{
@@ -203,10 +218,12 @@ class Studio final: public QWidget {
         refreshDesks();
     }
     void graphics(){
-        section("Graphics","video-display","Choose a GPU per application");
+        section("Graphics","video-display","Graphics profiles","GPU & games");
+        groupTitle("Render device");
         gpu->addItem("System default",QString());
         for(auto slot:gpuIds()) gpu->addItem(gpuLabel(slot),slot);
         page->addWidget(gpu);
+        groupTitle("Application");
         exe->setPlaceholderText("Program path");
         auto program=new QHBoxLayout;
         program->addWidget(exe,1);
@@ -217,6 +234,7 @@ class Studio final: public QWidget {
         });
         args->setPlaceholderText("Arguments, e.g. --new-window");
         page->addWidget(args);
+        groupTitle("Game session");
         page->addWidget(game);
         fps->addItems({"60","90","120","144","30"});
         fps->setEnabled(false);
@@ -246,7 +264,7 @@ class Studio final: public QWidget {
         page->addStretch();
     }
     void web(){
-        section("Web apps","internet-web-browser","Give a website its own profile");
+        section("Web apps","internet-web-browser","Web applications","Firefox profiles");
         text("Each launcher opens a separate Firefox ESR profile with its own logins, permissions and storage.");
         page->addWidget(sites);
         auto reload=[this]{
@@ -283,21 +301,23 @@ class Studio final: public QWidget {
         });
     }
     void phone(){
-        section("Phone","smartphone","Use your phone from Plasma");
+        section("Phone","smartphone","Phone connections","Android & camera");
         text("Pair with KDE Connect for notifications and file transfers. For screen control, connect an Android device by USB, enable USB debugging and approve this computer on the phone.");
+        groupTitle("Pair and control");
         action("Pair phone","kdeconnect",[]{launch("avalanche-phone");});
         action("USB control","smartphone",[]{terminal({"scrcpy","--select-usb","--stay-awake"});});
         action("Android app window","window-new",[this]{
             auto id=QInputDialog::getText(this,"Android app","Package ID or ? followed by the app name").trimmed();
             if(!id.isEmpty()) terminal({"scrcpy","--select-usb","--new-display=1280x800","--start-app="+id});
         });
+        groupTitle("Camera");
         action("Phone camera","camera-web",[]{terminal({"scrcpy","--select-usb","--video-source=camera","--camera-facing=back","--no-audio"});});
         text("For video calls, select Webcam in the phone’s USB settings on UVC-capable phones. Choose that camera in your meeting app.");
         action("Open webcam preview","camera-photo",[]{launch("kamoso");});
         page->addStretch();
     }
     void migrate(){
-        section("Import","folder-download","Move your files to Ridge");
+        section("Import","folder-download","Import personal files","Folders & browser");
         text("Mount your old drive in Dolphin, then select your former home or Windows user folder. Existing files are skipped. Links are excluded.");
         auto folders=new QListWidget;
         for(auto folder:{"Desktop","Documents","Pictures","Videos","Music","Downloads","Favorites","OneDrive"}){
@@ -324,11 +344,13 @@ class Studio final: public QWidget {
         action("Import in Firefox","internet-web-browser",[]{launch("firefox-esr",{"about:preferences#general"});});
     }
     void cloud(){
-        section("Cloud","folder-cloud","Access files online or offline");
+        section("Cloud","folder-cloud","Cloud storage","Accounts & transfers");
         text("Connect Google Drive through KDE Online Accounts. For other providers, set up a named rclone remote and select a folder to copy.");
+        groupTitle("Connected services");
         action("Online accounts","preferences-system-users",[]{launch("systemsettings",{"kcm_kaccounts"});});
         action("Open Google Drive","folder-cloud",[]{launch("dolphin",{"gdrive:/"});});
         action("Other provider","network-server",[]{terminal({"rclone","config"});});
+        groupTitle("Copy a remote folder");
         auto folder=new QLineEdit;
         folder->setPlaceholderText("Remote folder, e.g. work:Reports");
         page->addWidget(folder);
@@ -344,8 +366,9 @@ class Studio final: public QWidget {
         page->addStretch();
     }
     void storage(){
-        section("Storage","drive-harddisk","Keep downloads under control");
+        section("Storage","drive-harddisk","Manage downloads","Cleanup & disk space");
         text("Move older downloads to Trash for review. Folders, links, hidden files and partial downloads stay in place.");
+        groupTitle("Minimum age in days");
         auto days=new QComboBox;
         days->addItems({"30","60","90","180"});
         page->addWidget(days);
@@ -384,7 +407,7 @@ class Studio final: public QWidget {
         action("Review unused Flatpak runtimes","application-x-addon",[]{terminal({"flatpak","uninstall","--user","--unused"});});
     }
     void pins(){
-        section("Shelf","folder-favorites","Keep files handy");
+        section("Shelf","folder-favorites","File shelf","Pinned files");
         text("Pin files from Dolphin or choose them here. Removing a pin keeps the file.");
         page->addWidget(shelf);
         auto reload=[this]{shelf->clear();shelf->addItems(QSettings().value("shelf").toStringList());};
@@ -409,8 +432,9 @@ public:
         setWindowIcon(QIcon::fromTheme("preferences-desktop"));
         buildHorizon(this,nav,panes);
         deskPage(); graphics(); web(); phone(); migrate(); cloud(); storage(); pins();
-        section("Captions","audio-input-microphone","Live English captions");
+        section("Captions","audio-input-microphone","Live English captions","Desktop audio");
         text("Transcribe the default audio output on this computer in four-second chunks. No microphone, recording or network connection is needed. Close the caption window to stop.");
+        groupTitle("Local transcription");
         action("Show captions","media-playback-start",[this]{
             if(!captions) captions=new Captions;
             captions->show(); captions->raise();

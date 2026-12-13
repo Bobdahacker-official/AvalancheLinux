@@ -1,4 +1,4 @@
-# Avalanche Desktop · Ridge 3.5.1
+# Avalanche Desktop · Ridge 3.5.2
 
 These nine captures show Avalanche Desktop running on Alpine with Qt’s offscreen display. See the [desktop guide](../../PEAK.md) for setup.
 
@@ -37,3 +37,5 @@ These nine captures show Avalanche Desktop running on Alpine with Qt’s offscre
 ## English captions
 
 ![English captions](ridge-8.png)
+
+[System tools](../tools/) · [App Bridge](../bridge/)

@@ -49,7 +49,7 @@ public:
         line->setWordWrap(true);
         line->setTextFormat(Qt::PlainText);
         line->setAlignment(Qt::AlignCenter);
-        line->setStyleSheet("background:#151524;color:white;font-size:22px;padding:14px;border-radius:10px");
+        line->setStyleSheet("background:#202024;color:white;font-size:22px;padding:18px;border:1px solid #484850;border-radius:10px");
         box->addWidget(line);
         ggml_backend_load_all();
         auto cfg=whisper_context_default_params();

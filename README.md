@@ -1,14 +1,16 @@
-# Avalanche Linux Ridge 3.5.1
+# Avalanche Linux Ridge 3.5.2
 
 Ridge is an x86-64 desktop Linux distribution built from signed Alpine Linux packages. It combines the Linux kernel, musl libc, OpenRC and KDE Plasma with an Avalanche boot flow, searchable launcher, live-session workspace, guided installer, A/B update mechanism, backup tools and application compatibility hub.
 
 The system image contains 1,379 packages. It boots from BIOS or UEFI media and can run in QEMU or install to a PC. The desktop session is Plasma Wayland. Core system updates use Alpine packages through a signed update process. Desktop application packages are available through Discover and Flatpak.
 
-[![Avalanche Desktop showing cloud transfers in the Horizon theme](gallery/peak/ridge-5.png)](gallery/peak/)
+[![App Bridge showing Windows tools](gallery/bridge/Windows.png)](gallery/bridge/)
+
+**Already running Ridge 3.5?** [Install the interface update](PEAK.md#update-an-existing-ridge-desktop) to keep your existing installation. Browse [Desktop settings](gallery/peak/), [App Bridge](gallery/bridge/) and [System tools](gallery/tools/).
 
 ## Get started
 
-- [Download the Ridge 3.5.1 release](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.5.1)
+- [Download the Ridge 3.5.2 release](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.5.2)
 - [Download and verify the ISO](download-ridge.py)
 - [Run Ridge in QEMU](run-qemu.sh)
 - [Browse desktop screenshots](gallery/)
@@ -34,7 +36,11 @@ The hybrid ISO supports BIOS and standard UEFI boot. The default session runs fr
 
 ## Avalanche Desktop
 
-Open **Avalanche Desktop** from Start. The 3.5.1 update brings Start’s Horizon artwork, sidebar and icon cards to all nine pages. Select a page in the sidebar or use the arrow keys while the sidebar has focus.
+Open **Avalanche Desktop** from Start. Press **Ctrl + F** and search for a setting or action, such as “Steam”, “camera” or “pin files”. Press **Enter** to move to the matching navigation list. Press **Esc** in the search box to clear the filter.
+
+[![Graphics profiles and game settings](gallery/peak/ridge-1.png)](gallery/peak/)
+
+The [System console](gallery/tools/console.png) keeps maintenance shortcuts beside the live system report. [Backups](gallery/tools/backup.png) describes each selected operation. [File History](gallery/tools/history.png) puts search above saved versions and keeps restore controls beside the selection.
 
 | Page | What you can do |
 | --- | --- |
@@ -52,7 +58,7 @@ Open **Avalanche Desktop** from Start. The 3.5.1 update brings Start’s Horizon
 
 ## Plasma desktop and Avalanche Start
 
-Ridge 3.5.1 uses the Horizon desktop theme shown in the Ridge 3.3 gallery. The release uses the same Avalanche Start design, wallpaper collection, color controls and Plasma layout. Open **Avalanche Start** from the application menu or dock. Start includes a search field, app categories, a personalized Essentials page and Appearance controls.
+The Horizon color scheme uses charcoal surfaces, light text and soft violet focus indicators in Plasma and applications that follow KDE colors. Avalanche Start retains its original artwork and layout. Open **Avalanche Start** from the application menu or dock. Start includes a search field, app categories, a personalized Essentials page and Appearance controls.
 
 Type an app name or a task, then press Enter to open the first matching result. Browse Essentials, Work, Create, Play, Devices, Appearance or All apps. Search also finds installed apps by description and keywords.
 
@@ -278,11 +284,11 @@ qemu-img create -f qcow2 ridge.qcow2 32G
 
 ## Project links
 
-- [Ridge 3.5.1 release](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.5.1)
+- [Ridge 3.5.2 release](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.5.2)
 - [Source repository](https://github.com/Bobdahacker-official/AvalancheLinux)
 - [App Bridge guide](APP-BRIDGE.md)
 - [Horizon screenshots](gallery/)
 - [App Bridge screenshots](gallery/bridge/)
 - [Compatibility research](RESEARCH.md)
 - [Package inventory](package-versions.txt)
-- [Ridge 3.5.1 release build log](https://github.com/Bobdahacker-official/AvalancheLinux/blob/ridge-plasma-media/verification/ridge-3.5.1/assemble.log)
+- [Ridge 3.5.2 release build log](https://github.com/Bobdahacker-official/AvalancheLinux/blob/ridge-plasma-media/verification/ridge-3.5.2/assemble.log)

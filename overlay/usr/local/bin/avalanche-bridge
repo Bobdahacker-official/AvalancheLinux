@@ -6,12 +6,15 @@ import json
 import os
 import re
 import subprocess as sp
-import sys
 import zipfile
 import gi
 gi.require_version("Gtk","3.0")
+gi.require_version("GioUnix","2.0")
 from gi.repository import Gtk, Gdk, GLib, GioUnix
 
+import sys
+sys.path.insert(0, "/usr/local/libexec")
+import ridge_ui as ui
 GLib.set_prgname("avalanche-bridge")
 os.umask(0o077)
 home=Path.home()
@@ -81,38 +84,46 @@ def pin(mode,path,profile,name):
 class Window(Gtk.Window):
     def __init__(self):
         super().__init__(title="Avalanche App Bridge")
-        self.set_default_size(760,550)
+        self.set_default_size(940,640)
         self.set_icon_name("applications-other")
         self.connect("destroy",Gtk.main_quit)
-        header=Gtk.HeaderBar(title="App Bridge",show_close_button=True)
-        self.set_titlebar(header)
-        self.button(header,"Open file…",lambda *_:self.pick())
+        header=ui.setup(self,"App Bridge")
+        ui.style(self.button(header,"Open file…",lambda *_:self.pick()),"suggested-action")
         self.button(header,"Open bundle…",lambda *_:self.pick(True))
-        self.pages=Gtk.Notebook()
+        self.pages=ui.Navigator()
         self.add(self.pages)
         self.library=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8,margin=16)
         tabs=[("Windows",["winecfg","bottles","vm","remote"]),
               ("Games",["steam","faugus","dos"]),
               ("Android & Mac",["android","darling"]),
               ("Linux",["debian","fedora"])]
-        for title,modes in tabs:
+        icons=["computer","applications-games","smartphone","utilities-terminal"]
+        for (title,modes),icon in zip(tabs,icons):
             pane=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12,margin=20)
-            self.pages.append_page(pane,Gtk.Label(label=title))
+            scroll=Gtk.ScrolledWindow()
+            scroll.set_policy(Gtk.PolicyType.NEVER,Gtk.PolicyType.AUTOMATIC)
+            scroll.add(pane)
+            terms=" ".join(titles[m][0] for m in modes)
+            self.pages.page(title,icon,terms,scroll)
+            pane.add(ui.label(title,"heading"))
             self.line(pane,{"Windows":"Open an EXE or MSI above, or select a Windows installation ISO.",
                             "Games":"Choose GE-Proton when opening a Windows game. DOS games open in DOSBox.",
                             "Android & Mac":"Open an APK, Mach-O binary, .app folder or DMG image.",
                             "Linux":"Open a DEB, RPM, AppImage, Flatpak bundle or Flatpak reference."}[title])
+            rows=ui.style(ui.column(0),"surface")
+            pane.add(rows)
+            glyphs={"vm":"computer","remote":"network-server","winecfg":"preferences-system",
+                    "steam":"steam","bottles":"applications-other","android":"smartphone"}
             for mode in modes:
-                row=Gtk.Box(spacing=14)
-                pane.add(row)
-                b=self.button(row,titles[mode][0],lambda _,m=mode:self.choose([m]))
-                b.set_size_request(160,48)
-                self.line(row,titles[mode][1])
+                row=ui.record(rows,*titles[mode],glyphs.get(mode,icon))
+                b=self.button(row,"Open",lambda _,m=mode:self.choose([m]))
+                b.set_valign(Gtk.Align.CENTER)
+                b.get_accessible().set_name("Open "+titles[mode][0])
             if title=="Windows":
                 self.button(pane,"Find a program in a Wine profile…",lambda *_:self.pick(root=base/"wine"))
         scroll=Gtk.ScrolledWindow()
         scroll.add(self.library)
-        self.pages.append_page(scroll,Gtk.Label(label="Pinned"))
+        self.pages.page("Pinned","starred","library shortcuts",scroll)
         self.refresh()
         self.drag_dest_set(Gtk.DestDefaults.ALL,[],Gdk.DragAction.COPY)
         self.drag_dest_add_uri_targets()
@@ -161,6 +172,7 @@ class Window(Gtk.Window):
 
     def refresh(self):
         for child in self.library.get_children():child.destroy()
+        self.library.add(ui.label("Pinned applications","heading"))
         self.line(self.library,"Pinned applications also appear in the Plasma menu.")
         for item in sorted(pins.glob("*.json")):
             try:
@@ -171,7 +183,7 @@ class Window(Gtk.Window):
             self.library.add(row)
             self.line(row,f"{title}   ·   {titles[mode][0]}")
             self.button(row,"Open",lambda _,p=path,s=(mode,profile):self.open(p,s))
-            self.button(row,"Unpin",lambda _,f=item:self.remove(f))
+            ui.style(self.button(row,"Unpin",lambda _,f=item:self.remove(f)),"destructive-action")
         self.library.show_all()
 
     def remove(self,item):

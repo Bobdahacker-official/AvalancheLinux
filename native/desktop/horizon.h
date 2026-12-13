@@ -29,92 +29,116 @@ inline QIcon horizonIcon(const QString &name,int size){
     return result;
 }
 
-class HorizonBanner final : public QWidget {
-    QString title;
+
+// Let the model carry the searchable subtitle as well as the accessible text.
+class SectionDelegate final: public QStyledItemDelegate {
 public:
-    explicit HorizonBanner(const QString &name):title(name) {
-        setAccessibleName(name);
-        setFixedHeight(128);
+    using QStyledItemDelegate::QStyledItemDelegate;
+    QSize sizeHint(const QStyleOptionViewItem &o,const QModelIndex &) const override {
+        return {200,qMax(54,o.fontMetrics.height()*2+16)};
     }
-    void paintEvent(QPaintEvent *) override {
-        static const QPixmap panorama("/usr/share/backgrounds/avalanche/Horizon.jpg");
-        QPainter p(this);
-        p.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
-        QPainterPath clip;
-        clip.addRoundedRect(rect(),15,15);
-        p.setClipPath(clip);
-        p.fillRect(rect(),QColor("#453b69"));
-        if(!panorama.isNull()){
-            QSize scaled=panorama.size().scaled(size(),Qt::KeepAspectRatioByExpanding);
-            QRect target(QPoint((width()-scaled.width())/2,qRound((height()-scaled.height())*.39)),scaled);
-            p.drawPixmap(target,panorama);
+    void paint(QPainter *p,const QStyleOptionViewItem &o,const QModelIndex &i) const override {
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        auto box=o.rect.adjusted(0,2,0,-2);
+        bool selected=o.state & QStyle::State_Selected;
+        p->setPen(Qt::NoPen);
+        if(selected || (o.state & QStyle::State_MouseOver)){
+            p->setBrush(QColor(selected?"#404048":"#34343b"));
+            p->drawRoundedRect(box,8,8);
         }
-        QFont heading=font();
-        heading.setWeight(QFont::ExtraBold);
-        heading.setPixelSize(25);
-        p.setFont(heading);
-        auto box=rect().adjusted(22,0,-22,0);
-        int flags=Qt::AlignVCenter|Qt::AlignLeft|Qt::TextWordWrap;
-        for(int i=4;i>0;--i){
-            p.setPen(QColor(22,14,38,48));
-            p.drawText(box.translated(0,i),flags,title);
+        if(selected){
+            p->setBrush(QColor("#c5b4ff"));
+            p->drawRoundedRect(QRect(box.x(),box.center().y()-10,3,20),1.5,1.5);
         }
-        p.setPen(Qt::white);
-        p.drawText(box,flags,title);
+        auto icon=qvariant_cast<QIcon>(i.data(Qt::DecorationRole));
+        icon.paint(p,QRect(box.x()+13,box.center().y()-11,22,22));
+        auto text=box.adjusted(46,0,-6,0);
+        auto font=o.font;
+        font.setWeight(QFont::DemiBold);
+        p->setFont(font);
+        p->setPen(QColor("#f6f6f8"));
+        p->drawText(text.adjusted(0,0,0,-18),Qt::AlignVCenter,i.data().toString());
+        font.setWeight(QFont::Normal);
+        font.setPixelSize(12);
+        p->setFont(font);
+        p->setPen(QColor("#c0bec9"));
+        p->drawText(text.adjusted(0,19,0,0),Qt::AlignVCenter,
+                    p->fontMetrics().elidedText(i.data(Qt::UserRole).toString(),Qt::ElideRight,text.width()));
+        p->restore();
     }
 };
 
 inline void buildHorizon(QWidget *window,QListWidget *nav,QStackedWidget *panes){
-    window->resize(902,636);
+    window->resize(944,620);
     window->setObjectName("studio");
     auto row=new QHBoxLayout(window);
     row->setContentsMargins(0,0,0,0);
     row->setSpacing(0);
     auto bar=new QWidget;
     bar->setObjectName("rail");
-    bar->setFixedWidth(182);
+    bar->setFixedWidth(236);
     auto rail=new QVBoxLayout(bar);
-    rail->setContentsMargins(12,17,12,16);
-    rail->setSpacing(16);
-    auto brand=new QHBoxLayout;
-    brand->setContentsMargins(10,0,0,0);
-    brand->setSpacing(10);
-    auto logo=new QLabel;
-    QIcon mark("/usr/share/icons/hicolor/scalable/apps/avalanche-start.svg");
-    logo->setPixmap(mark.pixmap(32,32));
-    brand->addWidget(logo);
-    auto label=new QLabel("Avalanche");
-    label->setObjectName("brand");
-    brand->addWidget(label,1);
-    rail->addLayout(brand);
+    rail->setContentsMargins(10,14,10,10);
+    rail->setSpacing(10);
+    auto search=new QLineEdit;
+    search->setPlaceholderText("Find a setting");
+    search->setAccessibleName("Find a setting");
+    search->setClearButtonEnabled(true);
+    search->addAction(horizonIcon("edit-find",16),QLineEdit::LeadingPosition);
+    rail->addWidget(search);
+    auto empty=new QLabel("No settings found");
+    empty->setAlignment(Qt::AlignCenter);
+    empty->hide();
+    rail->addWidget(empty);
     nav->setObjectName("nav");
-    nav->setIconSize(QSize(18,18));
+    nav->setItemDelegate(new SectionDelegate(nav));
+    nav->setMouseTracking(true);
     nav->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     nav->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     rail->addWidget(nav,1);
-    auto version=new QLabel("Ridge  3.5   ·   Plasma");
-    version->setObjectName("version");
-    version->setAlignment(Qt::AlignCenter);
-    rail->addWidget(version);
     row->addWidget(bar);
     row->addWidget(panes,1);
+    auto find=new QShortcut(QKeySequence::Find,window);
+    QObject::connect(find,&QShortcut::activated,search,[search]{search->setFocus();search->selectAll();});
+    auto reset=new QShortcut(QKeySequence(Qt::Key_Escape),search);
+    reset->setContext(Qt::WidgetShortcut);
+    QObject::connect(reset,&QShortcut::activated,search,[search,nav]{search->clear();nav->setFocus();});
+    QObject::connect(search,&QLineEdit::textChanged,window,[nav,empty,panes](QString q){
+        int first=-1;
+        for(int n=0;n<nav->count();++n){
+            auto item=nav->item(n);
+            QString terms=item->text()+" "+item->data(Qt::UserRole).toString()+" "+item->toolTip();
+            for(auto action:panes->widget(n)->findChildren<QToolButton*>()) terms+=" "+action->text();
+            bool match=terms.contains(q.trimmed(),Qt::CaseInsensitive);
+            item->setHidden(!match);
+            if(match && first<0) first=n;
+        }
+        empty->setVisible(first<0);
+        if(first>=0 && (!nav->currentItem() || nav->currentItem()->isHidden())) nav->setCurrentRow(first);
+    });
+    QObject::connect(search,&QLineEdit::returnPressed,nav,[nav]{nav->setFocus();});
     window->setStyleSheet(R"(
-        QWidget { color:#f6f4ff; font-size:14px; }
-        #studio, #page, QScrollArea { background:#171623; border:none; }
-        #rail, QListWidget#nav { background:#201f30; border:none; padding:0; }
-        #brand { font-size:16px; font-weight:bold; }
-        #version { color:#bbb3d6; font-size:13px; }
-        QListWidget { background:#262538; border:none; border-radius:10px; padding:6px; }
-        QListWidget::item { padding:9px; border-radius:10px; }
-        QListWidget#nav::item { padding:12px 10px; margin:2px 0; }
-        QListWidget::item:hover { background:#383451; }
-        QListWidget::item:selected { background:#453b69; color:white; }
-        QToolButton { background:#262538; padding:8px; border:1px solid transparent; border-radius:10px; }
-        QToolButton:hover { background:#3c3857; }
-        QToolButton:pressed { background:#453b69; }
-        QLineEdit,QComboBox,QComboBox QAbstractItemView { background:#29283a; padding:9px 12px; border:1px solid #403d55; border-radius:12px; }
-        QToolButton:focus,QLineEdit:focus,QComboBox:focus { border-color:#aa95f4; }
-        QComboBox:disabled { color:#aaa4bf; }
-        QCheckBox { padding:5px 0; }
+        QWidget { color:#f4f4f6; font-size:14px; }
+        #studio,#page,QScrollArea,QDialog { background:#202024; border:none; }
+        #rail { background:#29292e; border-right:1px solid #18181b; }
+        QListWidget#nav { background:transparent; border:none; padding:0; outline:0; }
+        #heading { font-size:25px; font-weight:700; padding:0 0 4px; }
+        #subhead { font-weight:600; padding-top:8px; }
+        #detail { color:#c3c3cc; }
+        QListWidget { background:#2c2c31; border:1px solid #3b3b41; border-radius:10px; padding:4px; }
+        QListWidget::item { padding:10px; border-bottom:1px solid #3b3b41; }
+        QListWidget::item:hover { background:#35353b; }
+        QListWidget::item:selected { background:#454250; color:white; }
+        QToolButton,QPushButton { background:#343439; border:1px solid #494950; padding:8px 12px; border-radius:8px; }
+        QToolButton[primary="true"] { background:#574778; border-color:#786598; }
+        QToolButton[danger="true"] { color:#ffa7a4; }
+        QToolButton:hover,QPushButton:hover { background:#484850; }
+        QToolButton:pressed { background:#24242b; }
+        QLineEdit,QComboBox,QComboBox QAbstractItemView { background:#2d2d32; padding:9px 12px; border:1px solid #45454c; border-radius:8px; }
+        #rail QLineEdit { background:#212126; }
+        QToolButton:focus,QPushButton:focus,QLineEdit:focus,QComboBox:focus,QListWidget:focus { border-color:#b7a7ed; }
+        QComboBox:disabled { color:#929199; }
+        QCheckBox { padding:6px 0; }
     )");
 }

@@ -38,8 +38,12 @@ def window():
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
 
+    import sys
+    sys.path.insert(0, "/usr/local/libexec")
+    import ridge_ui as ui
     app = Gtk.Window(title="Avalanche Backups")
-    app.set_default_size(560, -1)
+    ui.setup(app, "Backups")
+    app.set_default_size(620, -1)
     app.connect("destroy", Gtk.main_quit)
     grid = Gtk.Grid(column_spacing=12, row_spacing=12, margin=18)
     repository = Gtk.FileChooserButton(title="Select a backup folder",
@@ -83,7 +87,26 @@ def window():
     action.connect("changed", action_changed)
     action_changed()
     button.connect("clicked", launch)
-    app.add(grid)
+    body = ui.column(12, margin=24)
+    body.add(ui.label("Encrypted backups", "heading"))
+    summary = ui.label("")
+    body.add(summary)
+    descriptions = {
+        "backup": "Save a snapshot of your home folder to an existing repository.",
+        "init": "Create a new repository and set its encryption password in Terminal.",
+        "snapshots": "View the dates and identifiers of your saved snapshots.",
+        "check": "Check the repository for missing or damaged data.",
+        "restore": "Copy the newest snapshot into a separate empty folder."
+    }
+    def describe(*_):
+        summary.set_text(descriptions[action.get_active_id()])
+    action.connect("changed", describe)
+    describe()
+    panel = ui.style(ui.column(0), "surface")
+    panel.add(grid)
+    body.add(panel)
+    ui.style(button, "suggested-action")
+    app.add(body)
     app.show_all()
     Gtk.main()
 

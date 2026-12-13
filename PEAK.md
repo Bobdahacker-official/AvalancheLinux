@@ -1,18 +1,20 @@
-# Ridge 3.5.1 · Peak
+# Ridge 3.5.2 · Peak
 
 Choose **Avalanche Desktop** in Start. Each section controls one part of your desktop. Launch **Live Captions**, **File Shelf** or **GPU and Game Profiles** directly from Plasma search.
 
-## Update the launcher on Ridge 3.5
+## Update an existing Ridge desktop
 
-For the desktop UI alone, download [avalanche-desktop-3.5.1.tar.gz](https://raw.githubusercontent.com/Bobdahacker-official/AvalancheLinux/66e4ac7b28184fa90bff766458ee66a3de20a1ce/downloads/3.5.1/avalanche-desktop-3.5.1.tar.gz). Close Avalanche Desktop and run these commands as your regular user from the download folder.
+[Download the interface update](https://raw.githubusercontent.com/Bobdahacker-official/AvalancheLinux/407c083d341dafd9bd0c8449c826039be169db31/downloads/3.5.2/avalanche-interface-3.5.2.tar.gz) for Ridge 3.5 or 3.5.1. Close the Avalanche apps and run these commands in your download folder as your regular user.
 
 ```sh
-tar -xzf avalanche-desktop-3.5.1.tar.gz
-cd avalanche-desktop-3.5.1
-sha256sum -c SHA256SUMS && ./install-user.sh
+tar -xzf avalanche-interface-3.5.2.tar.gz
+cd avalanche-interface-3.5.2
+sha256sum -c SHA256SUMS && python3 install-interface.py
 ```
 
-Open **Avalanche Desktop** from Start. The update installs a per-user launcher and binary. It keeps the system copy, saved profiles and Plasma settings. The [3.5.1 ISO](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.5.1) includes the new UI system-wide.
+Reopen the apps from Start. Sign out and back in to refresh Plasma colors. The update installs user launchers for Desktop, Captions, App Bridge, Console, File History and Backups. It leaves the system copies and Start in place. Run `python3 install-interface.py --restore` from the same folder to restore the previous launchers and palette.
+
+The [3.5.2 ISO](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.5.2) includes the changes system-wide. To rebuild the smaller archive from a compiled desktop binary, run `tools/package-interface.sh /path/to/ridge-desktop` from the repository root.
 
 ## NVIDIA and hybrid laptops
 

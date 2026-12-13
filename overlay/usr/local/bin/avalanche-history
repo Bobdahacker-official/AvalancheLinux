@@ -136,36 +136,50 @@ def window(selected):
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk, GLib
+    import sys
+    sys.path.insert(0, "/usr/local/libexec")
+    import ridge_ui as ui
     win = Gtk.Window(title="File History")
-    win.set_default_size(780, 480)
+    header = ui.setup(win, "File History")
+    win.set_default_size(860, 520)
     win.connect("destroy", Gtk.main_quit)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=18)
     win.add(box)
     bar = Gtk.Box(spacing=8)
+    box.add(ui.label("Saved versions", "heading"))
     box.pack_start(bar, False, False, 0)
     search = Gtk.SearchEntry(placeholder_text="Search files, including deleted items")
     if selected:
         search.set_text(os.path.relpath(selected, home))
     bar.pack_start(search, True, True, 0)
     save = Gtk.Button(label="Save now")
-    bar.add(save)
+    header.pack_start(ui.style(save, "suggested-action"))
     paused = store / "paused"
     auto = Gtk.CheckButton(label="Automatic history")
     auto.set_active(not paused.exists())
     auto.connect("toggled", lambda b: paused.unlink(missing_ok=True) if b.get_active() else paused.touch())
-    bar.add(auto)
+    header.pack_end(auto)
     model = Gtk.ListStore(int, str, str, str)
     table = Gtk.TreeView(model=model)
     for idx, title in enumerate(("File", "Saved", "Size"), 1):
         cell = Gtk.CellRendererText()
+        cell.set_padding(12, 10)
         col = Gtk.TreeViewColumn(title, cell, text=idx)
         if idx == 1:
             col.set_expand(True)
             cell.set_property("ellipsize", 2)
         table.append_column(col)
     scroll = Gtk.ScrolledWindow()
+    ui.style(scroll, "surface")
     scroll.add(table)
-    box.pack_start(scroll, True, True, 0)
+    empty = ui.label("")
+    empty.set_halign(Gtk.Align.CENTER)
+    empty.set_valign(Gtk.Align.CENTER)
+    empty.set_no_show_all(True)
+    layer = Gtk.Overlay()
+    layer.add(scroll)
+    layer.add_overlay(empty)
+    box.pack_start(layer, True, True, 0)
     status = Gtk.Label(xalign=0, wrap=True)
     box.add(status)
     actions = Gtk.Box(spacing=12)
@@ -182,6 +196,8 @@ def window(selected):
         for n, path, date, size in versions():
             if query in path.casefold():
                 model.append((n, path, date, GLib.format_size(size)))
+        empty.set_text("No matching files" if query else "Save a version to see it here.")
+        empty.set_visible(not len(model))
         status.set_text(f"{len(model)} versions  ·  " + "  ·  ".join(str(p.relative_to(home)) for p in roots))
 
     def snapshot(*_):

@@ -14,7 +14,7 @@ def read(path, default="Unavailable"):
         return default
 
 
-def report():
+def details():
     mode = read("/run/avalanche/mode", "Installed system")
     device = read("/run/avalanche/boot-device")
     firmware = "UEFI" if Path("/sys/firmware/efi").exists() else "BIOS"
@@ -23,23 +23,30 @@ def report():
     free = f"{shutil.disk_usage('/home').free // 1048576:,} MiB"
     workspace = read("/run/avalanche/workspace-status", "Available from the live ISO")
     interfaces = []
-    for item in sorted(Path("/sys/class/net").iterdir()):
+    for item in sorted(Path("/sys/class/net").glob("*")):
         if item.name != "lo":
-            interfaces.append(f"  {item.name}   {read(item / 'operstate')}")
+            interfaces.append((item.name, read(item / "operstate")))
     slot = read("/run/avalanche/slot", "Live")
     services = []
     for name in ("networkmanager", "nftables", "chronyd", "bluetooth", "cupsd"):
+        if not Path("/sbin/rc-service").is_file():
+            services.append((name, "Unavailable"))
+            continue
         result = subprocess.run(["/sbin/rc-service", name, "status"], stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, check=False)
-        services.append(f"  {name:16} {'running' if result.returncode == 0 else 'inactive'}")
-    return "\n".join([
-        f"Session       {mode}", f"Boot media    {device}",
-        f"Firmware      {firmware}", f"Linux         {platform.release()}",
-        f"System slot   {slot}", f"Memory        {memory}", f"Home free     {free}",
-        f"Workspace     {workspace}", "",
-        "Network interfaces", *(interfaces or ["  No interfaces detected"]), "",
-        "System services", *services,
-    ])
+        services.append((name, "running" if result.returncode == 0 else "inactive"))
+    return {
+        "System": [("Session", mode), ("Boot media", device), ("Firmware", firmware),
+                   ("Linux", platform.release()), ("System slot", slot), ("Memory", memory),
+                   ("Home free", free), ("Workspace", workspace)],
+        "Network interfaces": interfaces or [("Interfaces", "None detected")],
+        "System services": services,
+    }
+
+
+def report():
+    return "\n\n".join(group+"\n"+"\n".join(f"{key:18} {value}" for key, value in rows)
+                        for group, rows in details().items())
 
 
 def window():
@@ -47,25 +54,50 @@ def window():
     gi.require_version("Gtk", "3.0")
     gi.require_version("Gdk", "3.0")
     from gi.repository import Gdk, Gtk
+    import sys
+    sys.path.insert(0, "/usr/local/libexec")
+    import ridge_ui as ui
     app = Gtk.Window(title="Avalanche Console")
-    app.set_default_size(720, 510)
+    app.set_default_size(930, 600)
     app.connect("destroy", Gtk.main_quit)
-    header = Gtk.HeaderBar(title="Avalanche Console", subtitle="System health and maintenance")
-    header.set_show_close_button(True)
-    app.set_titlebar(header)
+    header = ui.setup(app, "System console")
     refresh = Gtk.Button(label="Refresh")
     copy = Gtk.Button(label="Copy report")
     header.pack_start(refresh)
     header.pack_end(copy)
-    body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-    body.set_border_width(18)
+    actions = ui.style(ui.column(0, width_request=212), "rail")
+    actions.set_border_width(14)
+    actions.add(ui.label("Maintenance", "group-title"))
+    tools = ui.column(8, margin_top=14)
+    actions.add(tools)
+    body = ui.column(12, margin=24)
     scroller = Gtk.ScrolledWindow()
-    display = Gtk.TextView(editable=False, cursor_visible=False, monospace=True)
-    display.set_left_margin(12)
-    display.set_top_margin(10)
-    scroller.add(display)
-    body.pack_start(scroller, True, True, 0)
-    actions = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, row_spacing=8, column_spacing=8)
+    scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    scroller.add(body)
+    layout = Gtk.Box()
+    side = Gtk.ScrolledWindow()
+    side.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    side.set_min_content_width(224)
+    side.add(actions)
+    layout.add(side)
+    layout.pack_start(scroller, True, True, 0)
+    app.add(layout)
+
+    def update(*_):
+        for child in body.get_children():
+            child.destroy()
+        for index, (group, rows) in enumerate(details().items()):
+            body.add(ui.label(group, "group-title" if index else "heading"))
+            panel = ui.style(ui.column(0), "surface")
+            body.add(panel)
+            for key, value in rows:
+                row = ui.record(panel, key, "")
+                result = ui.label(value, "positive" if value in ("up", "running") else "detail")
+                result.set_selectable(True)
+                result.set_xalign(1)
+                result.set_max_width_chars(42)
+                row.add(result)
+        body.show_all()
     commands = [
         ("Network", ["kcmshell6", "kcm_networkmanagement"]),
         ("Sound", ["kcmshell6", "kcm_pulseaudio"]),
@@ -92,12 +124,10 @@ def window():
         if command[0] in {"sudo", "flatpak"}:
             command = ["konsole", "--hold", "-e", *command]
         button.connect("clicked", lambda _, command=command: subprocess.Popen(command))
-        actions.add(button)
-    body.pack_start(actions, False, False, 0)
-    refresh.connect("clicked", lambda *_: display.get_buffer().set_text(report()))
+        tools.add(button)
+    refresh.connect("clicked", update)
     copy.connect("clicked", lambda *_: Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(report(), -1))
-    display.get_buffer().set_text(report())
-    app.add(body)
+    update()
     app.show_all()
     Gtk.main()
 
