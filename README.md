@@ -1,92 +1,166 @@
-# Avalanche Linux Ridge
+# Avalanche Linux Ridge 3.4
 
-Ridge is an x86-64 desktop assembled from signed Alpine packages. Avalanche supplies early boot, workspace handling, installation, A/B system boot management, and the Console and Backup applications. Linux, musl, OpenRC, KDE Plasma, and the bundled desktop applications come from their upstream projects through Alpine.
+Ridge is an x86-64 desktop Linux distribution built from signed Alpine Linux packages. It combines the Linux kernel, musl libc, OpenRC and KDE Plasma with an Avalanche boot flow, searchable launcher, live-session workspace, graphical installer, A/B update mechanism, backup tools and application compatibility hub.
 
-## Ridge 3.4 · App Bridge
+The system image contains 1,317 packages. It boots from BIOS or UEFI media and can run in QEMU or install to a PC. The desktop session is Plasma Wayland. Core system updates use Alpine packages through a signed update process. Desktop application packages are available through Discover and Flatpak.
 
-Run `python3 download-ridge.py` from this checkout to download and verify the ISO. Then run `./run-qemu.sh`. The [release page](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.4.0) also provides both parts for manual download.
+## Get started
 
-Open **App Bridge** in Avalanche Start or from Dolphin. Choose a Windows, Android, Linux, DOS or experimental macOS application. Bridge selects compatible launch paths and lets you pin programs to Plasma. Windows guests use QEMU, and RemoteApp can connect to a configured Windows server.
+- [Download the Ridge 3.4 release](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.4.0)
+- [Download and verify the ISO](download-ridge.py)
+- [Run Ridge in QEMU](run-qemu.sh)
+- [Browse desktop screenshots](gallery/)
+- [Browse App Bridge screenshots](gallery/bridge/)
+- [Browse the complete package inventory](package-versions.txt)
+- [Read the compatibility research](RESEARCH.md#ridge-34-compatibility-research)
+- [Read the App Bridge guide](APP-BRIDGE.md)
 
-[App Bridge screenshots](gallery/bridge/) · [Runtime guide and first-use downloads](APP-BRIDGE.md) · [Package inventory](package-versions.txt) · [Design references](RESEARCH.md#ridge-34-compatibility-research)
+Ridge’s ISO is larger than GitHub’s 2 GiB per-file limit. The release contains two ISO parts and a downloader. In a checkout, run:
 
-## Horizon desktop
+```sh
+python3 download-ridge.py
+./run-qemu.sh
+```
 
-[Browse the Ridge 3.3 Horizon desktop screenshots](gallery/)
+The downloader streams the two parts into a single ISO and checks the individual part digests and final SHA-256. For a manual QEMU setup, provide at least 4 GiB of RAM, two CPUs, a display adapter and a user-mode network interface. To add audio and USB devices, pass additional QEMU options to the launcher.
 
-[![Avalanche Horizon desktop](gallery/09-Horizon.png)](gallery/)
+```sh
+./run-qemu.sh avalanche-ridge-desktop-amd64.iso -device qemu-xhci
+```
 
-Open **Avalanche Start** from the dock or application menu. Type part of an app name or task and press Enter. Choose **Appearance** to switch between Horizon, Fjord and Dune or change window colors. Press **Meta + W** for the window overview, **Meta + E** for files, or **Alt + Space** for Plasma search.
+The hybrid ISO supports BIOS and standard UEFI boot. The default session runs from memory. Save work to another disk or prepare a persistent workspace before rebooting.
 
-| What you want to do | Where to start |
+## Plasma desktop and Avalanche Start
+
+Ridge 3.4 uses the Horizon desktop theme shown in the Ridge 3.3 gallery. The release uses the same Avalanche Start design, wallpaper collection, color controls and Plasma layout. Open **Avalanche Start** from the application menu or dock. Start includes a search field, app categories, a personalized Essentials page and Appearance controls.
+
+Type an app name or a task, then press Enter to open the first matching result. Browse Essentials, Work, Create, Play, Devices, Appearance or All apps. Search also finds installed apps by description and keywords.
+
+| Shortcut | Action |
 | --- | --- |
-| Write, present or annotate a PDF | LibreOffice Writer, Calc, Impress, Draw and Okular |
-| Draw, edit pictures or import photographs | Inkscape, KolourPaint, Gwenview and Kamera |
-| Listen, watch or play | Elisa, Kasts, Celluloid and KPatience |
-| Get online and organize accounts | Firefox ESR, Thunderbird and KeePassXC |
-| Edit source files or work remotely | Kate, Konsole, OpenSSH and SSHFS |
-| Pair a phone | Choose Phone Sharing on a trusted network and pair in KDE Connect |
-| Connect a printer or scan documents | Plasma printer settings and Document Scanner with AirScan |
-| Add software or review app access | Discover and the Flatpak permissions page in System Settings |
+| Meta + W | Plasma window overview |
+| Meta + E | Open Files |
+| Alt + Space | Plasma search |
+| Enter in Start | Open the first search result |
+| Esc in Start | Clear the search, then close Start |
 
-The live session opens Start on first login. The live account has no password for interactive unlocking, so idle locking and resume locking are disabled in live mode. The installer removes this override for installed accounts. Appearance choices persist on installed systems and persistent home volumes. File History automatically keeps local versions of visible files under Documents, Desktop and Pictures. Use its checkbox to pause capture. The store is limited to 1 GiB and 10,000 versions, with a 128 MiB cap per file. Use Avalanche Backups for a separate encrypted copy.
+Appearance lets you choose the Horizon, Fjord or Dune wallpaper. Select the Horizon, Breeze Light or Breeze Dark color scheme. On installed systems these choices remain with the user profile.
 
-## Start
+The desktop uses a floating application dock, Plasma panel, notification area, virtual desktop pager, digital clock and show-desktop control. Dolphin manages files and removable storage. Konsole provides a terminal. System Settings manages hardware and Plasma preferences. Discover installs Flatpak applications and shows supported device firmware updates.
 
-[Download the Ridge ISO and launcher](https://github.com/Bobdahacker-official/AvalancheLinux/releases/latest).
+### Included applications
 
-Boot the hybrid ISO from USB or run `sh run-qemu.sh avalanche-ridge-desktop-amd64.iso`. Use 4 GiB of RAM for the desktop and a blank disk of at least 24 GiB for installation. The ISO boots on BIOS and standard UEFI systems.
+Ridge includes a ready-to-use desktop set.
 
-The Plasma Wayland desktop includes Firefox ESR, Thunderbird, LibreOffice Writer, Calc and Impress, Atril PDF Reader, Celluloid, and Dolphin. The applications menu also includes Bluetooth, printer setup, and sound controls. NetworkManager handles Ethernet, Wi-Fi and OpenVPN connections. PipeWire handles audio, and the system enables a stateful firewall at startup.
+| Task | Applications |
+| --- | --- |
+| Web and email | Firefox ESR, Thunderbird |
+| Office and documents | LibreOffice Writer, Calc, Impress and Draw; Okular; Atril |
+| Files, archives and images | Dolphin, Ark, Gwenview, KolourPaint, Inkscape |
+| Audio and video | Elisa, Kasts, Celluloid |
+| Development and terminal | Kate, Konsole, OpenSSH |
+| Passwords and games | KeePassXC, KPatience |
+| Devices | KDE Connect, Kamera, Document Scanner |
+| Applications and firmware | Discover, Flatpak, fwupd |
 
-The default session keeps filesystem changes in RAM. Open **Avalanche Console**
-from the applications menu for boot mode, firmware, Linux version, available
-space, and network-interface state. Run `avalanche-console --text` for the same
-report in a terminal.
+Availability in the menu depends on the installed desktop entries. Start omits hidden system components and applications that the image does not contain.
+
+### File access and history
+
+Dolphin can browse removable disks, MTP phones, SMB shares and supported network locations through KDE I/O. Connect phones with KDE Connect for trusted-network file sharing and device actions. SSHFS is available for remote filesystems.
+
+File History keeps local versions of visible files under Documents, Desktop and Pictures. Use the history control to pause capture. Storage is limited to 1 GiB, 10,000 versions and 128 MiB per file. File History is a local version store, not a separate backup.
+
+## App Bridge and Windows compatibility
+
+Open **App Bridge** from Start or right-click a file in Dolphin and choose **Open in App Bridge**. Drag a file onto its window or select it with the file chooser. Bridge inspects file headers, offers available runtimes and can create Plasma launchers for pinned programs.
+
+| Application or file | Ridge route |
+| --- | --- |
+| Windows EXE or MSI | Wine 11.21, GE-Proton or a saved Wine profile |
+| Windows games | UMU 1.4.4, GE-Proton through Faugus, Bottles or Steam |
+| Windows installation media | QEMU with UEFI firmware, TPM 2.0, NAT networking and a virtual disk |
+| Windows RemoteApp | FreeRDP to a configured Remote Desktop server |
+| Android APK | Waydroid with downloadable vanilla Android images |
+| Debian packages | Debian Distrobox with APT and desktop-export support |
+| Fedora RPM packages | Fedora Distrobox with DNF and desktop-export support |
+| AppImage | Extraction and execution in the Debian environment |
+| Flatpak bundles and references | Per-user Flatpak installation |
+| DOS applications and games | DOSBox Staging |
+| macOS app bundles and Mach-O files | Optional Darling environment in Ubuntu |
+| Apple disk images | 7-Zip extraction |
+
+Wine and DOSBox are included. UMU is included, while GE-Proton and its runtime download when selected. Waydroid downloads Android images on first setup. Linux package environments download their upstream container images as needed. Darling is an optional preview.
+
+Bridge stores user-owned profiles and shortcuts. Wine profiles separate application settings and dependencies. Pin a portable executable from its launch chooser. For an installer, complete installation, browse to its installed executable in the Wine profile, and pin that executable. Removing a launcher keeps its application data.
+
+For a QEMU Windows guest, choose the ISO and complete normal Windows installation. The virtual machine has 4 GiB RAM, two CPUs, a sparse 96 GiB disk, UEFI and TPM. Hardware virtualization uses KVM when available and allowed. The virtual network uses NAT. The optional RDP forwarding listens on the host’s loopback port 3390.
+
+FreeRDP RemoteApp connects to a server that already has Remote Desktop Services enabled and an application published. An empty application alias requests the full desktop. A Windows license and installation media are supplied by the user.
+
+Android apps run inside Waydroid. Use an x86-compatible APK or a universal package. Waydroid needs a Wayland session and administrator access for initial image setup. Apps that require ARM translation or Google Play services need those separately.
+
+Debian and Fedora packages install inside their respective containers instead of changing Ridge’s host package database. Export their desktop entries to add them to Plasma. Flatpak installs run in the user’s Flatpak installation. The app’s upstream permissions still govern its access.
+
+Darling runs as an opt-in container preview. Its nested namespaces, mount behavior, GUI frameworks and application coverage depend on the app and environment. DMG support extracts supported image contents so an app can be chosen separately.
+
+See [APP-BRIDGE.md](APP-BRIDGE.md) for first-use steps, Windows profiles, virtual machines, RemoteApp setup and per-route details.
+
+## Start, network and devices
+
+NetworkManager handles Ethernet, Wi-Fi, VPN profiles and mobile broadband integrations. Configure networks from the panel applet or **System Settings → Network**. OpenVPN and OpenConnect editor support is included. A stateful nftables firewall starts with the system. KDE Connect traffic is accepted only for interfaces in the trusted `home` firewall zone. KDE Connect discovery is permitted only on a network you explicitly mark as trusted through Phone Sharing.
+
+PipeWire and WirePlumber handle sound. Plasma Sound Settings selects speakers, microphones and Bluetooth audio. Bluetooth, power profiles and UPower support are included. The system starts printing services and provides printer setup and scanning applications. Discover can display firmware offers supported by fwupd.
+
+The image includes Intel, AMD and common Wi-Fi firmware packages, Mesa drivers, Intel and AMD microcode, and Nouveau/NVK components for open NVIDIA graphics support. Additional device firmware is listed in [package-versions.txt](package-versions.txt). Open Console for a live report of the kernel, boot mode, memory, free space, network interfaces and service status.
+
+## First login and live-session choices
+
+The live session opens Avalanche Start on first login. The live account has no password for interactive unlocking, so idle and resume locking are disabled in the live session. Installation removes the live-session lock override and creates a password-protected administrator account.
+
+By default, system changes in the live session are stored in RAM and disappear at shutdown. Choose one of these options when you need to keep changes:
+
+- **Persistent workspace** keeps the home directory on a labeled ext4 volume while the operating system remains live.
+- **Disk installation** installs a writable system and home to a Btrfs volume.
 
 ### Persistent workspace
 
-Open **Prepare Workspace** in Avalanche Console. Choose an existing unmounted
-ext4 volume, then confirm its device path to set the `AVALANCHE_DATA` label.
-This action changes the label and keeps the files on the volume. Select
-**Persistent workspace** from the next boot menu. Ridge uses the volume for
-`/home` and keeps system changes in RAM. Avalanche Console reports the selected
-device or the reason temporary mode was used. Run `avalanche-workspace` to list
-ext4 volumes, labels, and mount status in a terminal.
+Open **Prepare Workspace** in Avalanche Console. Choose an existing, unmounted ext4 volume and confirm its device path to set its label to `AVALANCHE_DATA`. The volume’s files stay on the disk. Select **Persistent workspace** in the next boot menu. Ridge mounts the volume as `/home`; system changes remain in RAM.
 
-### Disk installation
+Console reports the selected workspace or why temporary mode was used. In a terminal, run `avalanche-workspace` to list ext4 volumes, labels and mount states.
 
-Open **Install Ridge** in Avalanche Console or run
-`sudo /usr/local/sbin/avalanche-install` from the live session. Choose a blank,
-writable disk of at least 24 GiB. Enter an administrator name and password,
-then choose a separate disk passphrase and type the device path to confirm partitioning. The installer creates a LUKS2 volume with Argon2id-protected keys and Btrfs subvolumes for the system slots and home. Both slots use space from the same pool. BIOS and UEFI boot files live on separate readable partitions. At boot, enter the disk passphrase before Plasma can start.
+### Install to a blank disk
 
-The early boot prompt uses the US keyboard layout. Choose 12–128 printable ASCII characters you can type on that layout. The default prompt is on the display. For a serial-only boot, append `avalanche.unlock-console=ttyS0` to the Linux command in GRUB. Use `--no-encryption` for a fresh Btrfs installation without a disk passphrase. To create and attach a test disk in QEMU:
+Open **Install Ridge** in Console or run `sudo /usr/local/sbin/avalanche-install`. Choose a writable, unused disk of at least 24 GiB. Confirm the target device, provide an administrator username and password, and choose a separate disk passphrase.
 
-```sh
-qemu-img create -f qcow2 ridge.qcow2 32G
-./run-qemu.sh avalanche-ridge-desktop-amd64.iso -drive file=ridge.qcow2,if=virtio,format=qcow2
-qemu-system-x86_64 -machine q35 -m 4096 -smp 2 \
-  -nic user,model=virtio-net-pci -device ich9-intel-hda -device hda-duplex \
-  -drive file=ridge.qcow2,if=virtio,format=qcow2
-```
+The default layout creates a GPT partition table, a 256 MiB EFI System Partition, a 768 MiB boot partition and a Btrfs system partition. The system partition is encrypted with LUKS2 and Argon2id by default. Btrfs contains system slots and a shared home subvolume. BIOS and UEFI boot files are stored on the separate boot partition. Enter the passphrase at startup before the desktop loads.
 
-### Install alongside another operating system
+The early passphrase prompt uses the US keyboard layout. Choose a passphrase of 12–128 printable ASCII characters that you can type on that layout. It appears on the display during entry. For a serial-only boot, add `avalanche.unlock-console=ttyS0` to the Linux command in GRUB.
 
-Boot the live image in UEFI mode. In advance, set aside an empty partition of at least 768 MiB for Ridge boot files and an empty partition of at least 24 GiB for the encrypted system. Retain the existing FAT EFI System Partition. Install Ridge prompts for all three devices when you choose alongside mode. The command form is:
+For an unencrypted Btrfs installation on a blank disk, add `--no-encryption`. The confirmation prompt still asks you to verify the target before formatting.
+
+### Install alongside an existing system
+
+Boot the live image in UEFI mode. Prepare three devices on the same disk:
+
+1. An existing FAT EFI System Partition with at least 16 MiB of free space.
+2. An unused boot partition of at least 768 MiB.
+3. An unused system partition of at least 24 GiB.
+
+The EFI partition is retained. The boot and system partitions are formatted. Review device paths with `lsblk` before confirming.
 
 ```sh
 sudo avalanche-install --disk /dev/nvme0n1 \
   --alongside /dev/nvme0n1p1 /dev/nvme0n1p6 /dev/nvme0n1p7
 ```
 
-Review the actual partition paths with `lsblk` before confirming them. The installer formats the two empty partitions and adds `EFI/Avalanche` to the existing EFI partition. The existing default boot entry keeps its position. Select **Avalanche Linux** in the firmware boot menu. Partition resizing is a separate operation.
+Ridge installs its loader under `EFI/Avalanche` and keeps the existing firmware boot entry order. Choose **Avalanche Linux** in the firmware boot menu. Partition resizing is a separate operation.
 
-To move from an older installation, mount its home filesystem read-only and include `--import-home /mnt/old-home/alice` in the installer command. This copies Alice's data into the newly created account. The older filesystem is left available for recovery.
+To import a previous home directory, mount the source filesystem read-only and specify its mounted path with `--import-home`. For example, `--import-home /mnt/old-home/alice` copies the old user’s files into the newly created account. The source filesystem is not deleted.
 
-### Owner-managed Secure Boot
+## Secure Boot
 
-Start an encrypted Ridge installation in UEFI mode. Prepare an owner RSA signing key and certificate on a trusted system. Keep a recoverable copy of the key and your existing firmware trust material.
+Secure Boot is owner-managed. Start with an encrypted installation in UEFI mode. Prepare an RSA key and certificate on a trusted computer. Keep a recoverable copy of the private key and existing firmware trust settings.
 
 ```sh
 openssl req -new -x509 -newkey rsa:3072 -sha256 -days 3650 -nodes \
@@ -96,63 +170,106 @@ openssl x509 -in owner.pem -outform DER -out owner.cer
 sudo avalanche-secure-boot --disk /dev/nvme0n1 --key owner.key --cert owner.pem
 ```
 
-Use the firmware's key management to add `owner.cer` to **db**, its trusted signature database. Preserve your other trusted keys and then enable Secure Boot. Choose **Avalanche Ridge Secure A** or the secured entry for the currently confirmed slot. The tool signs the kernel, initramfs, and command line together, and retains the private key on encrypted Ridge storage for later updates. It makes the confirmed signed entry the default and keeps other operating system entries available. Initial live media still boots with Secure Boot disabled.
+Add `owner.cer` to the firmware’s **db** trust database while preserving other keys, then enable Secure Boot. Choose the **Avalanche Ridge Secure A** entry or the secured entry for the confirmed slot.
 
-Provisioning signs the currently confirmed slot. The first signed upgrade builds the other slot with the same key and schedules the trial through UEFI BootNext. Confirming moves the verified slot to the first position in BootOrder. An unconfirmed trial is consumed by firmware, so the subsequent boot follows the existing order. The EFI partition needs space for both signed images.
+The tool signs the kernel, initramfs and command line. The private key is retained on encrypted Ridge storage so future system slots can be signed. Signed updates use UEFI BootNext for a one-time trial. Confirming an update moves the selected slot to the front of the firmware BootOrder. The EFI partition needs room for both signed images.
 
-### Run Debian applications and update laptop firmware
+The initial live ISO boots with Secure Boot disabled. This setup is for users managing their own firmware trust keys.
 
-Open **Debian Apps** in Plasma to create a Debian environment with rootless Podman and Distrobox. The first start downloads an upstream Debian image. Install packages with `sudo apt install PACKAGE` inside the environment. Run `distrobox-export --app APP` there to add its launcher to Plasma. The container has your user's access to your home directory, so install software you trust. Use Discover and Flatpak for apps that offer that distribution method.
+## Updates and recovery
 
-Open Plasma's battery settings to choose from the power profiles your hardware exposes. Discover can show firmware offers for devices supported by fwupd. Use `fwupdmgr get-devices` to see the detected devices or `fwupdmgr get-updates` to check for updates. First boot after switching firmware trust may affect which UEFI capsule routes are available.
+On an installed Btrfs system, use **Stage updates** in Console or run:
 
-### Updates and recovery
+```sh
+sudo avalanche-update check
+sudo avalanche-update upgrade
+sudo reboot
+sudo avalanche-update status
+sudo avalanche-update confirm
+```
 
-Use **Stage updates** in Avalanche Console or run `sudo avalanche-update upgrade`. On Btrfs, Ridge creates a copy-on-write snapshot of the current root for the inactive slot and applies updates from the configured signed Alpine repositories there. Ext4 installations retain their existing copy-based update path. The next boot tries the candidate once. After logging in and checking the desktop, select **Confirm boot** or run `sudo avalanche-update confirm`. A restart before confirmation returns to the confirmed system. Both slots share `/home`. **Roll back** selects the other bootable slot for one trial.
+Ridge snapshots the active system into the inactive slot and applies signed Alpine repository updates there. The next boot tries that slot once. After checking the desktop, confirm it. If the new slot fails to boot or is not confirmed, the next boot returns to the confirmed system. Console also offers **Roll back** to select the other bootable slot for one boot.
 
-Discover installs desktop applications. Select **Enable Flathub** in Console to add the Flathub remote for your account.
+Ext4 installations keep their existing copy-based system update path. Both installed slots share `/home`. Keep enough space on the boot partition for the system images and firmware files.
 
-To pilot COSMIC, run `sudo avalanche-update upgrade --cosmic`, reboot, and select its session in SDDM. Switch sessions at sign-in. This requires access to the configured Alpine community repository.
+Discover installs desktop applications separately from the system update mechanism. Select **Enable Flathub** in Console to add the Flathub remote to the current user installation. Then use Discover to browse Flatpak apps and their permissions.
 
-### Recover encrypted files
+### Recover files from an encrypted installation
 
-Boot the live ISO and use `lsblk -o NAME,MODEL,SIZE,FSTYPE,UUID` to identify the partition with FSTYPE `crypto_LUKS`. Substitute its path below. The commands open the container and mount the shared home read-only.
+Boot the live ISO. Use `lsblk -o NAME,MODEL,SIZE,FSTYPE,UUID` to identify the `crypto_LUKS` partition. Open it read-only and mount the shared home subvolume:
 
 ```sh
 sudo cryptsetup open --readonly /dev/nvme0n1p4 ridge-recovery
 sudo mkdir -p /mnt/ridge-recovery
-sudo mount -t btrfs -o ro,nologreplay,subvol=home /dev/mapper/ridge-recovery /mnt/ridge-recovery
-# Copy the files you need to another storage device.
+sudo mount -t btrfs -o ro,nologreplay,subvol=home \
+  /dev/mapper/ridge-recovery /mnt/ridge-recovery
+# Copy needed files to another storage device.
 sudo umount /mnt/ridge-recovery
 sudo cryptsetup close ridge-recovery
 ```
 
-Keep the disk passphrase and a separate backup. Earlier ext4 installations keep their layout and need a backup and a fresh installation to adopt encryption.
+Earlier ext4 installations retain their existing disk layout. To adopt the encrypted Btrfs layout, back up the home directory and install Ridge afresh.
 
-Open **Avalanche Backups** from Console to initialize an encrypted restic repository on a mounted drive, back up your home directory, check repository integrity, or restore the newest snapshot into an empty folder. The terminal asks for the repository password. Keep it with your recovery credentials. To restore a specific snapshot, use:
+## Backups
+
+Open **Avalanche Backups** from Console. Choose a mounted backup folder, then initialize an encrypted Restic repository, back up the home directory, list snapshots, verify the repository, or restore the newest snapshot to an empty directory. The terminal prompts for the repository password.
+
+Keep the repository password with your recovery information. A backup on the same physical disk does not protect against disk failure. Use a separate drive or remote destination supported by Restic.
 
 ```sh
+avalanche-backup init /media/backup/ridge
+avalanche-backup backup /media/backup/ridge
 avalanche-backup snapshots /media/backup/ridge
-avalanche-backup restore /media/backup/ridge --snapshot SNAPSHOT_ID --destination /path/to/empty/folder
+avalanche-backup check /media/backup/ridge
+avalanche-backup restore /media/backup/ridge \
+  --snapshot latest --destination /path/to/empty/folder
 ```
 
-The installed desktop can mount removable drives and browse SMB shares and MTP phones from Dolphin. Use **Printers**, **Sound**, and **Network** in Console to open the matching settings.
+The graphical backup action opens a terminal for the repository password and progress. The command-line actions are `init`, `backup`, `snapshots`, `check` and `restore`. Restore requires an existing, empty destination directory. Use a mounted backup folder outside your home directory.
 
-- `absolute /path` lists a directory or reads up to ten lines with the caller’s permissions.
-- `sudo shnow /usr/bin/program arguments` executes an absolute program path as root.
+## Shell and administration
 
-## Build
+The live guest account uses the restricted `sh6` command interface:
 
-Use an amd64 Linux host with a static-capable C compiler, make, binutils, Bash, Python 3, curl, GNU tar and coreutils, util-linux user namespaces, xorriso, squashfs-tools, ISOLINUX, Syslinux BIOS modules, GRUB x86-64 EFI tools, mtools, and gzip.
+- `help` lists the supported command names.
+- `absolute /path` lists a directory’s immediate contents or prints the first ten lines of a file using the guest’s permissions.
+- `shnow /path --args /path` executes the first absolute path and passes the second path as its argument.
+- `clear`, `reboot` and `shutdown` control the terminal or machine.
+
+After installation, the administrator account uses the normal shell. Use `sudo` for administrative commands. The live account, installer account and installed administrator are separate system states.
+
+## Build Ridge from source
+
+Build on an amd64 Linux host with a C compiler, make, binutils, Bash, Python 3, curl, GNU tar, coreutils, user namespaces, xorriso, squashfs-tools, ISOLINUX, Syslinux BIOS modules, GRUB x86-64 EFI tools, mtools and gzip.
 
 ```sh
 ./bootstrap.sh build/root
 ./assemble.sh build/root avalanche-ridge-desktop-amd64.iso
 ```
 
-The bootstrap extracts only the signing keys from a checksum-pinned upstream key carrier. APK verifies the packages and populates the empty root. The assembler uses Avalanche's initramfs, the selected Linux storage modules, a SquashFS system image, and separate BIOS and UEFI boot entries. The [research notes](RESEARCH.md) document the design.
+The bootstrap extracts Alpine signing keys from a checksum-pinned upstream archive. APK verifies the packages before populating the new root. The assembler builds the initramfs, SquashFS root image and BIOS and UEFI boot structures.
 
-Run `python3 smoke.py avalanche-ridge-desktop-amd64.iso` to test the live desktop in QEMU. Add `--uefi --usb` to test the raw USB layout with OVMF.
+- `packages.txt` lists selected packages.
+- `package-versions.txt` records the package versions used for the release.
+- `RESEARCH.md` contains references and design notes.
+- `smoke.py` exercises the desktop in QEMU.
+- `test-features.py` runs installer and workspace scenarios on scratch disk images.
 
-Use `test-features.py` with a scratch disk image to exercise the installer or
-the workspace boot entries under QEMU. Its `--help` lists the scenarios.
+The QEMU launcher is `run-qemu.sh`. Example disk creation:
+
+```sh
+qemu-img create -f qcow2 ridge.qcow2 32G
+./run-qemu.sh avalanche-ridge-desktop-amd64.iso \
+  -drive file=ridge.qcow2,if=virtio,format=qcow2
+```
+
+## Project links
+
+- [Ridge 3.4 release](https://github.com/Bobdahacker-official/AvalancheLinux/releases/tag/ridge-desktop-v3.4.0)
+- [Source repository](https://github.com/Bobdahacker-official/AvalancheLinux)
+- [App Bridge guide](APP-BRIDGE.md)
+- [Horizon screenshots](gallery/)
+- [App Bridge screenshots](gallery/bridge/)
+- [Compatibility research](RESEARCH.md)
+- [Package inventory](package-versions.txt)
+- [Ridge 3.4 release build log](https://github.com/Bobdahacker-official/AvalancheLinux/blob/ridge-plasma-media/verification/ridge-3.4/assemble.log)
