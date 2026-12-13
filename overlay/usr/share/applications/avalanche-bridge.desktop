@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=App Bridge
+Comment=Open Windows, Android, macOS and Linux apps
+Icon=applications-other
+Exec=/usr/local/bin/avalanche-bridge %f
+Categories=Utility;System;
+Keywords=Wine;Proton;GE-Proton;Android;Waydroid;Darling;Windows;Linux;Steam;DOSBox;Flatpak;Fedora;AppImage;RemoteApp;
+MimeType=application/vnd.microsoft.portable-executable;application/x-ms-dos-executable;application/x-dosexec;application/x-msdownload;application/x-msi;application/vnd.android.package-archive;application/vnd.debian.binary-package;application/x-rpm;application/vnd.appimage;application/x-iso9660-appimage;application/x-ms-ne-executable;application/vnd.flatpak;application/vnd.flatpak.ref;application/x-apple-diskimage;application/x-cd-image;application/x-iso9660-image;application/x-mach-binary;

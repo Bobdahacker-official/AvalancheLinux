@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Service
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+MimeType=all/all;
+X-KDE-Protocols=file
+X-KDE-RequiredNumberOfUrls=1
+Actions=bridge;
+
+[Desktop Action bridge]
+Name=Open in App Bridge
+Icon=applications-other
+Exec=/usr/local/bin/avalanche-bridge %f

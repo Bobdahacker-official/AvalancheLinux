@@ -2,9 +2,15 @@
 
 Ridge is an x86-64 desktop assembled from signed Alpine packages. Avalanche supplies early boot, workspace handling, installation, A/B system boot management, and the Console and Backup applications. Linux, musl, OpenRC, KDE Plasma, and the bundled desktop applications come from their upstream projects through Alpine.
 
+## Ridge 3.4 · App Bridge
+
+Open **App Bridge** in Avalanche Start or from Dolphin. Choose a Windows, Android, Linux, DOS or experimental macOS application. Bridge selects compatible launch paths and lets you pin programs to Plasma. Windows guests use QEMU, and RemoteApp can connect to a configured Windows server.
+
+[App Bridge screenshots](gallery/bridge/) · [Runtime guide and first-use downloads](APP-BRIDGE.md) · [Package inventory](package-versions.txt) · [Design references](RESEARCH.md#ridge-34-compatibility-research)
+
 ## Horizon desktop
 
-[Browse the live desktop screenshots](gallery/)
+[Browse the Ridge 3.3 Horizon desktop screenshots](gallery/)
 
 [![Avalanche Horizon desktop](gallery/09-Horizon.png)](gallery/)
 

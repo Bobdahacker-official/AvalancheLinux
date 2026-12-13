@@ -18,7 +18,7 @@ versions=("$tree"/lib/modules/*)
 cat "$iso/boot/intel-ucode.img" "$iso/boot/amd-ucode.img" > "$iso/boot/initramfs.gz"
 "$here/make-initramfs.sh" "$tree" "${versions[0]##*/}" >> "$iso/boot/initramfs.gz"
 mksquashfs "$tree" "$iso/system.squashfs" -all-root -noappend -comp zstd \
-    -Xcompression-level 6 -processors "${BUILD_JOBS:-2}" -no-progress -e boot
+    -b 1M -Xcompression-level 15 -processors "${BUILD_JOBS:-2}" -no-progress -e boot
 printf 'Avalanche Linux Ridge\n' > "$iso/avalanche.id"
 cp "$bootfiles/isolinux.bin" "$syslinux/ldlinux.c32" "$iso/isolinux/"
 cp "$here/isolinux.cfg" "$iso/isolinux/isolinux.cfg"

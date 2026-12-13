@@ -1,0 +1,228 @@
+#!/usr/bin/python3
+"""Avalanche App Bridge. Run as the signed-in desktop user."""
+import fcntl
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess as sp
+import sys
+import tempfile
+import time
+import zipfile
+
+HOME = Path.home()
+BASE = HOME / ".local/share/avalanche-bridge"
+FAUGUS = "io.github.Faugus.faugus-launcher"
+DARLING_SHA = "27469ef3932da2e91dd7fb34b70e3628a3e54b7af9fb5480051f44af35eca1fd"
+IMAGES = {"debian": "docker.io/library/debian:bookworm",
+          "fedora": "registry.fedoraproject.org/fedora:latest",
+          "darling": "docker.io/library/ubuntu:24.04"}
+os.umask(0o077)
+
+
+def run(*args, **opts):
+    return sp.run([str(a) for a in args], check=True, **opts)
+
+
+def text(*args):
+    return run(*args, stdout=sp.PIPE, text=True).stdout.strip()
+
+
+def flatpak(app=None):
+    run("flatpak", "remote-add", "--user", "--if-not-exists", "flathub",
+        "https://dl.flathub.org/repo/flathub.flatpakrepo")
+    if app and sp.run(["flatpak","info","--user",app],capture_output=True).returncode:
+        run("flatpak", "install", "--user", "flathub", app)
+
+
+def box(name):
+    tag = "avalanche-" + name
+    if sp.run(["podman","container","exists",tag]).returncode:
+        run("distrobox","create","--name",tag,"--image",IMAGES[name],"--yes","--no-entry")
+    return ["distrobox","enter",tag,"--"]
+
+
+def stage(path):
+    """Distrobox shares the home directory, not every host mount."""
+    if path.is_relative_to(HOME):
+        return path
+    target = BASE / "imports" / hashlib.sha256(os.fsencode(path)).hexdigest()[:16] / path.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_dir():
+        shutil.copytree(path, target, dirs_exist_ok=True, symlinks=True)
+    else:
+        shutil.copyfile(path, target)
+    return target
+
+
+def install_linux(path, deb):
+    local = stage(path)
+    prefix = box("debian" if deb else "fedora")
+    if deb:
+        package = text(*prefix, "dpkg-deb", "-f", local, "Package").splitlines()[-1]
+        run(*prefix,"sudo","apt-get","update")
+        run(*prefix,"sudo","apt-get","install",local)
+        listing = text(*prefix,"dpkg-query","-L",package)
+    else:
+        run(*prefix,"sudo","dnf","install",local)
+        listing = text(*prefix,"rpm","-qlp",local)
+    for file in listing.splitlines():
+        if re.fullmatch(r"/usr/share/applications/[A-Za-z0-9_.+-]+\.desktop",file):
+            run(*prefix,"distrobox-export","--app",file)
+
+
+def android(path):
+    if not all((Path("/var/lib/waydroid/images")/f).exists() for f in ("system.img","vendor.img")):
+        run("sudo","waydroid","init","-s","VANILLA")
+    if sp.run(["rc-service","waydroid-container","status"],capture_output=True).returncode:
+        run("sudo","rc-service","waydroid-container","start")
+    if "RUNNING" not in text("waydroid","status"):
+        with (BASE/"android.log").open("a") as log:
+            sp.Popen(["waydroid","session","start"],stdin=sp.DEVNULL,stdout=log,stderr=log,
+                     start_new_session=True)
+    for _ in range(120):
+        if "RUNNING" in text("waydroid","status") and sp.run(["waydroid","prop","get","sys.boot_completed"],capture_output=True,text=True).stdout.strip()=="1":
+            break
+        time.sleep(1)
+    else:
+        raise RuntimeError("Android did not finish starting. See " + str(BASE/"android.log"))
+    if path:
+        run("waydroid","app","install",path)
+    run("waydroid","show-full-ui")
+
+
+def darling(path):
+    prefix = box("darling")
+    if sp.run([*prefix,"test","-x","/usr/bin/darling"]).returncode:
+        with tempfile.TemporaryDirectory(dir=BASE) as tmp:
+            archive = Path(tmp)/"darling.zip"
+            run("curl","-fL","--retry","3","-o",archive,
+                "https://github.com/darlinghq/darling/releases/download/v0.1.20260608/debs_20260608.zip")
+            with archive.open("rb") as data:
+                if hashlib.file_digest(data,"sha256").hexdigest()!=DARLING_SHA:
+                    raise ValueError("Darling archive checksum mismatch")
+            with zipfile.ZipFile(archive) as z:
+                packages = [z.extract(s,tmp) for s in z.namelist() if s.endswith("_amd64.deb")]
+            run(*prefix,"sudo","apt-get","update")
+            run(*prefix,"sudo","apt-get","install",*packages)
+    if path is None:
+        run(*prefix,"darling","shell")
+        return
+    target = "/Volumes/SystemRoot" + str(stage(path))
+    if path.is_dir():
+        run(*prefix,"darling","shell","open",target)
+    else:
+        run(*prefix,"darling","shell",target)
+
+
+def machine(iso):
+    d = BASE/"windows-vm"
+    d.mkdir(exist_ok=True)
+    with (d/"lock").open("a") as lock, tempfile.TemporaryDirectory() as temp:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        disk = d/"system.qcow2"
+        if not disk.exists():
+            if not iso:
+                raise ValueError("Select a Windows installation ISO first.")
+            run("qemu-img","create","-f","qcow2",disk,"96G")
+        firmware = Path("/usr/share/OVMF")
+        if not (d/"vars.fd").exists():
+            shutil.copyfile(firmware/"OVMF_VARS.fd",d/"vars.fd")
+        sock = Path(temp)/"tpm.sock"
+        accel = ["-accel","kvm","-cpu","host"] if os.access("/dev/kvm",os.R_OK|os.W_OK) else ["-accel","tcg","-cpu","max"]
+        cmd = ["qemu-system-x86_64","-name","Avalanche Windows","-machine","q35",*accel,
+               "-m","4096","-smp","2","-display","gtk","-vga","std",
+               "-drive",f"if=pflash,readonly=on,format=raw,file={firmware}/OVMF_CODE.fd",
+               "-drive","if=pflash,format=raw,file=vars.fd","-drive","file=system.qcow2,format=qcow2,if=ide",
+               "-device","qemu-xhci","-device","usb-tablet","-device","ich9-intel-hda",
+               "-audiodev","pipewire,id=sound","-device","hda-duplex,audiodev=sound",
+               "-chardev",f"socket,id=chrtpm,path={sock}","-tpmdev","emulator,id=tpm0,chardev=chrtpm",
+               "-device","tpm-tis,tpmdev=tpm0","-nic","user,model=e1000e,hostfwd=tcp:127.0.0.1:3390-:3389"]
+        if iso:
+            cmd += ["-cdrom",str(iso).replace(",",",,"),"-boot","once=d"]
+        tpm = sp.Popen(["swtpm","socket","--tpm2","--tpmstate","dir=.","--ctrl",
+                        f"type=unixio,path={sock}"],cwd=d)
+        try:
+            for _ in range(100):
+                if sock.exists():break
+                if tpm.poll() is not None:raise RuntimeError("TPM failed to start")
+                time.sleep(.05)
+            run(*cmd,cwd=d)
+        finally:
+            if tpm.poll() is None:tpm.terminate()
+            tpm.wait()
+
+
+def main(mode, file="", profile="default"):
+    if os.getuid()==0:
+        raise RuntimeError("Open App Bridge from your desktop account.")
+    BASE.mkdir(parents=True,exist_ok=True)
+    if mode=="remote":
+        if not re.fullmatch(r"[A-Za-z0-9._-]+(?::[0-9]{1,5})?",file):
+            raise ValueError("Enter a hostname or IPv4 address with optional port")
+        args = ["xfreerdp3", "/v:"+file, "/dynamic-resolution", "/sound"]
+        if profile:
+            if not re.fullmatch(r"[A-Za-z0-9_. -]+",profile):
+                raise ValueError("Use a published RemoteApp alias")
+            args.append("/app:program:||"+profile)
+        return run(*args)
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}",profile):
+        raise ValueError("Invalid profile")
+    path = Path(file).resolve(strict=True) if file else None
+    if mode in ("wine","msi","winecfg"):
+        pfx=BASE/"wine"/profile
+        pfx.mkdir(parents=True,exist_ok=True)
+        cmd=["winecfg"] if mode=="winecfg" else (["wine","msiexec","/i",path] if mode=="msi" else ["wine",path])
+        run(*cmd,env=dict(os.environ,WINEPREFIX=str(pfx)),cwd=path.parent if path else HOME)
+    elif mode=="proton":
+        flatpak(FAUGUS)
+        exe=stage(path)
+        runner=BASE/"umu-run"
+        shutil.copyfile("/usr/local/libexec/umu-run",runner)
+        pfx=BASE/"proton"/profile
+        pfx.mkdir(parents=True,exist_ok=True)
+        run("flatpak","run","--user","--command=python3","--env=PROTONPATH=GE-Proton",
+            "--env=GAMEID=umu-default",f"--env=WINEPREFIX={pfx}",FAUGUS,runner,exe,cwd=exe.parent)
+    elif mode in ("steam","faugus","bottles"):
+        app={"steam":"com.valvesoftware.Steam","faugus":FAUGUS,"bottles":"com.usebottles.bottles"}[mode]
+        flatpak(app)
+        run("flatpak","run","--user",app)
+    elif mode=="android":android(path)
+    elif mode=="dos":run("dosbox",path,"-exit") if path else run("dosbox")
+    elif mode in ("deb","rpm"):install_linux(path,mode=="deb")
+    elif mode in ("debian","fedora"):run(*box(mode),"bash","-l")
+    elif mode=="appimage":
+        source=stage(path)
+        folder=BASE/"appimages"/profile
+        folder.mkdir(parents=True,exist_ok=True)
+        target=folder/"program.AppImage"
+        if source!=target:
+            with tempfile.NamedTemporaryFile(dir=folder,delete=False) as temp:
+                with source.open("rb") as src:shutil.copyfileobj(src,temp)
+            os.chmod(temp.name,0o700)
+            os.replace(temp.name,target)
+        prefix=box("debian")
+        run(*prefix,"env","APPIMAGE_EXTRACT_AND_RUN=1",target,"--appimage-extract-and-run")
+    elif mode in ("flatpak","flatpakref"):
+        flatpak()
+        run("flatpak","install","--user","--from" if mode=="flatpakref" else "--bundle",path)
+    elif mode=="darling":darling(path)
+    elif mode=="dmg":
+        parent=HOME/"Downloads"
+        parent.mkdir(exist_ok=True)
+        dest=Path(tempfile.mkdtemp(prefix="Mac image ",dir=parent))
+        run("7zz","x","-o"+str(dest),"--",path)
+        run("dolphin",dest)
+    elif mode=="vm":machine(path)
+    else:raise ValueError("Unknown runtime")
+
+
+if __name__=="__main__":
+    try:
+        main(*sys.argv[1:])
+    except (OSError,RuntimeError,ValueError,sp.CalledProcessError,zipfile.BadZipFile) as exc:
+        print("App Bridge —",exc,file=sys.stderr)
+        if sys.stdin.isatty():input("Press Enter to close.")
+        sys.exit(1)

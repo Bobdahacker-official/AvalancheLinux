@@ -1,0 +1,257 @@
+#!/usr/bin/python3
+"""Desktop file routing and launch profiles for Avalanche."""
+from pathlib import Path
+import hashlib
+import json
+import os
+import re
+import subprocess as sp
+import sys
+import zipfile
+import gi
+gi.require_version("Gtk","3.0")
+from gi.repository import Gtk, Gdk, GLib, GioUnix
+
+GLib.set_prgname("avalanche-bridge")
+os.umask(0o077)
+home=Path.home()
+base=home/".local/share/avalanche-bridge"
+pins=base/"pins"
+pins.mkdir(parents=True,exist_ok=True)
+apps=home/".local/share/applications"
+worker="/usr/local/libexec/bridge-runtime"
+routes={"windows":["wine","proton"],"msi":["msi","proton"],"android":["android"],
+        "appimage":["appimage"],"deb":["deb"],"rpm":["rpm"],"iso":["vm"],
+        "flatpak":["flatpak"],"flatpakref":["flatpakref"],"mach":["darling"],
+        "app":["darling"],"dmg":["dmg"],"dos":["dos"]}
+titles={
+ "wine":("Wine","Run an EXE in its own Windows profile."),
+ "msi":("Windows Installer","Install with Wine. Browse the profile afterwards to pin an installed program."),
+ "winecfg":("Wine settings","Configure the Windows version, drives and libraries for the selected profile."),
+ "proton":("GE-Proton","UMU runs the game in the Faugus Flatpak runtime. First launch downloads the runtime and GE-Proton."),
+ "android":("Android","Waydroid downloads its Android images on first use. Requires Wayland and administrator approval. Use x86 or universal APKs."),
+ "deb":("Debian","Install with APT in Debian and export application shortcuts to Plasma."),
+ "rpm":("Fedora","Install with DNF in Fedora and export application shortcuts to Plasma."),
+ "appimage":("AppImage","Run a modern extract-and-run AppImage in the Debian environment."),
+ "darling":("Darling preview","Install the verified Darling packages in an Ubuntu container. macOS command-line support is experimental. Graphical apps may fail."),
+ "dmg":("Extract disk image","Unpack a supported DMG into a new folder in Downloads. Select an extracted .app through Open bundle."),
+ "vm":("Windows VM","Use your Windows ISO to install into a private 96 GiB sparse disk. Needs 4 GiB guest memory. Start without media after installation."),
+ "remote":("RemoteApp","Connect to a Windows RDP server. Enter a published RemoteApp alias or leave blank for the desktop. Local VM forwarding uses 127.0.0.1:3390."),
+ "dos":("DOSBox Staging","Open a DOS session or run a DOS program from its folder."),
+ "debian":("Debian shell","Open the shared Debian environment. First run pulls its image."),
+ "fedora":("Fedora shell","Open a Fedora environment. First run pulls its image."),
+ "flatpak":("Flatpak","Install this application bundle for your account."),
+ "flatpakref":("Flatpak reference","Install the application and dependencies referenced by this file."),
+ "steam":("Steam","Install or launch Steam from Flathub for your account."),
+ "bottles":("Bottles","Manage Windows applications and dependencies with Bottles from Flathub."),
+ "faugus":("Faugus","Manage games, Wine versions and Proton runners with Faugus from Flathub.")}
+suggestions=[("notepad++|npp\\.|vscode|vs_code","Kate","org.kde.kate"),
+             ("firefox|chrome|brave","Firefox","org.mozilla.firefox-esr"),
+             ("acrobat|adobe.reader|acrord|sumatra","Okular","org.kde.okular"),
+             ("office|winword","LibreOffice","libreoffice-startcenter"),
+             ("winrar|7z[0-9]|winzip","Ark","org.kde.ark"),
+             ("vlc|media.player","Celluloid","io.github.celluloid_player.Celluloid"),
+             ("keepass","KeePassXC","org.keepassxc.KeePassXC"),
+             ("inkscape|illustrator","Inkscape","org.inkscape.Inkscape")]
+
+
+def identify(p):
+    if p.is_dir() and p.suffix.lower()==".app" and (p/"Contents/Info.plist").is_file():
+        return "app"
+    check=sp.run(["/usr/local/libexec/ridge-identify",p],capture_output=True,text=True)
+    kind=check.stdout.strip()
+    if kind=="android":
+        with zipfile.ZipFile(p) as apk:
+            apk.getinfo("AndroidManifest.xml")
+    if kind not in routes:raise ValueError("No supported application format found in this file.")
+    return kind
+
+
+def pin(mode,path,profile,name):
+    record=json.dumps([mode,str(path),profile,name])
+    uid=hashlib.sha256(record.encode()).hexdigest()[:24]
+    (pins/(uid+".json")).write_text(record)
+    apps.mkdir(parents=True,exist_ok=True)
+    label=" ".join(name.split()).replace(chr(92),"").strip() or "Bridge app"
+    (apps/("avalanche-"+uid+".desktop")).write_text(
+        f"[Desktop Entry]\nType=Application\nName={label}\nIcon=application-x-executable\n"
+        f"Exec=/usr/local/bin/avalanche-bridge --open {uid}\nCategories=Utility;\n")
+
+
+class Window(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Avalanche App Bridge")
+        self.set_default_size(760,550)
+        self.set_icon_name("applications-other")
+        self.connect("destroy",Gtk.main_quit)
+        header=Gtk.HeaderBar(title="App Bridge",show_close_button=True)
+        self.set_titlebar(header)
+        self.button(header,"Open file…",lambda *_:self.pick())
+        self.button(header,"Open bundle…",lambda *_:self.pick(True))
+        self.pages=Gtk.Notebook()
+        self.add(self.pages)
+        self.library=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8,margin=16)
+        tabs=[("Windows",["winecfg","bottles","vm","remote"]),
+              ("Games",["steam","faugus","dos"]),
+              ("Android & Mac",["android","darling"]),
+              ("Linux",["debian","fedora"])]
+        for title,modes in tabs:
+            pane=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12,margin=20)
+            self.pages.append_page(pane,Gtk.Label(label=title))
+            self.line(pane,{"Windows":"Open an EXE or MSI above, or select a Windows installation ISO.",
+                            "Games":"Choose GE-Proton when opening a Windows game. DOS games open in DOSBox.",
+                            "Android & Mac":"Open an APK, Mach-O binary, .app folder or DMG image.",
+                            "Linux":"Open a DEB, RPM, AppImage, Flatpak bundle or Flatpak reference."}[title])
+            for mode in modes:
+                row=Gtk.Box(spacing=14)
+                pane.add(row)
+                b=self.button(row,titles[mode][0],lambda _,m=mode:self.choose([m]))
+                b.set_size_request(160,48)
+                self.line(row,titles[mode][1])
+            if title=="Windows":
+                self.button(pane,"Find a program in a Wine profile…",lambda *_:self.pick(root=base/"wine"))
+        scroll=Gtk.ScrolledWindow()
+        scroll.add(self.library)
+        self.pages.append_page(scroll,Gtk.Label(label="Pinned"))
+        self.refresh()
+        self.drag_dest_set(Gtk.DestDefaults.ALL,[],Gdk.DragAction.COPY)
+        self.drag_dest_add_uri_targets()
+        self.connect("drag-data-received",self.drop)
+
+    def line(self,box,text):
+        l=Gtk.Label(label=text,xalign=0,wrap=True,hexpand=True,max_width_chars=60)
+        box.add(l)
+        return l
+
+    def button(self,box,label,fn):
+        b=Gtk.Button(label=label)
+        b.connect("clicked",fn)
+        if isinstance(box,Gtk.HeaderBar):box.pack_start(b)
+        else:box.add(b)
+        return b
+
+    def error(self,message):
+        alert=Gtk.MessageDialog(transient_for=self,modal=True,message_type=Gtk.MessageType.ERROR,
+                                buttons=Gtk.ButtonsType.CLOSE,text="App Bridge")
+        alert.format_secondary_text(str(message))
+        alert.run()
+        alert.destroy()
+
+    def drop(self,widget,context,x,y,data,info,timestamp):
+        for uri in data.get_uris():
+            if uri.startswith("file://"):
+                self.open(GLib.filename_from_uri(uri)[0])
+                break
+
+    def pick(self,folder=False,root=None):
+        action=Gtk.FileChooserAction.SELECT_FOLDER if folder else Gtk.FileChooserAction.OPEN
+        dialog=Gtk.FileChooserNative.new("Choose an application",self,action,"Open","Cancel")
+        if root:
+            root.mkdir(parents=True,exist_ok=True)
+            dialog.set_current_folder(str(root))
+        if dialog.run()==Gtk.ResponseType.ACCEPT:
+            self.open(dialog.get_filename())
+        dialog.destroy()
+
+    def open(self,file,saved=None):
+        try:
+            p=Path(file).resolve(strict=True)
+            self.choose(routes[identify(p)],p,saved)
+        except (ValueError,OSError,KeyError,zipfile.BadZipFile) as exc:self.error(exc)
+
+    def refresh(self):
+        for child in self.library.get_children():child.destroy()
+        self.line(self.library,"Pinned applications also appear in the Plasma menu.")
+        for item in sorted(pins.glob("*.json")):
+            try:
+                mode,path,profile,title=json.loads(item.read_text())
+                if mode not in titles:continue
+            except (OSError,TypeError,ValueError):continue
+            row=Gtk.Box(spacing=12)
+            self.library.add(row)
+            self.line(row,f"{title}   ·   {titles[mode][0]}")
+            self.button(row,"Open",lambda _,p=path,s=(mode,profile):self.open(p,s))
+            self.button(row,"Unpin",lambda _,f=item:self.remove(f))
+        self.library.show_all()
+
+    def remove(self,item):
+        (apps/("avalanche-"+item.stem+".desktop")).unlink(missing_ok=True)
+        item.unlink(missing_ok=True)
+        self.refresh()
+
+    def choose(self,modes,p=None,saved=None):
+        dialog=Gtk.Dialog(title=p.name if p else titles[modes[0]][0],transient_for=self,modal=True)
+        dialog.set_default_size(510,-1)
+        dialog.add_button("Cancel",Gtk.ResponseType.CANCEL)
+        ok=dialog.add_button("Continue",Gtk.ResponseType.OK)
+        area=dialog.get_content_area()
+        area.set_spacing(12)
+        area.set_border_width(20)
+        combo=Gtk.ComboBoxText()
+        for m in modes:combo.append(m,titles[m][0])
+        area.add(combo)
+        desc=self.line(area,"")
+        combo.connect("changed",lambda c:desc.set_text(titles[c.get_active_id()][1]))
+        combo.set_active_id(saved[0] if saved and saved[0] in modes else modes[0])
+        is_win=modes[0] in ("wine","msi","winecfg")
+        remote=modes[0]=="remote"
+        profile=Gtk.ComboBoxText.new_with_entry()
+        if is_win:
+            self.line(area,"Windows profile")
+            ids={"default"}
+            for root in ("wine","proton"):
+                ids.update(d.name for d in (base/root).glob("*") if d.is_dir())
+            for name in sorted(ids):profile.append_text(name)
+            initial="default"
+            if p:
+                initial=hashlib.sha256(os.fsencode(p)).hexdigest()[:10]
+                if p.is_relative_to(base/"wine"):initial=p.relative_to(base/"wine").parts[0]
+            profile.get_child().set_text(saved[1] if saved else initial)
+            area.add(profile)
+        if remote:
+            server=Gtk.Entry(text="127.0.0.1:3390",placeholder_text="Server")
+            alias=Gtk.Entry(placeholder_text="Published app alias (optional)")
+            area.add(server)
+            area.add(alias)
+        save=Gtk.CheckButton(label="Pin to the applications menu")
+        if p and modes[0] in ("wine","dos","appimage","darling") and not saved:
+            area.add(save)
+        if p:
+            self.line(area,str(p)).set_selectable(True)
+            if is_win:
+                for pattern,title,key in suggestions:
+                    if re.search(pattern,p.name,re.I) and (Path("/usr/share/applications")/(key+".desktop")).exists():
+                        dialog.add_button("Open "+title+" instead",21)
+                        break
+            self.line(area,"Continue only if you trust the publisher. Apps can access your files.")
+        dialog.show_all()
+        response=dialog.run()
+        mode=combo.get_active_id()
+        file=str(p or "")
+        ident=profile.get_child().get_text().strip() if is_win else "default"
+        if mode=="appimage":ident=hashlib.sha256(os.fsencode(p)).hexdigest()[:16]
+        if remote:file,ident=server.get_text().strip(),alias.get_text().strip()
+        should_pin=save.get_active()
+        dialog.destroy()
+        if response==21:
+            GioUnix.DesktopAppInfo.new(key+".desktop").launch([],None)
+        if response!=Gtk.ResponseType.OK:return
+        if is_win and not re.fullmatch("[A-Za-z0-9_-]{1,64}",ident):
+            self.error("Use letters, numbers, underscores or hyphens for a profile.")
+            return
+        if should_pin:
+            pin(mode,p,ident,p.stem)
+            self.refresh()
+        sp.Popen(["konsole","-e",worker,mode,file,ident])
+
+
+if __name__=="__main__":
+    window=Window()
+    window.show_all()
+    if len(sys.argv)==2:window.open(sys.argv[1])
+    elif len(sys.argv)==3 and sys.argv[1]=="--open" and re.fullmatch("[0-9a-f]{24}",sys.argv[2]):
+        try:
+            m,path,profile,name=json.loads((pins/(sys.argv[2]+".json")).read_text())
+            window.open(path,(m,profile))
+        except (OSError,ValueError) as exc:window.error(exc)
+    Gtk.main()

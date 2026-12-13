@@ -17,7 +17,7 @@ start() {
         else
             adduser -D -u 1000 -s /bin/ash avalanche || return 1
         fi
-        for group in video audio input wheel netdev render scanner; do
+        for group in video audio input wheel netdev render scanner kvm; do
             addgroup avalanche "$group" || return 1
         done
         secret=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')

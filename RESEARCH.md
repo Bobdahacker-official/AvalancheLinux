@@ -35,3 +35,16 @@ The research ran 50 targeted web searches across package bootstrap and trust, bo
 [Plasma 6.8](https://kde.org/announcements/plasma/6/6.8.0/) supplies Wayland, Spectacle and the workspace. Horizon uses the [Plasma scripting API](https://develop.kde.org/docs/plasma/scripting/api/) for separate status and application panels. The app browser uses the installed desktop entries, including their names, keywords and icons. [KolourPaint](https://apps.kde.org/kolourpaint/) handles quick edits alongside Inkscape for vector projects.
 
 The file menu follows [Dolphin's service conventions](https://develop.kde.org/docs/apps/dolphin/service-menus/). The memory service selects a compressor advertised by [zram](https://docs.kernel.org/admin-guide/blockdev/zram.html) and enables [multi-generation LRU](https://docs.kernel.org/admin-guide/mm/multigen_lru.html) when exposed by the kernel.
+
+## Ridge 3.4 compatibility research
+
+[FlowOS components](https://flowos.veloticstudios.com/open-source) names Wine, GE-Proton, UMU, Waydroid and Darling. Its Windows Engine is proprietary. [FlowOS's app list](https://flowos.veloticstudios.com/apps) distinguishes the experimental Mac path and Windows Engine from native Windows compatibility. Its ratings belong to FlowOS.
+
+| Upstream reference | Avalanche implementation |
+| --- | --- |
+| [Zorin OS 18.2](https://blog.zorin.com/2026/12/09/zorin-os-18.2-has-landed/) | Offers installed Linux alternatives for selected Windows installers and adds Carlito and Liberation fonts. |
+| [blendOS](https://blendos.co/blog/2024/06/05/blendos-v4-released-arch-linux-made-immutable-declarative-and-atomic/) and [Distrobox export](https://distrobox.it/usage/distrobox-export/) | Installs DEBs and RPMs in their native package environments and exports desktop entries to the host. |
+| [UMU launcher](https://github.com/Open-Wine-Components/umu-launcher/releases/tag/1.4.4) and [Faugus](https://flathub.org/en/apps/io.github.Faugus.faugus-launcher) | Pins the upstream Python zipapp by SHA-256. Uses a glibc Flatpak environment for the GE-Proton path on a musl host. |
+| [Waydroid](https://docs.waydro.id/usage/install-and-run-android-applications) and [Alpine kernel configuration](https://github.com/alpinelinux/aports/blob/3.25-stable/main/linux-lts/lts.x86_64.config) | Uses built-in Binder IPC and binderfs, OpenRC and explicit DNS, DHCP and forwarding rules for the Android interface. |
+| [Darling packages](https://github.com/darlinghq/darling/releases/tag/v0.1.20260608) and [Darling architecture](https://docs.darlinghq.org/internals/basics/containerization.html) | Checks the upstream package archive digest before installation into Ubuntu. Treats nested namespace and GUI support as experimental. |
+| [WinApps](https://github.com/winapps-org/winapps) | Provides a local QEMU VM and a separate FreeRDP client for published applications. The Windows side stays under the user's control. |
