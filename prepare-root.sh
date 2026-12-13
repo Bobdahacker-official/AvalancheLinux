@@ -40,6 +40,7 @@ while IFS= read -r -d '' relative; do
 done < <(find "$here/overlay" -type f -printf '%P\0')
 mkdir -p "$tree/usr/share/backgrounds/avalanche"
 python3 "$here/artwork.py" "$tree/usr/share/backgrounds/avalanche/ridge.png"
+"$here/desktop-defaults.sh" "$tree"
 as_root /usr/bin/update-desktop-database /usr/share/applications
 chmod 4755 "$tree/usr/bin/fusermount3"
 grep -q "^scanner:" "$tree/etc/group" || as_root /usr/sbin/addgroup -S scanner

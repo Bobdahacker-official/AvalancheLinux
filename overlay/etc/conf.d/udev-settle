@@ -1,0 +1,4 @@
+# Keep the guest startup queue bounded when emulating USB devices.
+if [ -r /sys/class/dmi/id/sys_vendor ] && grep -qi qemu /sys/class/dmi/id/sys_vendor; then
+    udev_settle_timeout=12
+fi

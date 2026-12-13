@@ -4,6 +4,10 @@ Ridge is an x86-64 desktop assembled from signed Alpine packages. Avalanche supp
 
 ## Horizon desktop
 
+[Browse the live desktop screenshots](gallery/)
+
+[![Avalanche Horizon desktop](gallery/09-Horizon.png)](gallery/)
+
 Open **Avalanche Start** from the dock or application menu. Type part of an app name or task and press Enter. Choose **Appearance** to switch between Horizon, Fjord and Dune or change window colors. Press **Meta + W** for the window overview, **Meta + E** for files, or **Alt + Space** for Plasma search.
 
 | What you want to do | Where to start |
@@ -17,7 +21,7 @@ Open **Avalanche Start** from the dock or application menu. Type part of an app 
 | Connect a printer or scan documents | Plasma printer settings and Document Scanner with AirScan |
 | Add software or review app access | Discover and the Flatpak permissions page in System Settings |
 
-The live session opens Start on first login. A fresh installation creates its own profile. Appearance choices persist on installed systems and persistent home volumes. File History automatically keeps local versions of visible files under Documents, Desktop and Pictures. Use its checkbox to pause capture. The store is limited to 1 GiB and 10,000 versions, with a 128 MiB cap per file. Use Avalanche Backups for a separate encrypted copy.
+The live session opens Start on first login. The live account has no password for interactive unlocking, so idle locking and resume locking are disabled in live mode. The installer removes this override for installed accounts. Appearance choices persist on installed systems and persistent home volumes. File History automatically keeps local versions of visible files under Documents, Desktop and Pictures. Use its checkbox to pause capture. The store is limited to 1 GiB and 10,000 versions, with a 128 MiB cap per file. Use Avalanche Backups for a separate encrypted copy.
 
 ## Start
 

@@ -196,7 +196,7 @@ def populate(disk, user, password, devices, system, layout, *, coexist, import_h
             run("chroot", str(target), *argv, input=text, text=True)
 
         for file in ("etc/sddm.conf.d/90-ridge-live.conf", "etc/sudoers.d/80-avalanche-live",
-                     "usr/share/applications/avalanche-install.desktop"):
+                     "etc/xdg/kscreenlockerrc", "usr/share/applications/avalanche-install.desktop"):
             (target / file).unlink(missing_ok=True)
         wheel = target / "etc/sudoers.d/80-avalanche-admin"
         wheel.write_text("%wheel ALL=(ALL:ALL) ALL\n")
